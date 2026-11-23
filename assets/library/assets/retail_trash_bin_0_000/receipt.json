@@ -1,0 +1,187 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "trash_bin",
+    "placement": "floor",
+    "longest_dimension_m": 0.28,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_trash_bin_0_000",
+    "family_id": "trash_bin",
+    "geometry_variant_id": "retail_trash_bin_0_000__geometry",
+    "hash": "90a486080e0a60ab4fd6e495277c0a5531699cf2673bd33d16a459ce9932b243",
+    "dimensions_import_units": [
+      0.2199999988079071,
+      0.2199999988079071,
+      0.2800000011920929
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "trash_bin",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.28,
+        "polygon_xy": [
+          [
+            -0.11,
+            0.0
+          ],
+          [
+            -0.1033662,
+            -0.0382026
+          ],
+          [
+            -0.0842649,
+            -0.0717974
+          ],
+          [
+            -0.055,
+            -0.0967324
+          ],
+          [
+            -0.0191013,
+            -0.11
+          ],
+          [
+            0.0191013,
+            -0.11
+          ],
+          [
+            0.055,
+            -0.0967324
+          ],
+          [
+            0.0842649,
+            -0.0717974
+          ],
+          [
+            0.1033662,
+            -0.0382026
+          ],
+          [
+            0.11,
+            0.0
+          ],
+          [
+            0.1033662,
+            0.0382026
+          ],
+          [
+            0.0842649,
+            0.0717974
+          ],
+          [
+            0.055,
+            0.0967324
+          ],
+          [
+            0.0191013,
+            0.11
+          ],
+          [
+            -0.0191013,
+            0.11
+          ],
+          [
+            -0.055,
+            0.0967324
+          ],
+          [
+            -0.0842649,
+            0.0717974
+          ],
+          [
+            -0.1033662,
+            0.0382026
+          ]
+        ],
+        "area_m2": 0.03782057911956,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_trash_bin_0_000__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_trash_bin_0_000__native",
+    "compatible_geometry_ids": [
+      "retail_trash_bin_0_000__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "90a486080e0a60ab4fd6e495277c0a5531699cf2673bd33d16a459ce9932b243",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 136,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.10999999893563137,
+        -0.10999999893563137,
+        0
+      ],
+      "max": [
+        0.10999999893563137,
+        0.10999999893563137,
+        0.28
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "745371df0e1d7c63f0df00d1bd1fab6aa9f97166cfaf966074fae1a0b8c9383d",
+  "source_hashes": {
+    "model.glb": "1cbb93ecbef964e0c67ba47683d262cb19630b780ab1efa82d85d9ca6aadf16b",
+    "asset.json": "406ad3c8ffcba66d47d622ffa70663046807b822bb8e7dfa86b30f616a27a8d0"
+  },
+  "elapsed_seconds": 0.621,
+  "output_hashes": {
+    "model.glb": "90a486080e0a60ab4fd6e495277c0a5531699cf2673bd33d16a459ce9932b243",
+    "source_asset.json": "406ad3c8ffcba66d47d622ffa70663046807b822bb8e7dfa86b30f616a27a8d0"
+  }
+}

@@ -1,0 +1,4738 @@
+{
+  "schema_version": "asset_catalog_v1",
+  "root": ".",
+  "assets": [
+    {
+      "asset_id": "expansion_20261118_bottle_003",
+      "family_id": "bottle",
+      "geometry_variant_id": "expansion_20261118_bottle_003__geometry",
+      "hash": "87a7f76d79e620d2630d8833e6ead1aff5adf34df08e17176cfc0eece35fedaa",
+      "dimensions_import_units": [
+        0.08500000089406967,
+        0.08500000089406967,
+        0.28999999165534973
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "bottle",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [],
+      "material_variant_ids": [
+        "expansion_20261118_bottle_003__native"
+      ],
+      "model_file": "assets/expansion_20261118_bottle_003/model.glb",
+      "manifest_file": "assets/expansion_20261118_bottle_003/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "8e5a360b3d004ce7a7f327dd9cb45da1508c03fa774891a7540acdde358cc189",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "expansion_20261118_chest_freezer_002",
+      "family_id": "chest_freezer",
+      "geometry_variant_id": "expansion_20261118_chest_freezer_002__geometry",
+      "hash": "b097f99e1d61da87a21a7e70aacdb1e30f7aac0c87dde94406cfb033a88f65a2",
+      "dimensions_import_units": [
+        1.1799999475479126,
+        0.699999988079071,
+        0.8500000238418579
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "chest_freezer",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.59,
+              -0.35
+            ],
+            [
+              0.59,
+              -0.35
+            ],
+            [
+              0.59,
+              -0.3
+            ],
+            [
+              -0.59,
+              -0.3
+            ]
+          ],
+          "area_m2": 0.059,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.59,
+              0.3
+            ],
+            [
+              0.59,
+              0.3
+            ],
+            [
+              0.59,
+              0.35
+            ],
+            [
+              -0.59,
+              0.35
+            ]
+          ],
+          "area_m2": 0.059,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_002",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.59,
+              -0.3
+            ],
+            [
+              -0.54,
+              -0.3
+            ],
+            [
+              -0.54,
+              0.3
+            ],
+            [
+              -0.59,
+              0.3
+            ]
+          ],
+          "area_m2": 0.02999999999999997,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_003",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              0.54,
+              -0.3
+            ],
+            [
+              0.59,
+              -0.3
+            ],
+            [
+              0.59,
+              0.3
+            ],
+            [
+              0.54,
+              0.3
+            ]
+          ],
+          "area_m2": 0.02999999999999997,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "expansion_20261118_chest_freezer_002__native"
+      ],
+      "model_file": "assets/expansion_20261118_chest_freezer_002/model.glb",
+      "manifest_file": "assets/expansion_20261118_chest_freezer_002/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "8f072e75aad9faf531ab4cc2cc29a2df383a1ba7609fea9bd0182e0b393296bb",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "expansion_20261118_glass_display_counter_000",
+      "family_id": "glass_display_counter",
+      "geometry_variant_id": "expansion_20261118_glass_display_counter_000__geometry",
+      "hash": "95d0e30dde361e88e770d8e7ed7f33d0ccaa8ab88c1aacbafaf68bdf0de72ca7",
+      "dimensions_import_units": [
+        0.949999988079071,
+        0.550000011920929,
+        0.9599999785423279
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "glass_display_counter",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.94,
+          "polygon_xy": [
+            [
+              -0.445,
+              -0.275
+            ],
+            [
+              0.445,
+              -0.275
+            ],
+            [
+              0.445,
+              -0.2690648
+            ],
+            [
+              -0.445,
+              -0.2690648
+            ]
+          ],
+          "area_m2": 0.0052823280000000306,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.9599999785423279,
+          "polygon_xy": [
+            [
+              -0.46015624422580004,
+              -0.2543603012690673
+            ],
+            [
+              0.46015624422580004,
+              -0.2543603012690673
+            ],
+            [
+              0.46015624422580004,
+              0.26029555298186635
+            ],
+            [
+              -0.46015624422580004,
+              0.26029555298186635
+            ]
+          ],
+          "area_m2": 0.47364420992186074,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "expansion_20261118_glass_display_counter_000__native"
+      ],
+      "model_file": "assets/expansion_20261118_glass_display_counter_000/model.glb",
+      "manifest_file": "assets/expansion_20261118_glass_display_counter_000/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "cc3fab102073482c81f12ae4278ac1fe3481d2dccce79ddabc9adef677d659ea",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "expansion_20261118_glass_display_counter_002",
+      "family_id": "glass_display_counter",
+      "geometry_variant_id": "expansion_20261118_glass_display_counter_002__geometry",
+      "hash": "d8b18771be4212b415cfe612efd020818c9316008e8e55ed0175154615125c9c",
+      "dimensions_import_units": [
+        0.949999988079071,
+        0.550000011920929,
+        0.9599999785423279
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "glass_display_counter",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.94,
+          "polygon_xy": [
+            [
+              -0.445,
+              -0.275
+            ],
+            [
+              0.445,
+              -0.275
+            ],
+            [
+              0.445,
+              -0.2690648
+            ],
+            [
+              -0.445,
+              -0.2690648
+            ]
+          ],
+          "area_m2": 0.0052823280000000306,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.9599999785423279,
+          "polygon_xy": [
+            [
+              -0.46015624422580004,
+              -0.2543603012690673
+            ],
+            [
+              0.46015624422580004,
+              -0.2543603012690673
+            ],
+            [
+              0.46015624422580004,
+              0.26029555298186635
+            ],
+            [
+              -0.46015624422580004,
+              0.26029555298186635
+            ]
+          ],
+          "area_m2": 0.47364420992186074,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "expansion_20261118_glass_display_counter_002__native"
+      ],
+      "model_file": "assets/expansion_20261118_glass_display_counter_002/model.glb",
+      "manifest_file": "assets/expansion_20261118_glass_display_counter_002/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "50dfa5f3abcfd892e8e878294948d230e68cc834552a031c4654d5296f6110e6",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "polyhaven_gallinera_chair",
+      "family_id": "chair",
+      "geometry_variant_id": "polyhaven_gallinera_chair__geometry",
+      "hash": "299a2b59fe6d35a5439a6d3fa0e4dd0cb6919421867af833c6696b49b73a4f6a",
+      "dimensions_import_units": [
+        0.5808053016662598,
+        0.6038884222507477,
+        1.0336999893188477
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "chair",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "known_reference",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.45928865671157837,
+          "polygon_xy": [
+            [
+              -0.2294422024860978,
+              -0.2061249718331454
+            ],
+            [
+              0.22825264278799295,
+              -0.2061249718331454
+            ],
+            [
+              0.22825264278799295,
+              0.2491003097149364
+            ],
+            [
+              -0.2294422024860978,
+              0.2491003097149364
+            ]
+          ],
+          "area_m2": 0.2083542648030037,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "polyhaven_gallinera_chair__native"
+      ],
+      "model_file": "assets/polyhaven_gallinera_chair/model.glb",
+      "manifest_file": "assets/polyhaven_gallinera_chair/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "19c8f658435881314cefa40e238321b93438b95e62024fba551351b559cc0f92",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "known_reference"
+      }
+    },
+    {
+      "asset_id": "retail_barcode_scanner_0_002",
+      "family_id": "barcode_scanner",
+      "geometry_variant_id": "retail_barcode_scanner_0_002__geometry",
+      "hash": "2f44928e9852a92487021e4b97101858257b4fc972c488d8cf78a6cd6f1f91d0",
+      "dimensions_import_units": [
+        0.07999999821186066,
+        0.10000000149011612,
+        0.1899999976158142
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "barcode_scanner",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [],
+      "material_variant_ids": [
+        "retail_barcode_scanner_0_002__native"
+      ],
+      "model_file": "assets/retail_barcode_scanner_0_002/model.glb",
+      "manifest_file": "assets/retail_barcode_scanner_0_002/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "21ae9e25aaadb79759ed3deac5e0fee50d2e5c801427ae06754921542bcad155",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_cabinet_0_002",
+      "family_id": "cabinet",
+      "geometry_variant_id": "retail_cabinet_0_002__geometry",
+      "hash": "af510b5867f43e4bad5a91b78f23221b70ce91e6de41eebcbae3705b5e68b458",
+      "dimensions_import_units": [
+        0.6000000238418579,
+        0.5799999833106995,
+        0.8500000238418579
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "cabinet",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.3,
+              -0.2758537
+            ],
+            [
+              0.3,
+              -0.2758537
+            ],
+            [
+              0.3,
+              0.29
+            ],
+            [
+              -0.3,
+              0.29
+            ]
+          ],
+          "area_m2": 0.33951222,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_cabinet_0_002__native"
+      ],
+      "model_file": "assets/retail_cabinet_0_002/model.glb",
+      "manifest_file": "assets/retail_cabinet_0_002/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "787e448b57234f2c547f706f4932ca35bd4bc3591a849df8b12fa248fe4d14c3",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_cardboard_box_0_099",
+      "family_id": "cardboard_box",
+      "geometry_variant_id": "retail_cardboard_box_0_099__geometry",
+      "hash": "621027e1c9552da7b9f0aa56b42d16a13fd1897a9e414673db36b4b9e652ba54",
+      "dimensions_import_units": [
+        0.39100000262260437,
+        0.3720000088214874,
+        0.35199999809265137
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "cardboard_box",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.352,
+          "polygon_xy": [
+            [
+              -0.1955,
+              -0.186
+            ],
+            [
+              0.1955,
+              -0.186
+            ],
+            [
+              0.1955,
+              0.186
+            ],
+            [
+              -0.1955,
+              0.186
+            ]
+          ],
+          "area_m2": 0.145452,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_cardboard_box_0_099__native"
+      ],
+      "model_file": "assets/retail_cardboard_box_0_099/model.glb",
+      "manifest_file": "assets/retail_cardboard_box_0_099/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "f8b693710df9b454f6c05e77c36d92c5c46b5e0f051a2fc6c99153120eab5621",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_cardboard_box_0_100",
+      "family_id": "cardboard_box",
+      "geometry_variant_id": "retail_cardboard_box_0_100__geometry",
+      "hash": "ba94fbbd9e03b3584de343e48578466d53d16bfaf5235bbc4de607e03db79cd3",
+      "dimensions_import_units": [
+        0.39100000262260437,
+        0.3720000088214874,
+        0.4569999873638153
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "cardboard_box",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.457,
+          "polygon_xy": [
+            [
+              -0.1955,
+              -0.186
+            ],
+            [
+              0.1955,
+              -0.186
+            ],
+            [
+              0.1955,
+              0.186
+            ],
+            [
+              -0.1955,
+              0.186
+            ]
+          ],
+          "area_m2": 0.145452,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_cardboard_box_0_100__native"
+      ],
+      "model_file": "assets/retail_cardboard_box_0_100/model.glb",
+      "manifest_file": "assets/retail_cardboard_box_0_100/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "1d83f2307ec763d6ef07bd03347183beb7d7bf28526ed594a46bb3bc84cd14b4",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_cardboard_retail_display_0_000",
+      "family_id": "cardboard_retail_display",
+      "geometry_variant_id": "retail_cardboard_retail_display_0_000__geometry",
+      "hash": "6acc867369ee6dd704b4c73fd519e8a6d9f15d7c54bcb2ae69b477f02423fea8",
+      "dimensions_import_units": [
+        0.5,
+        0.3199999928474426,
+        1.0
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "cardboard_retail_display",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [],
+      "material_variant_ids": [
+        "retail_cardboard_retail_display_0_000__native"
+      ],
+      "model_file": "assets/retail_cardboard_retail_display_0_000/model.glb",
+      "manifest_file": "assets/retail_cardboard_retail_display_0_000/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "10a7fd086bd2e0189b4e7f1a93cfcdeda2c196473eed7e2f2fac7a071c896ec2",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_cardboard_retail_display_0_007",
+      "family_id": "cardboard_retail_display",
+      "geometry_variant_id": "retail_cardboard_retail_display_0_007__geometry",
+      "hash": "968683987d78fcefa5d0084fd96e982f37f7e8005a9b02357a31f8aae9282e67",
+      "dimensions_import_units": [
+        0.6499999761581421,
+        0.3199999928474426,
+        1.2000000476837158
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "cardboard_retail_display",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [],
+      "material_variant_ids": [
+        "retail_cardboard_retail_display_0_007__native"
+      ],
+      "model_file": "assets/retail_cardboard_retail_display_0_007/model.glb",
+      "manifest_file": "assets/retail_cardboard_retail_display_0_007/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "fd387d78ffa08a28113a108f04b480b645583180185786d514311a605d1b1a81",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_checkout_counter_0_025",
+      "family_id": "checkout_counter",
+      "geometry_variant_id": "retail_checkout_counter_0_025__geometry",
+      "hash": "9a585bbebd6b70559750ab14b07086b955b93f303d87a44d6c5afd56bd439b7d",
+      "dimensions_import_units": [
+        2.2890000343322754,
+        0.6499999761581421,
+        0.8799999952316284
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "checkout_counter",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.88,
+          "polygon_xy": [
+            [
+              -1.1445,
+              -0.325
+            ],
+            [
+              1.1445,
+              -0.325
+            ],
+            [
+              1.1445,
+              0.325
+            ],
+            [
+              -1.1445,
+              0.325
+            ]
+          ],
+          "area_m2": 1.4878500000000001,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_checkout_counter_0_025__native"
+      ],
+      "model_file": "assets/retail_checkout_counter_0_025/model.glb",
+      "manifest_file": "assets/retail_checkout_counter_0_025/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "325df135c655533373e1a8920a6cb4ff03ed9d4273e0315c677c622c9fd27d55",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_chest_freezer_0_017",
+      "family_id": "chest_freezer",
+      "geometry_variant_id": "retail_chest_freezer_0_017__geometry",
+      "hash": "01952e2df600ddac576d1c458f50fa06ed55d8ca13c085dbb2674625f4da8f3f",
+      "dimensions_import_units": [
+        1.465000033378601,
+        0.7200000286102295,
+        0.8500000238418579
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "chest_freezer",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.425,
+          "polygon_xy": [
+            [
+              -0.7325,
+              -0.36
+            ],
+            [
+              0.7325,
+              -0.36
+            ],
+            [
+              0.7325,
+              -0.3560221
+            ],
+            [
+              -0.7325,
+              -0.3560221
+            ]
+          ],
+          "area_m2": 0.00582762349999999,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.7325,
+              -0.3560221
+            ],
+            [
+              0.7325,
+              -0.3560221
+            ],
+            [
+              0.7325,
+              -0.3062983
+            ],
+            [
+              -0.7325,
+              -0.3062983
+            ]
+          ],
+          "area_m2": 0.07284536699999994,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_002",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.7325,
+              0.3102762
+            ],
+            [
+              0.7325,
+              0.3102762
+            ],
+            [
+              0.7325,
+              0.36
+            ],
+            [
+              -0.7325,
+              0.36
+            ]
+          ],
+          "area_m2": 0.07284536699999994,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_003",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              -0.7325,
+              -0.3062983
+            ],
+            [
+              -0.6825,
+              -0.3062983
+            ],
+            [
+              -0.6825,
+              0.3102762
+            ],
+            [
+              -0.7325,
+              0.3102762
+            ]
+          ],
+          "area_m2": 0.030828725000000015,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_004",
+          "z": 0.85,
+          "polygon_xy": [
+            [
+              0.6825,
+              -0.3062983
+            ],
+            [
+              0.7325,
+              -0.3062983
+            ],
+            [
+              0.7325,
+              0.3102762
+            ],
+            [
+              0.6825,
+              0.3102762
+            ]
+          ],
+          "area_m2": 0.030828725000000015,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_chest_freezer_0_017__native"
+      ],
+      "model_file": "assets/retail_chest_freezer_0_017/model.glb",
+      "manifest_file": "assets/retail_chest_freezer_0_017/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "7d3113ca617135934d77d81c83cc133a4aa95068fe190266f9efc62b45548062",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_countertop_display_rack_0_023",
+      "family_id": "countertop_display_rack",
+      "geometry_variant_id": "retail_countertop_display_rack_0_023__geometry",
+      "hash": "3d4dc92f525b43265717e555797a9d4f10a5da79fb7b33fb66d4ecff423cbea4",
+      "dimensions_import_units": [
+        0.44999998807907104,
+        0.2199999988079071,
+        0.699999988079071
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "countertop_display_rack",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.7,
+          "polygon_xy": [
+            [
+              -0.225,
+              0.095
+            ],
+            [
+              0.225,
+              0.095
+            ],
+            [
+              0.225,
+              0.11
+            ],
+            [
+              -0.225,
+              0.11
+            ]
+          ],
+          "area_m2": 0.006749999999999999,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.7,
+          "polygon_xy": [
+            [
+              -0.225,
+              -0.11
+            ],
+            [
+              -0.21,
+              -0.11
+            ],
+            [
+              -0.21,
+              0.095
+            ],
+            [
+              -0.225,
+              0.095
+            ]
+          ],
+          "area_m2": 0.003075000000000003,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_002",
+          "z": 0.7,
+          "polygon_xy": [
+            [
+              0.21,
+              -0.11
+            ],
+            [
+              0.225,
+              -0.11
+            ],
+            [
+              0.225,
+              0.095
+            ],
+            [
+              0.21,
+              0.095
+            ]
+          ],
+          "area_m2": 0.003075000000000003,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_countertop_display_rack_0_023__native"
+      ],
+      "model_file": "assets/retail_countertop_display_rack_0_023/model.glb",
+      "manifest_file": "assets/retail_countertop_display_rack_0_023/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "3a150d42dd92433d011ac64313c2b6c6a6ccb5f793fe807b21f7f7cc280fc166",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_countertop_sign_0_017",
+      "family_id": "countertop_sign",
+      "geometry_variant_id": "retail_countertop_sign_0_017__geometry",
+      "hash": "d80151bbf2840d3817a06bb37841cc7f92a2a5b4a037d77e066d28bc960776e6",
+      "dimensions_import_units": [
+        0.23999999463558197,
+        0.07999999821186066,
+        0.3400000035762787
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "countertop_sign",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.34,
+          "polygon_xy": [
+            [
+              -0.12,
+              -0.04
+            ],
+            [
+              0.12,
+              -0.04
+            ],
+            [
+              0.12,
+              0.04
+            ],
+            [
+              -0.12,
+              0.04
+            ]
+          ],
+          "area_m2": 0.0192,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_countertop_sign_0_017__native"
+      ],
+      "model_file": "assets/retail_countertop_sign_0_017/model.glb",
+      "manifest_file": "assets/retail_countertop_sign_0_017/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "5c766634507ba85a34c96153c48c7526bce4713e590ecbc5bf35de8ea4019060",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_floor_mat_0_000",
+      "family_id": "floor_mat",
+      "geometry_variant_id": "retail_floor_mat_0_000__geometry",
+      "hash": "c3a0b2d9590cda7093d268e91934a7a41ac075527a8c6f02ffaa5876a8749401",
+      "dimensions_import_units": [
+        0.44999998807907104,
+        0.6000000238418579,
+        0.012000000104308128
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "floor_mat",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.012,
+          "polygon_xy": [
+            [
+              -0.225,
+              -0.3
+            ],
+            [
+              0.225,
+              -0.3
+            ],
+            [
+              0.225,
+              0.3
+            ],
+            [
+              -0.225,
+              0.3
+            ]
+          ],
+          "area_m2": 0.27,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_floor_mat_0_000__native"
+      ],
+      "model_file": "assets/retail_floor_mat_0_000/model.glb",
+      "manifest_file": "assets/retail_floor_mat_0_000/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "acc53376509af63c6926f0569c4fb06e880aa44b4e708515f831474664d91e24",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_glass_door_refrigerator_0_006",
+      "family_id": "glass_door_refrigerator",
+      "geometry_variant_id": "retail_glass_door_refrigerator_0_006__geometry",
+      "hash": "5532f67d40ce7b6e96f665bc223a2b90c3d5498daf34159f4e3dc03fed300316",
+      "dimensions_import_units": [
+        0.75,
+        0.6200000047683716,
+        1.9500000476837158
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "glass_door_refrigerator",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.95,
+          "polygon_xy": [
+            [
+              -0.375,
+              -0.2637313
+            ],
+            [
+              0.375,
+              -0.2637313
+            ],
+            [
+              0.375,
+              0.31
+            ],
+            [
+              -0.375,
+              0.31
+            ]
+          ],
+          "area_m2": 0.43029847499999996,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_glass_door_refrigerator_0_006__native"
+      ],
+      "model_file": "assets/retail_glass_door_refrigerator_0_006/model.glb",
+      "manifest_file": "assets/retail_glass_door_refrigerator_0_006/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "404a713f2c32a37a045cc08abeb4e37315fe08ab6df65626f7247e8f6180a288",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_glass_door_refrigerator_0_009",
+      "family_id": "glass_door_refrigerator",
+      "geometry_variant_id": "retail_glass_door_refrigerator_0_009__geometry",
+      "hash": "bf2bff59df697fcb1fdc57a4589dae9a0857d2bb29bb5e67b048ccee349f5297",
+      "dimensions_import_units": [
+        0.75,
+        0.7799999713897705,
+        2.200000047683716
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "glass_door_refrigerator",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 2.2,
+          "polygon_xy": [
+            [
+              -0.375,
+              -0.343012
+            ],
+            [
+              0.375,
+              -0.343012
+            ],
+            [
+              0.375,
+              0.39
+            ],
+            [
+              -0.375,
+              0.39
+            ]
+          ],
+          "area_m2": 0.549759,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_glass_door_refrigerator_0_009__native"
+      ],
+      "model_file": "assets/retail_glass_door_refrigerator_0_009/model.glb",
+      "manifest_file": "assets/retail_glass_door_refrigerator_0_009/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "fa36275dc51b657cf6c0e41bce0aad21784dab03ce6dfdd5eed8bb737b37d2f5",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_glass_door_refrigerator_0_036",
+      "family_id": "glass_door_refrigerator",
+      "geometry_variant_id": "retail_glass_door_refrigerator_0_036__geometry",
+      "hash": "86b4b6aa9b8bf8bda6f10695840cfbc10d3e77db435221a77d6606e99739d6c0",
+      "dimensions_import_units": [
+        2.2890000343322754,
+        0.6200000047683716,
+        1.9500000476837158
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "glass_door_refrigerator",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.95,
+          "polygon_xy": [
+            [
+              -1.1445,
+              -0.2637313
+            ],
+            [
+              1.1445,
+              -0.2637313
+            ],
+            [
+              1.1445,
+              0.31
+            ],
+            [
+              -1.1445,
+              0.31
+            ]
+          ],
+          "area_m2": 1.3132709457000002,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_glass_door_refrigerator_0_036__native"
+      ],
+      "model_file": "assets/retail_glass_door_refrigerator_0_036/model.glb",
+      "manifest_file": "assets/retail_glass_door_refrigerator_0_036/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "53a9811f9113ab31300892efb7ee84856f0c6ef3fd6b783e16406cb99acb552c",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_0_071",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_0_071__geometry",
+      "hash": "62952ae8d521c9f8216b3600b07f7f61dfa588243f5a836b8e11a4d3425ef9e5",
+      "dimensions_import_units": [
+        1.284999966621399,
+        0.4000000059604645,
+        2.450000047683716
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 2.1908528804779053,
+          "polygon_xy": [
+            [
+              -0.6224218588322401,
+              -0.06000000089406968
+            ],
+            [
+              0.6224218588322401,
+              -0.06000000089406968
+            ],
+            [
+              0.6224218588322401,
+              0.060000000894069705
+            ],
+            [
+              -0.6224218588322401,
+              0.060000000894069705
+            ]
+          ],
+          "area_m2": 0.14938124834569172,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_0_071__native"
+      ],
+      "model_file": "assets/retail_shelf_0_071/model.glb",
+      "manifest_file": "assets/retail_shelf_0_071/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "455ed79aba3924b970395acc0cd384906dda27a0e2f9c62f650f36e7b269e72e",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_0_096",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_0_096__geometry",
+      "hash": "6b03581ae26891122025cd4dced7860b9f887d13ec49a4e100338ad53e6d6717",
+      "dimensions_import_units": [
+        2.171999931335449,
+        0.30000001192092896,
+        1.2999999523162842
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.1206436157226562,
+          "polygon_xy": [
+            [
+              -1.0520624667406082,
+              -0.0500000019868215
+            ],
+            [
+              1.0520624667406082,
+              -0.0500000019868215
+            ],
+            [
+              1.0520624667406082,
+              0.016666667328940482
+            ],
+            [
+              -1.0520624667406082,
+              0.016666667328940482
+            ]
+          ],
+          "area_m2": 0.14027500113944194,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_0_096__native"
+      ],
+      "model_file": "assets/retail_shelf_0_096/model.glb",
+      "manifest_file": "assets/retail_shelf_0_096/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "229360e8de9de6e1d5e0f7058180eb756f124c3cf6fa301ee86bb7d2d284f4d8",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_0_101",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_0_101__geometry",
+      "hash": "b262d313937192f41cc1e575591f39c206e4efb19ac7f4866d60187d0bec2937",
+      "dimensions_import_units": [
+        2.171999931335449,
+        0.4000000059604645,
+        1.649999976158142
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.4200888872146606,
+          "polygon_xy": [
+            [
+              -1.0520624667406082,
+              -0.06666666766007742
+            ],
+            [
+              1.0520624667406082,
+              -0.06666666766007742
+            ],
+            [
+              1.0520624667406082,
+              0.0333333338300387
+            ],
+            [
+              -1.0520624667406082,
+              0.0333333338300387
+            ]
+          ],
+          "area_m2": 0.21041249648351212,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_0_101__native"
+      ],
+      "model_file": "assets/retail_shelf_0_101/model.glb",
+      "manifest_file": "assets/retail_shelf_0_101/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "9fd6d3987bf845026a5265adf93fcaee87ca4bfcb224664310881b6e27e8ea59",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_0_107",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_0_107__geometry",
+      "hash": "19d261a360d36c20d6b2976b809f215b142d61811cb971869d6d5557e442f158",
+      "dimensions_import_units": [
+        2.171999931335449,
+        0.5199999809265137,
+        2.450000047683716
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 2.1973254680633545,
+          "polygon_xy": [
+            [
+              -1.0520624667406082,
+              -0.08666666348775229
+            ],
+            [
+              1.0520624667406082,
+              -0.08666666348775229
+            ],
+            [
+              1.0520624667406082,
+              0.08666666348775226
+            ],
+            [
+              -1.0520624667406082,
+              0.08666666348775226
+            ]
+          ],
+          "area_m2": 0.36471497509241146,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_0_107__native"
+      ],
+      "model_file": "assets/retail_shelf_0_107/model.glb",
+      "manifest_file": "assets/retail_shelf_0_107/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "003f6b6bda1ec960a51977a810663f33db6764103ef30bfd3039d27afe4b5fac",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_0_135",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_0_135__geometry",
+      "hash": "d48af6894d0313dc6164ab2625d31fab67e1e03687713d003d9e4ba79011c58d",
+      "dimensions_import_units": [
+        3.6710000038146973,
+        0.4000000059604645,
+        2.450000047683716
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 2.191549777984619,
+          "polygon_xy": [
+            [
+              -1.778140626847744,
+              -0.028571428997176018
+            ],
+            [
+              1.778140626847744,
+              -0.028571428997176018
+            ],
+            [
+              1.778140626847744,
+              0.028571428997176046
+            ],
+            [
+              -1.778140626847744,
+              0.028571428997176046
+            ]
+          ],
+          "area_m2": 0.2032160746678976,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_0_135__native"
+      ],
+      "model_file": "assets/retail_shelf_0_135/model.glb",
+      "manifest_file": "assets/retail_shelf_0_135/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "16e346a2f2087eb7c85a71dc0098475c06fafdc64f7b98584e1e973c45f8e77b",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_0_171",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_0_171__geometry",
+      "hash": "5a47200e699afe48fd846b0dfad05b86d1ef410ab175982dba69bb57c60f960c",
+      "dimensions_import_units": [
+        5.0,
+        0.5199999809265137,
+        2.450000047683716
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 2.191013813018799,
+          "polygon_xy": [
+            [
+              -2.421875,
+              -0.03714285578046525
+            ],
+            [
+              2.421875,
+              -0.03714285578046525
+            ],
+            [
+              2.421875,
+              0.03714285578046528
+            ],
+            [
+              -2.421875,
+              0.03714285578046528
+            ]
+          ],
+          "area_m2": 0.3598214153732573,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_0_171__native"
+      ],
+      "model_file": "assets/retail_shelf_0_171/model.glb",
+      "manifest_file": "assets/retail_shelf_0_171/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "affb9645e193f1ffc6a3ec89c78b36458d1b75468ccc81e78f91748c26e00750",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_shelf_3_108",
+      "family_id": "shelf",
+      "geometry_variant_id": "retail_shelf_3_108__geometry",
+      "hash": "e5e777b75237079b36dc49e37199e88a052fef51a1bd84280b1a71ce7face836",
+      "dimensions_import_units": [
+        2.171999931335449,
+        0.6600000262260437,
+        1.2999999523162842
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.3,
+          "polygon_xy": [
+            [
+              -1.086,
+              -0.33
+            ],
+            [
+              1.086,
+              -0.33
+            ],
+            [
+              1.086,
+              0.33
+            ],
+            [
+              -1.086,
+              0.33
+            ]
+          ],
+          "area_m2": 1.4335200000000001,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_shelf_3_108__native"
+      ],
+      "model_file": "assets/retail_shelf_3_108/model.glb",
+      "manifest_file": "assets/retail_shelf_3_108/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "b3bbfa39fd1513c24fbff910bdd673213422c5f31dc8e31a53d1682238569100",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_snack_bag_0_025",
+      "family_id": "snack_bag",
+      "geometry_variant_id": "retail_snack_bag_0_025__geometry",
+      "hash": "1121b571e7fb1e0120d6ae9214ca6875de694bc12699ba95ebd435285e9df627",
+      "dimensions_import_units": [
+        0.30000001192092896,
+        0.20000000298023224,
+        0.30000001192092896
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "snack_bag",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.3,
+          "polygon_xy": [
+            [
+              -0.15,
+              -0.03
+            ],
+            [
+              0.15,
+              -0.03
+            ],
+            [
+              0.15,
+              0.03
+            ],
+            [
+              -0.15,
+              0.03
+            ]
+          ],
+          "area_m2": 0.018,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_snack_bag_0_025__native"
+      ],
+      "model_file": "assets/retail_snack_bag_0_025/model.glb",
+      "manifest_file": "assets/retail_snack_bag_0_025/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "94414a53f6af20fbaaf630f36dd06c381e835672c657a9b695c2f923952aa888",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_stool_0_004",
+      "family_id": "stool",
+      "geometry_variant_id": "retail_stool_0_004__geometry",
+      "hash": "5ca3afa264ff9597268e4c81d95c9ceb64267ea6bb4ca48296d0171eb2cde344",
+      "dimensions_import_units": [
+        0.30000001192092896,
+        0.30000001192092896,
+        0.41999998688697815
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "stool",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.42,
+          "polygon_xy": [
+            [
+              -0.15,
+              -0.15
+            ],
+            [
+              0.15,
+              -0.15
+            ],
+            [
+              0.15,
+              0.15
+            ],
+            [
+              -0.15,
+              0.15
+            ]
+          ],
+          "area_m2": 0.09,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_stool_0_004__native"
+      ],
+      "model_file": "assets/retail_stool_0_004/model.glb",
+      "manifest_file": "assets/retail_stool_0_004/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "b7b60da658ec77ea5cd3c77cc4b27bd76908f545eaed6d31e4385aeff19f8e91",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_table_fan_0_004",
+      "family_id": "table_fan",
+      "geometry_variant_id": "retail_table_fan_0_004__geometry",
+      "hash": "2a76634144b385914b6a6d0ba4d4489f01bdc493ec0f9fdda9bc3341babbdd34",
+      "dimensions_import_units": [
+        0.3400000035762787,
+        0.20000000298023224,
+        0.36000001430511475
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "table_fan",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.216,
+          "polygon_xy": [
+            [
+              -0.0425,
+              0.0
+            ],
+            [
+              -0.0368061,
+              -0.0208333
+            ],
+            [
+              -0.02125,
+              -0.0360844
+            ],
+            [
+              -0.0,
+              -0.0416667
+            ],
+            [
+              0.02125,
+              -0.0360844
+            ],
+            [
+              0.0368061,
+              -0.0208333
+            ],
+            [
+              0.0425,
+              0.0
+            ],
+            [
+              0.0368061,
+              0.0208333
+            ],
+            [
+              0.02125,
+              0.0360844
+            ],
+            [
+              0.0,
+              0.0416667
+            ],
+            [
+              -0.02125,
+              0.0360844
+            ],
+            [
+              -0.0368061,
+              0.0208333
+            ]
+          ],
+          "area_m2": 0.005312502069680001,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.36,
+          "polygon_xy": [
+            [
+              -0.17,
+              -0.0980392
+            ],
+            [
+              0.17,
+              -0.0980392
+            ],
+            [
+              0.17,
+              -0.0784314
+            ],
+            [
+              -0.17,
+              -0.0784314
+            ]
+          ],
+          "area_m2": 0.006666652000000002,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_table_fan_0_004__native"
+      ],
+      "model_file": "assets/retail_table_fan_0_004/model.glb",
+      "manifest_file": "assets/retail_table_fan_0_004/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "9ddb6e14be6946866b4326aa35ce2436a25640abfe684b19a7c404e51d47b5d6",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_tissue_box_0_000",
+      "family_id": "tissue_box",
+      "geometry_variant_id": "retail_tissue_box_0_000__geometry",
+      "hash": "9ea840dc856fbb86306dea5ee31816787b58b834d33a78f670c31bbf65359410",
+      "dimensions_import_units": [
+        0.20000000298023224,
+        0.10999999940395355,
+        0.09000000357627869
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "tissue_box",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.09,
+          "polygon_xy": [
+            [
+              -0.1,
+              -0.055
+            ],
+            [
+              0.1,
+              -0.055
+            ],
+            [
+              0.1,
+              0.055
+            ],
+            [
+              -0.1,
+              0.055
+            ]
+          ],
+          "area_m2": 0.022000000000000002,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_tissue_box_0_000__native"
+      ],
+      "model_file": "assets/retail_tissue_box_0_000/model.glb",
+      "manifest_file": "assets/retail_tissue_box_0_000/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "85716ff277800cc0ee8fdf01ec945950aa369236f23643567abb8709a9cde38e",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "retail_trash_bin_0_000",
+      "family_id": "trash_bin",
+      "geometry_variant_id": "retail_trash_bin_0_000__geometry",
+      "hash": "90a486080e0a60ab4fd6e495277c0a5531699cf2673bd33d16a459ce9932b243",
+      "dimensions_import_units": [
+        0.2199999988079071,
+        0.2199999988079071,
+        0.2800000011920929
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "trash_bin",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.28,
+          "polygon_xy": [
+            [
+              -0.11,
+              0.0
+            ],
+            [
+              -0.1033662,
+              -0.0382026
+            ],
+            [
+              -0.0842649,
+              -0.0717974
+            ],
+            [
+              -0.055,
+              -0.0967324
+            ],
+            [
+              -0.0191013,
+              -0.11
+            ],
+            [
+              0.0191013,
+              -0.11
+            ],
+            [
+              0.055,
+              -0.0967324
+            ],
+            [
+              0.0842649,
+              -0.0717974
+            ],
+            [
+              0.1033662,
+              -0.0382026
+            ],
+            [
+              0.11,
+              0.0
+            ],
+            [
+              0.1033662,
+              0.0382026
+            ],
+            [
+              0.0842649,
+              0.0717974
+            ],
+            [
+              0.055,
+              0.0967324
+            ],
+            [
+              0.0191013,
+              0.11
+            ],
+            [
+              -0.0191013,
+              0.11
+            ],
+            [
+              -0.055,
+              0.0967324
+            ],
+            [
+              -0.0842649,
+              0.0717974
+            ],
+            [
+              -0.1033662,
+              0.0382026
+            ]
+          ],
+          "area_m2": 0.03782057911956,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "retail_trash_bin_0_000__native"
+      ],
+      "model_file": "assets/retail_trash_bin_0_000/model.glb",
+      "manifest_file": "assets/retail_trash_bin_0_000/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "f8a200abeb945a3322b3cd93b395fdaae8757c86af7c6c47ab46d7b96c7fc388",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_beverage_multipack_f_bottle_multipack_0043",
+      "family_id": "beverage_multipack",
+      "geometry_variant_id": "topup_beverage_multipack_f_bottle_multipack_0043__geometry",
+      "hash": "c5b1cb8a846442301e60fc10640fbcbb267ee19df1b743947bdf32edbdcf9076",
+      "dimensions_import_units": [
+        0.4000000059604645,
+        0.30000001192092896,
+        0.3100000023841858
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "beverage_multipack",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.31,
+          "polygon_xy": [
+            [
+              -0.2,
+              -0.15
+            ],
+            [
+              0.2,
+              -0.15
+            ],
+            [
+              0.2,
+              0.15
+            ],
+            [
+              -0.2,
+              0.15
+            ]
+          ],
+          "area_m2": 0.12,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_beverage_multipack_f_bottle_multipack_0043__native"
+      ],
+      "model_file": "assets/topup_beverage_multipack_f_bottle_multipack_0043/model.glb",
+      "manifest_file": "assets/topup_beverage_multipack_f_bottle_multipack_0043/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "31c52303451bdf085aa4d0c04a9c2e4e1fab6cabcbb603bf2c4c5b4cc171ca8b",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_beverage_multipack_s_0015",
+      "family_id": "beverage_multipack",
+      "geometry_variant_id": "topup_beverage_multipack_s_0015__geometry",
+      "hash": "c98989b425c7ef3185106489aecbfbe444e206c98c5659e1cef21d5aedbb2073",
+      "dimensions_import_units": [
+        0.3100000023841858,
+        0.23999999463558197,
+        0.1599999964237213
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "beverage_multipack",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.16,
+          "polygon_xy": [
+            [
+              -0.155,
+              -0.12
+            ],
+            [
+              0.155,
+              -0.12
+            ],
+            [
+              0.155,
+              0.12
+            ],
+            [
+              -0.155,
+              0.12
+            ]
+          ],
+          "area_m2": 0.0744,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_beverage_multipack_s_0015__native"
+      ],
+      "model_file": "assets/topup_beverage_multipack_s_0015/model.glb",
+      "manifest_file": "assets/topup_beverage_multipack_s_0015/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "a712b11e8b240d737a0185b49cc26a78b9a8805cd3ba8e6dfb80f71eb8590e68",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_bottled_drink_pack_s_0088",
+      "family_id": "bottled_drink_pack",
+      "geometry_variant_id": "topup_bottled_drink_pack_s_0088__geometry",
+      "hash": "a8326e48322bf6a9a3300005397c5b221868bffd2caf0c2cb792c7162b43f2cc",
+      "dimensions_import_units": [
+        0.3700000047683716,
+        0.28999999165534973,
+        0.2800000011920929
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "bottled_drink_pack",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.28,
+          "polygon_xy": [
+            [
+              -0.185,
+              -0.145
+            ],
+            [
+              0.185,
+              -0.145
+            ],
+            [
+              0.185,
+              0.145
+            ],
+            [
+              -0.185,
+              0.145
+            ]
+          ],
+          "area_m2": 0.10729999999999999,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_bottled_drink_pack_s_0088__native"
+      ],
+      "model_file": "assets/topup_bottled_drink_pack_s_0088/model.glb",
+      "manifest_file": "assets/topup_bottled_drink_pack_s_0088/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "230cb47ec254f832f7bc31795fb137e5c6d826378574d7643b8b38284c692132",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_chair_f_desk_0232",
+      "family_id": "chair",
+      "geometry_variant_id": "topup_chair_f_desk_0232__geometry",
+      "hash": "93228c081ef9356fce7b109d6b5c6ed708babd6bcc7baed9b2278d3491c0567a",
+      "dimensions_import_units": [
+        0.3199999928474426,
+        0.3400000035762787,
+        0.5600000023841858
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "chair",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.56,
+          "polygon_xy": [
+            [
+              -0.16,
+              -0.17
+            ],
+            [
+              0.16,
+              -0.17
+            ],
+            [
+              0.16,
+              0.17
+            ],
+            [
+              -0.16,
+              0.17
+            ]
+          ],
+          "area_m2": 0.10880000000000001,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_chair_f_desk_0232__native"
+      ],
+      "model_file": "assets/topup_chair_f_desk_0232/model.glb",
+      "manifest_file": "assets/topup_chair_f_desk_0232/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "0bef18eafb83138849f0fed9571095c973587edab4c889e52962501a1868a2c2",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_dining_table_f_appliance_0284",
+      "family_id": "dining_table",
+      "geometry_variant_id": "topup_dining_table_f_appliance_0284__geometry",
+      "hash": "495c7ce5a1731d4cd244f6c4851ab4eef94fe16023d0817ba89df1bde830bfd2",
+      "dimensions_import_units": [
+        1.850000023841858,
+        0.7200000286102295,
+        0.7799999713897705
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "dining_table",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.78,
+          "polygon_xy": [
+            [
+              -0.925,
+              -0.36
+            ],
+            [
+              0.925,
+              -0.36
+            ],
+            [
+              0.925,
+              0.36
+            ],
+            [
+              -0.925,
+              0.36
+            ]
+          ],
+          "area_m2": 1.332,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_dining_table_f_appliance_0284__native"
+      ],
+      "model_file": "assets/topup_dining_table_f_appliance_0284/model.glb",
+      "manifest_file": "assets/topup_dining_table_f_appliance_0284/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "1fd5dc7cbb125c940faa5af7ee871e226474d6436017af3cb29460f8ed65c798",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_display_table_f_appliance_0286",
+      "family_id": "display_table",
+      "geometry_variant_id": "topup_display_table_f_appliance_0286__geometry",
+      "hash": "7ede5645d76a6619bc4ea05ed12ac955af1a5f669d3baff54b548540ff7ce6ca",
+      "dimensions_import_units": [
+        1.149999976158142,
+        0.6700000166893005,
+        0.8199999928474426
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "display_table",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.82,
+          "polygon_xy": [
+            [
+              -0.575,
+              -0.335
+            ],
+            [
+              0.575,
+              -0.335
+            ],
+            [
+              0.575,
+              0.335
+            ],
+            [
+              -0.575,
+              0.335
+            ]
+          ],
+          "area_m2": 0.7705,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_display_table_f_appliance_0286__native"
+      ],
+      "model_file": "assets/topup_display_table_f_appliance_0286/model.glb",
+      "manifest_file": "assets/topup_display_table_f_appliance_0286/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "496a255f484383a9887620c6bfc4efe3585bd2c8d126bc6b117920320bb5b8c6",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_flat_panel_checkout_display_s_appliance_0109",
+      "family_id": "flat_panel_checkout_display",
+      "geometry_variant_id": "topup_flat_panel_checkout_display_s_appliance_0109__geometry",
+      "hash": "d038591515914a06eea8111973e8e470e0b7a817f81e7f0112db4424c1a27d49",
+      "dimensions_import_units": [
+        0.3400000035762787,
+        0.18000000715255737,
+        0.3199999928474426
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "flat_panel_checkout_display",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.32,
+          "polygon_xy": [
+            [
+              -0.17,
+              -0.09
+            ],
+            [
+              0.17,
+              -0.09
+            ],
+            [
+              0.17,
+              0.09
+            ],
+            [
+              -0.17,
+              0.09
+            ]
+          ],
+          "area_m2": 0.061200000000000004,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_flat_panel_checkout_display_s_appliance_0109__native"
+      ],
+      "model_file": "assets/topup_flat_panel_checkout_display_s_appliance_0109/model.glb",
+      "manifest_file": "assets/topup_flat_panel_checkout_display_s_appliance_0109/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "2495888e73d544656a15f09e785be6f402fe89d321c4d5a7bb068b459782e368",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_flat_shipping_carton_f_carton_0307",
+      "family_id": "flat_shipping_carton",
+      "geometry_variant_id": "topup_flat_shipping_carton_f_carton_0307__geometry",
+      "hash": "b0b6144d69c307a8ed09fd17393bd77916eef249e643896cc1daa1135bbdee74",
+      "dimensions_import_units": [
+        0.11999999731779099,
+        0.5199999809265137,
+        1.0499999523162842
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "flat_shipping_carton",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.05,
+          "polygon_xy": [
+            [
+              -0.06,
+              -0.26
+            ],
+            [
+              0.06,
+              -0.26
+            ],
+            [
+              0.06,
+              0.26
+            ],
+            [
+              -0.06,
+              0.26
+            ]
+          ],
+          "area_m2": 0.0624,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_flat_shipping_carton_f_carton_0307__native"
+      ],
+      "model_file": "assets/topup_flat_shipping_carton_f_carton_0307/model.glb",
+      "manifest_file": "assets/topup_flat_shipping_carton_f_carton_0307/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "2c7a3d2fca7179e8b8c77b2a74fd7e50a1db73164af8acd2aee6533e98f6e421",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_merchandise_pegboard_display_f_appliance_0146",
+      "family_id": "merchandise_pegboard_display",
+      "geometry_variant_id": "topup_merchandise_pegboard_display_f_appliance_0146__geometry",
+      "hash": "399db0d8a44027e6717343b24aee9d39a5e8e506416e09721e2fdeb7a9a2e754",
+      "dimensions_import_units": [
+        0.6499999761581421,
+        0.36000001430511475,
+        1.75
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "merchandise_pegboard_display",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 1.75,
+          "polygon_xy": [
+            [
+              -0.325,
+              -0.18
+            ],
+            [
+              0.325,
+              -0.18
+            ],
+            [
+              0.325,
+              0.18
+            ],
+            [
+              -0.325,
+              0.18
+            ]
+          ],
+          "area_m2": 0.23399999999999999,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_merchandise_pegboard_display_f_appliance_0146__native"
+      ],
+      "model_file": "assets/topup_merchandise_pegboard_display_f_appliance_0146/model.glb",
+      "manifest_file": "assets/topup_merchandise_pegboard_display_f_appliance_0146/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "197eeb26c50d7e04bf971f26618996b38200a5c88486240ca9309d58ae4e971f",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_packaged_snack_box_s_appliance_0070",
+      "family_id": "packaged_snack_box",
+      "geometry_variant_id": "topup_packaged_snack_box_s_appliance_0070__geometry",
+      "hash": "8854dc3c53f8fd6686b070b4e5ee23dfcb7672eb83c55c91b497b49848c76ede",
+      "dimensions_import_units": [
+        0.20000000298023224,
+        0.09000000357627869,
+        0.23999999463558197
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "packaged_snack_box",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.24,
+          "polygon_xy": [
+            [
+              -0.1,
+              -0.045
+            ],
+            [
+              0.1,
+              -0.045
+            ],
+            [
+              0.1,
+              0.045
+            ],
+            [
+              -0.1,
+              0.045
+            ]
+          ],
+          "area_m2": 0.018,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_packaged_snack_box_s_appliance_0070__native"
+      ],
+      "model_file": "assets/topup_packaged_snack_box_s_appliance_0070/model.glb",
+      "manifest_file": "assets/topup_packaged_snack_box_s_appliance_0070/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "365bef4d995ef6fcad2915fe9691e06c74f3031688a7e7286e947ff022f38fed",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_plastic_shopping_bag_s_appliance_0505",
+      "family_id": "plastic_shopping_bag",
+      "geometry_variant_id": "topup_plastic_shopping_bag_s_appliance_0505__geometry",
+      "hash": "f8fe4f72362929798bf4a3ae92cd0db16e0eff4ceb76f28368b20e2f125dc09b",
+      "dimensions_import_units": [
+        0.4300000071525574,
+        0.3400000035762787,
+        0.05999999865889549
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "plastic_shopping_bag",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.06,
+          "polygon_xy": [
+            [
+              -0.215,
+              -0.17
+            ],
+            [
+              0.215,
+              -0.17
+            ],
+            [
+              0.215,
+              0.17
+            ],
+            [
+              -0.215,
+              0.17
+            ]
+          ],
+          "area_m2": 0.1462,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_plastic_shopping_bag_s_appliance_0505__native"
+      ],
+      "model_file": "assets/topup_plastic_shopping_bag_s_appliance_0505/model.glb",
+      "manifest_file": "assets/topup_plastic_shopping_bag_s_appliance_0505/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "dae4db344ac831bbd6f0550acfbc6a9543a6d1f62c780e5df26cca04f19e7b99",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_shrink_wrapped_can_tray_s_0074",
+      "family_id": "shrink_wrapped_can_tray",
+      "geometry_variant_id": "topup_shrink_wrapped_can_tray_s_0074__geometry",
+      "hash": "069a546b2f6994f1d0ce4edcc5eba3fc3923b6dc61d0e3ed2610ed44dd900c7f",
+      "dimensions_import_units": [
+        0.4000000059604645,
+        0.2800000011920929,
+        0.12999999523162842
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shrink_wrapped_can_tray",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.13,
+          "polygon_xy": [
+            [
+              -0.2,
+              -0.14
+            ],
+            [
+              0.2,
+              -0.14
+            ],
+            [
+              0.2,
+              0.14
+            ],
+            [
+              -0.2,
+              0.14
+            ]
+          ],
+          "area_m2": 0.11200000000000002,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_shrink_wrapped_can_tray_s_0074__native"
+      ],
+      "model_file": "assets/topup_shrink_wrapped_can_tray_s_0074/model.glb",
+      "manifest_file": "assets/topup_shrink_wrapped_can_tray_s_0074/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "26fff51af2cb39bf413b4ee0a51cb3e24a8507d1e3654b289da097e54df5e88f",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_shrink_wrapped_can_tray_s_appliance_0074",
+      "family_id": "shrink_wrapped_can_tray",
+      "geometry_variant_id": "topup_shrink_wrapped_can_tray_s_appliance_0074__geometry",
+      "hash": "95064880950d0320f675e6d4576ffe24e930049e33156cdf6cbc279bdce031f6",
+      "dimensions_import_units": [
+        0.4000000059604645,
+        0.2800000011920929,
+        0.12999999523162842
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shrink_wrapped_can_tray",
+      "placement": "table",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.13,
+          "polygon_xy": [
+            [
+              -0.2,
+              -0.14
+            ],
+            [
+              0.2,
+              -0.14
+            ],
+            [
+              0.2,
+              0.14
+            ],
+            [
+              -0.2,
+              0.14
+            ]
+          ],
+          "area_m2": 0.11200000000000002,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_shrink_wrapped_can_tray_s_appliance_0074__native"
+      ],
+      "model_file": "assets/topup_shrink_wrapped_can_tray_s_appliance_0074/model.glb",
+      "manifest_file": "assets/topup_shrink_wrapped_can_tray_s_appliance_0074/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "9237f78f38765a47320bdb67b97ce758286516e33328ecc6839b18cb36ddbcb7",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_tobacco_display_f_0680",
+      "family_id": "tobacco_display",
+      "geometry_variant_id": "topup_tobacco_display_f_0680__geometry",
+      "hash": "3cbbea664b85809966416b8cca6a63f649c6201d8464ba7022a49262dcd9535a",
+      "dimensions_import_units": [
+        2.6500000953674316,
+        0.44999998807907104,
+        2.450000047683716
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "tobacco_display",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 2.45,
+          "polygon_xy": [
+            [
+              -1.325,
+              0.21
+            ],
+            [
+              1.325,
+              0.21
+            ],
+            [
+              1.325,
+              0.225
+            ],
+            [
+              -1.325,
+              0.225
+            ]
+          ],
+          "area_m2": 0.03974999999999995,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 2.45,
+          "polygon_xy": [
+            [
+              -1.325,
+              -0.225
+            ],
+            [
+              -1.3099999,
+              -0.225
+            ],
+            [
+              -1.3099999,
+              0.21
+            ],
+            [
+              -1.325,
+              0.21
+            ]
+          ],
+          "area_m2": 0.006525043500000022,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_002",
+          "z": 2.45,
+          "polygon_xy": [
+            [
+              1.3099999,
+              -0.225
+            ],
+            [
+              1.325,
+              -0.225
+            ],
+            [
+              1.325,
+              0.21
+            ],
+            [
+              1.3099999,
+              0.21
+            ]
+          ],
+          "area_m2": 0.006525043500000022,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_003",
+          "z": 1.8494999408721924,
+          "polygon_xy": [
+            [
+              -1.2690624445676804,
+              0.010624999180436134
+            ],
+            [
+              1.2690624445676804,
+              0.010624999180436134
+            ],
+            [
+              1.2690624445676804,
+              0.09037499688565731
+            ],
+            [
+              -1.2690624445676804,
+              0.09037499688565731
+            ]
+          ],
+          "area_m2": 0.20241545408410977,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "topup_tobacco_display_f_0680__native"
+      ],
+      "model_file": "assets/topup_tobacco_display_f_0680/model.glb",
+      "manifest_file": "assets/topup_tobacco_display_f_0680/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "394107503307c8afb07e3baf3439ff00b728b0fb56badf9673041f137ac06619",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "topup_wire_display_rack_f_wire_rack_0722",
+      "family_id": "wire_display_rack",
+      "geometry_variant_id": "topup_wire_display_rack_f_wire_rack_0722__geometry",
+      "hash": "82324a92ed1365a889f189599eb16029ad520e2f10bd01e9d42d42f2c9c43f15",
+      "dimensions_import_units": [
+        0.5799999833106995,
+        0.41999998688697815,
+        1.0199999809265137
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "wire_display_rack",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "measured",
+      "support_surfaces": [],
+      "material_variant_ids": [
+        "topup_wire_display_rack_f_wire_rack_0722__native"
+      ],
+      "model_file": "assets/topup_wire_display_rack_f_wire_rack_0722/model.glb",
+      "manifest_file": "assets/topup_wire_display_rack_f_wire_rack_0722/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "ff181f1f41d23561375d3735c1279b85b3cacd7a26adc52e20f74e95f40131d2",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "measured"
+      }
+    },
+    {
+      "asset_id": "v1_0412_B073P1V6HR_07f335a47a90",
+      "family_id": "shelf",
+      "geometry_variant_id": "v1_0412_B073P1V6HR_07f335a47a90__geometry",
+      "hash": "b0189f0ff7e408bfa568b556126efe08697c2124495cf6d3415ecc1c47d2582c",
+      "dimensions_import_units": [
+        0.6750011444091797,
+        0.27854058146476746,
+        1.2000000476837158
+      ],
+      "meters_per_unit": 1.0,
+      "front_axis": "-Y",
+      "up_axis": "+Z",
+      "status": "technical_ready",
+      "model_format": "glb",
+      "category": "shelf",
+      "placement": "floor",
+      "scope": "single_prop",
+      "anchor": {
+        "type": "bottom_center",
+        "point": [
+          0,
+          0,
+          0
+        ]
+      },
+      "placement_rules": {
+        "can_rotate_z": true,
+        "allow_uniform_scale": true,
+        "allow_non_uniform_scale": false
+      },
+      "quality": {
+        "quality_status": "technical_checked",
+        "visual_accepted": false,
+        "geometry_completeness": "producer_declared_not_verified"
+      },
+      "scale_source": "estimated",
+      "support_surfaces": [
+        {
+          "id": "surface_000",
+          "z": 0.67034,
+          "polygon_xy": [
+            [
+              0.1755889,
+              -0.0486931
+            ],
+            [
+              0.2338196,
+              -0.1216641
+            ],
+            [
+              0.2932076,
+              -0.0415469
+            ]
+          ],
+          "area_m2": 0.004499441193020001,
+          "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+          "physical_load_verified": false
+        },
+        {
+          "id": "surface_001",
+          "z": 0.6704859733581543,
+          "polygon_xy": [
+            [
+              -0.2958778510801494,
+              -0.12024071526068908
+            ],
+            [
+              0.2963698576204479,
+              -0.12024071526068908
+            ],
+            [
+              0.2963698576204479,
+              -0.029965982987330525
+            ],
+            [
+              -0.2958778510801494,
+              -0.029965982987330525
+            ]
+          ],
+          "area_m2": 0.05346500334245646,
+          "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+          "physical_load_verified": false
+        }
+      ],
+      "material_variant_ids": [
+        "v1_0412_B073P1V6HR_07f335a47a90__native"
+      ],
+      "model_file": "assets/v1_0412_B073P1V6HR_07f335a47a90/model.glb",
+      "manifest_file": "assets/v1_0412_B073P1V6HR_07f335a47a90/receipt.json",
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_gate": false,
+        "manifest_sha256": "f9a2fab889fa8413bfa29547dc417c1fcbe62d27fe7bc5fca32235d4ae981789",
+        "quality_status": "technical_checked",
+        "visual_acceptance": false,
+        "scale_source": "estimated"
+      }
+    }
+  ],
+  "material_variants": {
+    "expansion_20261118_bottle_003__native": {
+      "material_variant_id": "expansion_20261118_bottle_003__native",
+      "compatible_geometry_ids": [
+        "expansion_20261118_bottle_003__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "87a7f76d79e620d2630d8833e6ead1aff5adf34df08e17176cfc0eece35fedaa",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "8e5a360b3d004ce7a7f327dd9cb45da1508c03fa774891a7540acdde358cc189"
+      }
+    },
+    "expansion_20261118_chest_freezer_002__native": {
+      "material_variant_id": "expansion_20261118_chest_freezer_002__native",
+      "compatible_geometry_ids": [
+        "expansion_20261118_chest_freezer_002__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "b097f99e1d61da87a21a7e70aacdb1e30f7aac0c87dde94406cfb033a88f65a2",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "8f072e75aad9faf531ab4cc2cc29a2df383a1ba7609fea9bd0182e0b393296bb"
+      }
+    },
+    "expansion_20261118_glass_display_counter_000__native": {
+      "material_variant_id": "expansion_20261118_glass_display_counter_000__native",
+      "compatible_geometry_ids": [
+        "expansion_20261118_glass_display_counter_000__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "95d0e30dde361e88e770d8e7ed7f33d0ccaa8ab88c1aacbafaf68bdf0de72ca7",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "cc3fab102073482c81f12ae4278ac1fe3481d2dccce79ddabc9adef677d659ea"
+      }
+    },
+    "expansion_20261118_glass_display_counter_002__native": {
+      "material_variant_id": "expansion_20261118_glass_display_counter_002__native",
+      "compatible_geometry_ids": [
+        "expansion_20261118_glass_display_counter_002__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "d8b18771be4212b415cfe612efd020818c9316008e8e55ed0175154615125c9c",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "50dfa5f3abcfd892e8e878294948d230e68cc834552a031c4654d5296f6110e6"
+      }
+    },
+    "polyhaven_gallinera_chair__native": {
+      "material_variant_id": "polyhaven_gallinera_chair__native",
+      "compatible_geometry_ids": [
+        "polyhaven_gallinera_chair__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "299a2b59fe6d35a5439a6d3fa0e4dd0cb6919421867af833c6696b49b73a4f6a",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "19c8f658435881314cefa40e238321b93438b95e62024fba551351b559cc0f92"
+      }
+    },
+    "retail_barcode_scanner_0_002__native": {
+      "material_variant_id": "retail_barcode_scanner_0_002__native",
+      "compatible_geometry_ids": [
+        "retail_barcode_scanner_0_002__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "2f44928e9852a92487021e4b97101858257b4fc972c488d8cf78a6cd6f1f91d0",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "21ae9e25aaadb79759ed3deac5e0fee50d2e5c801427ae06754921542bcad155"
+      }
+    },
+    "retail_cabinet_0_002__native": {
+      "material_variant_id": "retail_cabinet_0_002__native",
+      "compatible_geometry_ids": [
+        "retail_cabinet_0_002__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "af510b5867f43e4bad5a91b78f23221b70ce91e6de41eebcbae3705b5e68b458",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "787e448b57234f2c547f706f4932ca35bd4bc3591a849df8b12fa248fe4d14c3"
+      }
+    },
+    "retail_cardboard_box_0_099__native": {
+      "material_variant_id": "retail_cardboard_box_0_099__native",
+      "compatible_geometry_ids": [
+        "retail_cardboard_box_0_099__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "621027e1c9552da7b9f0aa56b42d16a13fd1897a9e414673db36b4b9e652ba54",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "f8b693710df9b454f6c05e77c36d92c5c46b5e0f051a2fc6c99153120eab5621"
+      }
+    },
+    "retail_cardboard_box_0_100__native": {
+      "material_variant_id": "retail_cardboard_box_0_100__native",
+      "compatible_geometry_ids": [
+        "retail_cardboard_box_0_100__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "ba94fbbd9e03b3584de343e48578466d53d16bfaf5235bbc4de607e03db79cd3",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "1d83f2307ec763d6ef07bd03347183beb7d7bf28526ed594a46bb3bc84cd14b4"
+      }
+    },
+    "retail_cardboard_retail_display_0_000__native": {
+      "material_variant_id": "retail_cardboard_retail_display_0_000__native",
+      "compatible_geometry_ids": [
+        "retail_cardboard_retail_display_0_000__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "6acc867369ee6dd704b4c73fd519e8a6d9f15d7c54bcb2ae69b477f02423fea8",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "10a7fd086bd2e0189b4e7f1a93cfcdeda2c196473eed7e2f2fac7a071c896ec2"
+      }
+    },
+    "retail_cardboard_retail_display_0_007__native": {
+      "material_variant_id": "retail_cardboard_retail_display_0_007__native",
+      "compatible_geometry_ids": [
+        "retail_cardboard_retail_display_0_007__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "968683987d78fcefa5d0084fd96e982f37f7e8005a9b02357a31f8aae9282e67",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "fd387d78ffa08a28113a108f04b480b645583180185786d514311a605d1b1a81"
+      }
+    },
+    "retail_checkout_counter_0_025__native": {
+      "material_variant_id": "retail_checkout_counter_0_025__native",
+      "compatible_geometry_ids": [
+        "retail_checkout_counter_0_025__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "9a585bbebd6b70559750ab14b07086b955b93f303d87a44d6c5afd56bd439b7d",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "325df135c655533373e1a8920a6cb4ff03ed9d4273e0315c677c622c9fd27d55"
+      }
+    },
+    "retail_chest_freezer_0_017__native": {
+      "material_variant_id": "retail_chest_freezer_0_017__native",
+      "compatible_geometry_ids": [
+        "retail_chest_freezer_0_017__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "01952e2df600ddac576d1c458f50fa06ed55d8ca13c085dbb2674625f4da8f3f",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "7d3113ca617135934d77d81c83cc133a4aa95068fe190266f9efc62b45548062"
+      }
+    },
+    "retail_countertop_display_rack_0_023__native": {
+      "material_variant_id": "retail_countertop_display_rack_0_023__native",
+      "compatible_geometry_ids": [
+        "retail_countertop_display_rack_0_023__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "3d4dc92f525b43265717e555797a9d4f10a5da79fb7b33fb66d4ecff423cbea4",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "3a150d42dd92433d011ac64313c2b6c6a6ccb5f793fe807b21f7f7cc280fc166"
+      }
+    },
+    "retail_countertop_sign_0_017__native": {
+      "material_variant_id": "retail_countertop_sign_0_017__native",
+      "compatible_geometry_ids": [
+        "retail_countertop_sign_0_017__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "d80151bbf2840d3817a06bb37841cc7f92a2a5b4a037d77e066d28bc960776e6",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "5c766634507ba85a34c96153c48c7526bce4713e590ecbc5bf35de8ea4019060"
+      }
+    },
+    "retail_floor_mat_0_000__native": {
+      "material_variant_id": "retail_floor_mat_0_000__native",
+      "compatible_geometry_ids": [
+        "retail_floor_mat_0_000__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "c3a0b2d9590cda7093d268e91934a7a41ac075527a8c6f02ffaa5876a8749401",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "acc53376509af63c6926f0569c4fb06e880aa44b4e708515f831474664d91e24"
+      }
+    },
+    "retail_glass_door_refrigerator_0_006__native": {
+      "material_variant_id": "retail_glass_door_refrigerator_0_006__native",
+      "compatible_geometry_ids": [
+        "retail_glass_door_refrigerator_0_006__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "5532f67d40ce7b6e96f665bc223a2b90c3d5498daf34159f4e3dc03fed300316",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "404a713f2c32a37a045cc08abeb4e37315fe08ab6df65626f7247e8f6180a288"
+      }
+    },
+    "retail_glass_door_refrigerator_0_009__native": {
+      "material_variant_id": "retail_glass_door_refrigerator_0_009__native",
+      "compatible_geometry_ids": [
+        "retail_glass_door_refrigerator_0_009__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "bf2bff59df697fcb1fdc57a4589dae9a0857d2bb29bb5e67b048ccee349f5297",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "fa36275dc51b657cf6c0e41bce0aad21784dab03ce6dfdd5eed8bb737b37d2f5"
+      }
+    },
+    "retail_glass_door_refrigerator_0_036__native": {
+      "material_variant_id": "retail_glass_door_refrigerator_0_036__native",
+      "compatible_geometry_ids": [
+        "retail_glass_door_refrigerator_0_036__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "86b4b6aa9b8bf8bda6f10695840cfbc10d3e77db435221a77d6606e99739d6c0",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "53a9811f9113ab31300892efb7ee84856f0c6ef3fd6b783e16406cb99acb552c"
+      }
+    },
+    "retail_shelf_0_071__native": {
+      "material_variant_id": "retail_shelf_0_071__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_0_071__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "62952ae8d521c9f8216b3600b07f7f61dfa588243f5a836b8e11a4d3425ef9e5",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "455ed79aba3924b970395acc0cd384906dda27a0e2f9c62f650f36e7b269e72e"
+      }
+    },
+    "retail_shelf_0_096__native": {
+      "material_variant_id": "retail_shelf_0_096__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_0_096__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "6b03581ae26891122025cd4dced7860b9f887d13ec49a4e100338ad53e6d6717",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "229360e8de9de6e1d5e0f7058180eb756f124c3cf6fa301ee86bb7d2d284f4d8"
+      }
+    },
+    "retail_shelf_0_101__native": {
+      "material_variant_id": "retail_shelf_0_101__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_0_101__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "b262d313937192f41cc1e575591f39c206e4efb19ac7f4866d60187d0bec2937",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "9fd6d3987bf845026a5265adf93fcaee87ca4bfcb224664310881b6e27e8ea59"
+      }
+    },
+    "retail_shelf_0_107__native": {
+      "material_variant_id": "retail_shelf_0_107__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_0_107__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "19d261a360d36c20d6b2976b809f215b142d61811cb971869d6d5557e442f158",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "003f6b6bda1ec960a51977a810663f33db6764103ef30bfd3039d27afe4b5fac"
+      }
+    },
+    "retail_shelf_0_135__native": {
+      "material_variant_id": "retail_shelf_0_135__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_0_135__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "d48af6894d0313dc6164ab2625d31fab67e1e03687713d003d9e4ba79011c58d",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "16e346a2f2087eb7c85a71dc0098475c06fafdc64f7b98584e1e973c45f8e77b"
+      }
+    },
+    "retail_shelf_0_171__native": {
+      "material_variant_id": "retail_shelf_0_171__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_0_171__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "5a47200e699afe48fd846b0dfad05b86d1ef410ab175982dba69bb57c60f960c",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "affb9645e193f1ffc6a3ec89c78b36458d1b75468ccc81e78f91748c26e00750"
+      }
+    },
+    "retail_shelf_3_108__native": {
+      "material_variant_id": "retail_shelf_3_108__native",
+      "compatible_geometry_ids": [
+        "retail_shelf_3_108__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "e5e777b75237079b36dc49e37199e88a052fef51a1bd84280b1a71ce7face836",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "b3bbfa39fd1513c24fbff910bdd673213422c5f31dc8e31a53d1682238569100"
+      }
+    },
+    "retail_snack_bag_0_025__native": {
+      "material_variant_id": "retail_snack_bag_0_025__native",
+      "compatible_geometry_ids": [
+        "retail_snack_bag_0_025__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "1121b571e7fb1e0120d6ae9214ca6875de694bc12699ba95ebd435285e9df627",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "94414a53f6af20fbaaf630f36dd06c381e835672c657a9b695c2f923952aa888"
+      }
+    },
+    "retail_stool_0_004__native": {
+      "material_variant_id": "retail_stool_0_004__native",
+      "compatible_geometry_ids": [
+        "retail_stool_0_004__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "5ca3afa264ff9597268e4c81d95c9ceb64267ea6bb4ca48296d0171eb2cde344",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "b7b60da658ec77ea5cd3c77cc4b27bd76908f545eaed6d31e4385aeff19f8e91"
+      }
+    },
+    "retail_table_fan_0_004__native": {
+      "material_variant_id": "retail_table_fan_0_004__native",
+      "compatible_geometry_ids": [
+        "retail_table_fan_0_004__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "2a76634144b385914b6a6d0ba4d4489f01bdc493ec0f9fdda9bc3341babbdd34",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "9ddb6e14be6946866b4326aa35ce2436a25640abfe684b19a7c404e51d47b5d6"
+      }
+    },
+    "retail_tissue_box_0_000__native": {
+      "material_variant_id": "retail_tissue_box_0_000__native",
+      "compatible_geometry_ids": [
+        "retail_tissue_box_0_000__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "9ea840dc856fbb86306dea5ee31816787b58b834d33a78f670c31bbf65359410",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "85716ff277800cc0ee8fdf01ec945950aa369236f23643567abb8709a9cde38e"
+      }
+    },
+    "retail_trash_bin_0_000__native": {
+      "material_variant_id": "retail_trash_bin_0_000__native",
+      "compatible_geometry_ids": [
+        "retail_trash_bin_0_000__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "90a486080e0a60ab4fd6e495277c0a5531699cf2673bd33d16a459ce9932b243",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "f8a200abeb945a3322b3cd93b395fdaae8757c86af7c6c47ab46d7b96c7fc388"
+      }
+    },
+    "topup_beverage_multipack_f_bottle_multipack_0043__native": {
+      "material_variant_id": "topup_beverage_multipack_f_bottle_multipack_0043__native",
+      "compatible_geometry_ids": [
+        "topup_beverage_multipack_f_bottle_multipack_0043__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "c5b1cb8a846442301e60fc10640fbcbb267ee19df1b743947bdf32edbdcf9076",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "31c52303451bdf085aa4d0c04a9c2e4e1fab6cabcbb603bf2c4c5b4cc171ca8b"
+      }
+    },
+    "topup_beverage_multipack_s_0015__native": {
+      "material_variant_id": "topup_beverage_multipack_s_0015__native",
+      "compatible_geometry_ids": [
+        "topup_beverage_multipack_s_0015__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "c98989b425c7ef3185106489aecbfbe444e206c98c5659e1cef21d5aedbb2073",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "a712b11e8b240d737a0185b49cc26a78b9a8805cd3ba8e6dfb80f71eb8590e68"
+      }
+    },
+    "topup_bottled_drink_pack_s_0088__native": {
+      "material_variant_id": "topup_bottled_drink_pack_s_0088__native",
+      "compatible_geometry_ids": [
+        "topup_bottled_drink_pack_s_0088__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "a8326e48322bf6a9a3300005397c5b221868bffd2caf0c2cb792c7162b43f2cc",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "230cb47ec254f832f7bc31795fb137e5c6d826378574d7643b8b38284c692132"
+      }
+    },
+    "topup_chair_f_desk_0232__native": {
+      "material_variant_id": "topup_chair_f_desk_0232__native",
+      "compatible_geometry_ids": [
+        "topup_chair_f_desk_0232__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "93228c081ef9356fce7b109d6b5c6ed708babd6bcc7baed9b2278d3491c0567a",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "0bef18eafb83138849f0fed9571095c973587edab4c889e52962501a1868a2c2"
+      }
+    },
+    "topup_dining_table_f_appliance_0284__native": {
+      "material_variant_id": "topup_dining_table_f_appliance_0284__native",
+      "compatible_geometry_ids": [
+        "topup_dining_table_f_appliance_0284__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "495c7ce5a1731d4cd244f6c4851ab4eef94fe16023d0817ba89df1bde830bfd2",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "1fd5dc7cbb125c940faa5af7ee871e226474d6436017af3cb29460f8ed65c798"
+      }
+    },
+    "topup_display_table_f_appliance_0286__native": {
+      "material_variant_id": "topup_display_table_f_appliance_0286__native",
+      "compatible_geometry_ids": [
+        "topup_display_table_f_appliance_0286__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "7ede5645d76a6619bc4ea05ed12ac955af1a5f669d3baff54b548540ff7ce6ca",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "496a255f484383a9887620c6bfc4efe3585bd2c8d126bc6b117920320bb5b8c6"
+      }
+    },
+    "topup_flat_panel_checkout_display_s_appliance_0109__native": {
+      "material_variant_id": "topup_flat_panel_checkout_display_s_appliance_0109__native",
+      "compatible_geometry_ids": [
+        "topup_flat_panel_checkout_display_s_appliance_0109__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "d038591515914a06eea8111973e8e470e0b7a817f81e7f0112db4424c1a27d49",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "2495888e73d544656a15f09e785be6f402fe89d321c4d5a7bb068b459782e368"
+      }
+    },
+    "topup_flat_shipping_carton_f_carton_0307__native": {
+      "material_variant_id": "topup_flat_shipping_carton_f_carton_0307__native",
+      "compatible_geometry_ids": [
+        "topup_flat_shipping_carton_f_carton_0307__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "b0b6144d69c307a8ed09fd17393bd77916eef249e643896cc1daa1135bbdee74",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "2c7a3d2fca7179e8b8c77b2a74fd7e50a1db73164af8acd2aee6533e98f6e421"
+      }
+    },
+    "topup_merchandise_pegboard_display_f_appliance_0146__native": {
+      "material_variant_id": "topup_merchandise_pegboard_display_f_appliance_0146__native",
+      "compatible_geometry_ids": [
+        "topup_merchandise_pegboard_display_f_appliance_0146__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "399db0d8a44027e6717343b24aee9d39a5e8e506416e09721e2fdeb7a9a2e754",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "197eeb26c50d7e04bf971f26618996b38200a5c88486240ca9309d58ae4e971f"
+      }
+    },
+    "topup_packaged_snack_box_s_appliance_0070__native": {
+      "material_variant_id": "topup_packaged_snack_box_s_appliance_0070__native",
+      "compatible_geometry_ids": [
+        "topup_packaged_snack_box_s_appliance_0070__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "8854dc3c53f8fd6686b070b4e5ee23dfcb7672eb83c55c91b497b49848c76ede",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "365bef4d995ef6fcad2915fe9691e06c74f3031688a7e7286e947ff022f38fed"
+      }
+    },
+    "topup_plastic_shopping_bag_s_appliance_0505__native": {
+      "material_variant_id": "topup_plastic_shopping_bag_s_appliance_0505__native",
+      "compatible_geometry_ids": [
+        "topup_plastic_shopping_bag_s_appliance_0505__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "f8fe4f72362929798bf4a3ae92cd0db16e0eff4ceb76f28368b20e2f125dc09b",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "dae4db344ac831bbd6f0550acfbc6a9543a6d1f62c780e5df26cca04f19e7b99"
+      }
+    },
+    "topup_shrink_wrapped_can_tray_s_0074__native": {
+      "material_variant_id": "topup_shrink_wrapped_can_tray_s_0074__native",
+      "compatible_geometry_ids": [
+        "topup_shrink_wrapped_can_tray_s_0074__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "069a546b2f6994f1d0ce4edcc5eba3fc3923b6dc61d0e3ed2610ed44dd900c7f",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "26fff51af2cb39bf413b4ee0a51cb3e24a8507d1e3654b289da097e54df5e88f"
+      }
+    },
+    "topup_shrink_wrapped_can_tray_s_appliance_0074__native": {
+      "material_variant_id": "topup_shrink_wrapped_can_tray_s_appliance_0074__native",
+      "compatible_geometry_ids": [
+        "topup_shrink_wrapped_can_tray_s_appliance_0074__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "95064880950d0320f675e6d4576ffe24e930049e33156cdf6cbc279bdce031f6",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "9237f78f38765a47320bdb67b97ce758286516e33328ecc6839b18cb36ddbcb7"
+      }
+    },
+    "topup_tobacco_display_f_0680__native": {
+      "material_variant_id": "topup_tobacco_display_f_0680__native",
+      "compatible_geometry_ids": [
+        "topup_tobacco_display_f_0680__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "3cbbea664b85809966416b8cca6a63f649c6201d8464ba7022a49262dcd9535a",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "394107503307c8afb07e3baf3439ff00b728b0fb56badf9673041f137ac06619"
+      }
+    },
+    "topup_wire_display_rack_f_wire_rack_0722__native": {
+      "material_variant_id": "topup_wire_display_rack_f_wire_rack_0722__native",
+      "compatible_geometry_ids": [
+        "topup_wire_display_rack_f_wire_rack_0722__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "82324a92ed1365a889f189599eb16029ad520e2f10bd01e9d42d42f2c9c43f15",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "ff181f1f41d23561375d3735c1279b85b3cacd7a26adc52e20f74e95f40131d2"
+      }
+    },
+    "v1_0412_B073P1V6HR_07f335a47a90__native": {
+      "material_variant_id": "v1_0412_B073P1V6HR_07f335a47a90__native",
+      "compatible_geometry_ids": [
+        "v1_0412_B073P1V6HR_07f335a47a90__geometry"
+      ],
+      "mode": "embedded_gltf",
+      "model_sha256": "b0189f0ff7e408bfa568b556126efe08697c2124495cf6d3415ecc1c47d2582c",
+      "normal_convention": "OpenGL_Y+",
+      "maps": {},
+      "slot_materials": {},
+      "audit_provenance": {
+        "intake_gate": "asset_intake_v1",
+        "manifest_sha256": "f9a2fab889fa8413bfa29547dc417c1fcbe62d27fe7bc5fca32235d4ae981789"
+      }
+    }
+  },
+  "admission_policy": {
+    "intake_version": "asset_intake_v1",
+    "mode": "technical_only",
+    "visual_acceptance": false
+  }
+}

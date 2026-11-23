@@ -1,0 +1,10 @@
+/.venv/
+/weights/
+/runs/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.blend
+*.blend[0-9]

@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "chair",
+    "placement": "floor",
+    "longest_dimension_m": 1.0337,
+    "scale_source": "known_reference"
+  },
+  "asset": {
+    "asset_id": "polyhaven_gallinera_chair",
+    "family_id": "chair",
+    "geometry_variant_id": "polyhaven_gallinera_chair__geometry",
+    "hash": "299a2b59fe6d35a5439a6d3fa0e4dd0cb6919421867af833c6696b49b73a4f6a",
+    "dimensions_import_units": [
+      0.5808053016662598,
+      0.6038884222507477,
+      1.0336999893188477
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "chair",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "known_reference",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.45928865671157837,
+        "polygon_xy": [
+          [
+            -0.2294422024860978,
+            -0.2061249718331454
+          ],
+          [
+            0.22825264278799295,
+            -0.2061249718331454
+          ],
+          [
+            0.22825264278799295,
+            0.2491003097149364
+          ],
+          [
+            -0.2294422024860978,
+            0.2491003097149364
+          ]
+        ],
+        "area_m2": 0.2083542648030037,
+        "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "polyhaven_gallinera_chair__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "polyhaven_gallinera_chair__native",
+    "compatible_geometry_ids": [
+      "polyhaven_gallinera_chair__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "299a2b59fe6d35a5439a6d3fa0e4dd0cb6919421867af833c6696b49b73a4f6a",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 11560,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.29040266528196984,
+        -0.3019442140354774,
+        0
+      ],
+      "max": [
+        0.29040266528196984,
+        0.3019442140354774,
+        1.0337
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "624bf9fc4cf6375212b177b81e77d0cb9725fcaf1a69b4c142c9685be33e1e4b",
+  "source_hashes": {
+    "model.glb": "b71373f95a5435139767905d0b15dcb8209cf50e0f5f2a5edeadead1ca5731a5",
+    "asset.json": "122e640405c66c24bf2045b7c9df46332c2817c0c0a77c86b4af19ebc8dee120"
+  },
+  "elapsed_seconds": 2.326,
+  "output_hashes": {
+    "model.glb": "299a2b59fe6d35a5439a6d3fa0e4dd0cb6919421867af833c6696b49b73a4f6a",
+    "source_asset.json": "122e640405c66c24bf2045b7c9df46332c2817c0c0a77c86b4af19ebc8dee120"
+  }
+}

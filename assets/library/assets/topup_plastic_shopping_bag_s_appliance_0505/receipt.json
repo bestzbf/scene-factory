@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "plastic_shopping_bag",
+    "placement": "surface",
+    "longest_dimension_m": 0.43,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_plastic_shopping_bag_s_appliance_0505",
+    "family_id": "plastic_shopping_bag",
+    "geometry_variant_id": "topup_plastic_shopping_bag_s_appliance_0505__geometry",
+    "hash": "f8fe4f72362929798bf4a3ae92cd0db16e0eff4ceb76f28368b20e2f125dc09b",
+    "dimensions_import_units": [
+      0.4300000071525574,
+      0.3400000035762787,
+      0.05999999865889549
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "plastic_shopping_bag",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.06,
+        "polygon_xy": [
+          [
+            -0.215,
+            -0.17
+          ],
+          [
+            0.215,
+            -0.17
+          ],
+          [
+            0.215,
+            0.17
+          ],
+          [
+            -0.215,
+            0.17
+          ]
+        ],
+        "area_m2": 0.1462,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_plastic_shopping_bag_s_appliance_0505__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_plastic_shopping_bag_s_appliance_0505__native",
+    "compatible_geometry_ids": [
+      "topup_plastic_shopping_bag_s_appliance_0505__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "f8fe4f72362929798bf4a3ae92cd0db16e0eff4ceb76f28368b20e2f125dc09b",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.215,
+        -0.16999999896038412,
+        0
+      ],
+      "max": [
+        0.215,
+        0.16999999896038412,
+        0.05999999766086427
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "9ae2faf68568871a3f9a62bed62a1813e569f5d08c8cbb9b2d42b3cde6f8f732",
+  "source_hashes": {
+    "model.glb": "0a56640a50b29d452c06baf74f6bd18453bcdc461b801e9c29461e7ab7355ec0",
+    "asset.json": "49eabb1cae2d4b306a9993d51ff3d00e5bf0aceaf26529886713461aeb559433"
+  },
+  "elapsed_seconds": 0.559,
+  "output_hashes": {
+    "model.glb": "f8fe4f72362929798bf4a3ae92cd0db16e0eff4ceb76f28368b20e2f125dc09b",
+    "source_asset.json": "49eabb1cae2d4b306a9993d51ff3d00e5bf0aceaf26529886713461aeb559433"
+  }
+}

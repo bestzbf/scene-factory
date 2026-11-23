@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "beverage_multipack",
+    "placement": "surface",
+    "longest_dimension_m": 0.31,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_beverage_multipack_s_0015",
+    "family_id": "beverage_multipack",
+    "geometry_variant_id": "topup_beverage_multipack_s_0015__geometry",
+    "hash": "c98989b425c7ef3185106489aecbfbe444e206c98c5659e1cef21d5aedbb2073",
+    "dimensions_import_units": [
+      0.3100000023841858,
+      0.23999999463558197,
+      0.1599999964237213
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "beverage_multipack",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.16,
+        "polygon_xy": [
+          [
+            -0.155,
+            -0.12
+          ],
+          [
+            0.155,
+            -0.12
+          ],
+          [
+            0.155,
+            0.12
+          ],
+          [
+            -0.155,
+            0.12
+          ]
+        ],
+        "area_m2": 0.0744,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_beverage_multipack_s_0015__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_beverage_multipack_s_0015__native",
+    "compatible_geometry_ids": [
+      "topup_beverage_multipack_s_0015__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "c98989b425c7ef3185106489aecbfbe444e206c98c5659e1cef21d5aedbb2073",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 888,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.155,
+        -0.11999999639488038,
+        0
+      ],
+      "max": [
+        0.155,
+        0.11999999639488038,
+        0.15999999519317384
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "cafb85c4cdae5f8f7665604da32611e6a4b38d8d279bb327a0964c1a7e4f7745",
+  "source_hashes": {
+    "model.glb": "ecb152bfd1da2205d940d2f09be8bbc9e29e2e93531fdd5897f41b1aa178cbe0",
+    "asset.json": "75aad78a70d1788741dc2295486424af4c5c92ce78f2c5817be26bc85dbc9d2c"
+  },
+  "elapsed_seconds": 1.024,
+  "output_hashes": {
+    "model.glb": "c98989b425c7ef3185106489aecbfbe444e206c98c5659e1cef21d5aedbb2073",
+    "source_asset.json": "75aad78a70d1788741dc2295486424af4c5c92ce78f2c5817be26bc85dbc9d2c"
+  }
+}

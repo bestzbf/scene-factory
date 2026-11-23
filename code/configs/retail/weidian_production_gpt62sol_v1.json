@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "models": {
+    "analysis": {
+      "provider": "openai_responses",
+      "base_url": "https://ai.vdian.net/openai",
+      "model": "gpt-6.2-sol",
+      "api_key_env": "WEIDIAN_AI_API_KEY",
+      "response_format": "json_schema",
+      "reasoning_effort": "high",
+      "max_output_tokens": 32000,
+      "timeout_seconds": 1200,
+      "max_retries": 0
+    }
+  },
+  "batch": {
+    "workers": 1,
+    "api_workers": 1,
+    "render_workers": 1,
+    "max_repairs": 2,
+    "no_review": false,
+    "vision_timeout": 1200,
+    "render_timeout": 3600,
+    "min_free_disk_bytes": 2000000000
+  },
+  "render": {
+    "max_edge": 1280,
+    "samples": 96,
+    "device": "AUTO",
+    "appearance_policy": "photo_reconstruction",
+    "tone_match": "reference"
+  },
+  "pipeline": {
+    "analysis_mode": "monolithic",
+    "scene_wire_format": "library_layout_v1",
+    "repair_mode": "library_layout",
+    "validation_retries": 0,
+    "repair_stagnation_patience": 2,
+    "retail_optimization": "production_defaults_v2.json",
+    "library_max_categories": 1024,
+    "photo_retail_details": true,
+    "camera_anchors": true,
+    "photo_geometry": {
+      "enabled": true,
+      "max_edge": 960,
+      "threads": 3,
+      "use_camera_priors": false,
+      "use_layout_evidence": true
+    }
+  },
+  "budget": {
+    "max_requests": 6,
+    "max_output_tokens": 192000,
+    "max_reported_tokens": 0
+  },
+  "asset_library": {
+    "catalog": "../../../assets/library/asset_catalog.json",
+    "auto_bind": true,
+    "preview": false,
+    "selection": {
+      "dimension_tolerance": 0.25,
+      "seed": 17,
+      "allow_portable_floor_props_on_support": true,
+      "settle_max_shift_m": 0.2,
+      "prefer_catalog_fixture_geometry": true
+    }
+  }
+}
