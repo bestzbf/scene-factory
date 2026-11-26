@@ -14,7 +14,7 @@
 ## 获取 Demo
 
 ```bash
-git clone --branch demo --single-branch https://github.com/bestzbf/scene-factory.git scene-factory-demo
+git clone --depth 1 --branch demo --single-branch https://github.com/bestzbf/scene-factory.git scene-factory-demo
 cd scene-factory-demo
 ```
 
@@ -77,7 +77,14 @@ python run_demo.py --shop 1843823547 --out runs/1843823547
 
 ## 发布前验证
 
-正在用当前发布候选的独立 clone 核验从照片运行的结果。
+在 macOS arm64 上用独立的 Git clone、新建的 Python 3.12 虚拟环境和 Blender 5.2.0 LTS完成端到端验证。两家的原图分析都发起了新的 `gpt-6.2-sol` 请求。场景和渲染从包内照片、GLB 和公开下载的相机几何权重生成。
+
+| 店铺 | 已验证的机位 | Blender 工程 | 批次状态 |
+| --- | ---: | --- | --- |
+| `1874964173` | 5/5 | 可编辑，已重新打开 | `needs_review` |
+| `1843823547` | 4/4 | 可编辑，已重新打开 | `needs_review` |
+
+本次共生成 9 张可见画面，两个场景都通过几何预检。同一条命令会用自己的 Key 重新估计相机和布局，模型输出会随请求变化。 `1874964173` 的入选结果在 5 组原 GLB 货架上补了 153 件通用商品。`1843823547` 的入选结果仍有较空的钢丝货架。 两店同时运行时，第二家末轮返修曾遇到 HTTP 504。单店命令从新的输出目录重新请求后完成了验证。`needs_review` 表示成图仍待视觉审核，柜台外观、商品和细节可能与照片有差距。
 
 ## 常见问题
 
