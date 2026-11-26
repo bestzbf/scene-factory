@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "cardboard_box",
+    "placement": "floor",
+    "longest_dimension_m": 0.61,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_cardboard_box_0_191",
+    "family_id": "cardboard_box",
+    "geometry_variant_id": "retail_cardboard_box_0_191__geometry",
+    "hash": "1bd3ad50cab61598b714c48de303eec4937f1dc0c59acb462876b75a2c814bdd",
+    "dimensions_import_units": [
+      0.6100000143051147,
+      0.4830000102519989,
+      0.593999981880188
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "cardboard_box",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.594,
+        "polygon_xy": [
+          [
+            -0.305,
+            -0.2415
+          ],
+          [
+            0.305,
+            -0.2415
+          ],
+          [
+            0.305,
+            0.2415
+          ],
+          [
+            -0.305,
+            0.2415
+          ]
+        ],
+        "area_m2": 0.29463,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_cardboard_box_0_191__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_cardboard_box_0_191__native",
+    "compatible_geometry_ids": [
+      "retail_cardboard_box_0_191__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "1bd3ad50cab61598b714c48de303eec4937f1dc0c59acb462876b75a2c814bdd",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.305,
+        -0.24149999946258108,
+        0
+      ],
+      "max": [
+        0.305,
+        0.24149999946258108,
+        0.5939999679502901
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "233c5f0993cef96398f460cc5241d492645c30d273f4cd23cd4eb7c4724d0e00",
+  "source_hashes": {
+    "model.glb": "cd51eb7a4d38d91f5791a73eab31e42b079fd75e0e642dead808644f97f31edc",
+    "asset.json": "19d773ad86d560f1ad0b83c96c9dd1c2da8a03cd364d97c43e35466670f2fca1"
+  },
+  "elapsed_seconds": 0.622,
+  "output_hashes": {
+    "model.glb": "1bd3ad50cab61598b714c48de303eec4937f1dc0c59acb462876b75a2c814bdd",
+    "source_asset.json": "19d773ad86d560f1ad0b83c96c9dd1c2da8a03cd364d97c43e35466670f2fca1"
+  }
+}

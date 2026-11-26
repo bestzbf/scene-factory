@@ -13,7 +13,7 @@ BUNDLE = Path(__file__).resolve().parent
 CODE = BUNDLE / "code"
 CONFIG = CODE / "configs" / "retail" / "weidian_production_gpt62sol_v1.json"
 CATALOG = BUNDLE / "assets" / "library" / "asset_catalog.json"
-SHOPS = ("1633400537", "1673177261")
+SHOPS = ("1874964173", "1843823547")
 
 
 def main():

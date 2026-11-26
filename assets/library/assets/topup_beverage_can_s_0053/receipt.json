@@ -1,0 +1,187 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "beverage_can",
+    "placement": "surface",
+    "longest_dimension_m": 0.16,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_beverage_can_s_0053",
+    "family_id": "beverage_can",
+    "geometry_variant_id": "topup_beverage_can_s_0053__geometry",
+    "hash": "9da85809495ea0d924b55f4405b4c1521811b998c9de3ab82f3bc0e0ede83fb5",
+    "dimensions_import_units": [
+      0.06599999964237213,
+      0.06599999964237213,
+      0.1599999964237213
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "beverage_can",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.16,
+        "polygon_xy": [
+          [
+            -0.033,
+            0.0
+          ],
+          [
+            -0.0310099,
+            -0.0114608
+          ],
+          [
+            -0.0252795,
+            -0.0215392
+          ],
+          [
+            -0.0165,
+            -0.0290197
+          ],
+          [
+            -0.0057304,
+            -0.033
+          ],
+          [
+            0.0057304,
+            -0.033
+          ],
+          [
+            0.0165,
+            -0.0290197
+          ],
+          [
+            0.0252795,
+            -0.0215392
+          ],
+          [
+            0.0310099,
+            -0.0114608
+          ],
+          [
+            0.033,
+            0.0
+          ],
+          [
+            0.0310099,
+            0.0114608
+          ],
+          [
+            0.0252795,
+            0.0215392
+          ],
+          [
+            0.0165,
+            0.0290197
+          ],
+          [
+            0.0057304,
+            0.033
+          ],
+          [
+            -0.0057304,
+            0.033
+          ],
+          [
+            -0.0165,
+            0.0290197
+          ],
+          [
+            -0.0252795,
+            0.0215392
+          ],
+          [
+            -0.0310099,
+            0.0114608
+          ]
+        ],
+        "area_m2": 0.0034038539235,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_beverage_can_s_0053__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_beverage_can_s_0053__native",
+    "compatible_geometry_ids": [
+      "topup_beverage_can_s_0053__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "9da85809495ea0d924b55f4405b4c1521811b998c9de3ab82f3bc0e0ede83fb5",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 136,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.033000000558793555,
+        -0.033000000558793555,
+        0
+      ],
+      "max": [
+        0.033000000558793555,
+        0.033000000558793555,
+        0.16
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "995d76228a063996f0bc42945670b056fd0526ebc385f16f67001daae0a913f7",
+  "source_hashes": {
+    "model.glb": "c9953480db199a2c1f275dae070da6248e2f59829283804b765f250845f662a0",
+    "asset.json": "7c82b1e4c4cb89b998e3c2410b832928e57c0c33b74e840a0f8f4a8198d4d5bb"
+  },
+  "elapsed_seconds": 0.65,
+  "output_hashes": {
+    "model.glb": "9da85809495ea0d924b55f4405b4c1521811b998c9de3ab82f3bc0e0ede83fb5",
+    "source_asset.json": "7c82b1e4c4cb89b998e3c2410b832928e57c0c33b74e840a0f8f4a8198d4d5bb"
+  }
+}

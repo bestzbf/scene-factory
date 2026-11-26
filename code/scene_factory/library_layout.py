@@ -80,7 +80,7 @@ Preserve scene_id and every view's id, opaque source_image, EXIF-oriented width 
 
 
 def schema_for(views, scene_id, retail_details=False, camera_anchors=False, photo_room_frame=False,
-               object_categories=None):
+               object_categories=None, *, retail_appearance=True):
     """Bind request identities; semantic validation also enforces exact order."""
     if not isinstance(scene_id, str) or not SAFE_ID.fullmatch(scene_id):
         raise ValueError('Invalid scene_id')
@@ -90,7 +90,8 @@ def schema_for(views, scene_id, retail_details=False, camera_anchors=False, phot
     if object_categories is not None:
         result['properties']['objects']['items']['properties']['category']['enum'] = object_categories
     if retail_details:
-        from retail_photo_details import SCHEMA as detail_schema
+        from retail_photo_details import SCHEMA as legacy_detail_schema, SCHEMA_WITH_APPEARANCE
+        detail_schema = SCHEMA_WITH_APPEARANCE if retail_appearance else legacy_detail_schema
         result['properties']['retail_details'] = copy.deepcopy(detail_schema)
         result['required'].append('retail_details')
     if camera_anchors:
@@ -117,8 +118,10 @@ def validate_layout(raw, views=None, scene_id=None):
     """Validate strict syntax, identity and graph without mutating raw data."""
     rule = SCHEMA
     if {'retail_details', 'camera_anchors', 'photo_room_frame'} & raw.keys():
+        detail = raw.get('retail_details')
         rule = schema_for(raw['views'], raw['scene_id'], retail_details='retail_details' in raw,
-                          camera_anchors='camera_anchors' in raw, photo_room_frame='photo_room_frame' in raw)
+                          camera_anchors='camera_anchors' in raw, photo_room_frame='photo_room_frame' in raw,
+                          retail_appearance=isinstance(detail, dict) and 'appearance' in detail)
     _walk(raw, rule, 'layout')
     from retail_photo_details import validate_details
     validate_details(raw)
@@ -208,7 +211,9 @@ def canonicalize_model_layout(raw):
             entry['clearance_m']=0
     detail = result.get('retail_details')
     if isinstance(detail, dict) and detail.get('structures'):
-        from retail_photo_details import SCHEMA as detail_schema
+        from retail_photo_details import SCHEMA as detail_schema, SCHEMA_WITH_APPEARANCE
+        if 'appearance' in detail:
+            detail_schema = SCHEMA_WITH_APPEARANCE
         _walk(detail, detail_schema, 'retail_details')
         entries = result.get('objects', [])
         _walk(entries, SCHEMA['properties']['objects'], 'layout.objects')

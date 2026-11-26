@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "heated_serving_display",
+    "placement": "surface",
+    "longest_dimension_m": 1.65,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_heated_serving_display_s_appliance_0132",
+    "family_id": "heated_serving_display",
+    "geometry_variant_id": "topup_heated_serving_display_s_appliance_0132__geometry",
+    "hash": "6563f2b9ed244a9ebbeb100aaad0a6e612f94228eea25c1bfa22241c4e8166b8",
+    "dimensions_import_units": [
+      1.649999976158142,
+      0.5799999833106995,
+      0.6499999761581421
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "heated_serving_display",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.65,
+        "polygon_xy": [
+          [
+            -0.825,
+            -0.29
+          ],
+          [
+            0.825,
+            -0.29
+          ],
+          [
+            0.825,
+            0.29
+          ],
+          [
+            -0.825,
+            0.29
+          ]
+        ],
+        "area_m2": 0.9569999999999999,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_heated_serving_display_s_appliance_0132__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_heated_serving_display_s_appliance_0132__native",
+    "compatible_geometry_ids": [
+      "topup_heated_serving_display_s_appliance_0132__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "6563f2b9ed244a9ebbeb100aaad0a6e612f94228eea25c1bfa22241c4e8166b8",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.825,
+        -0.2899999958457368,
+        0
+      ],
+      "max": [
+        0.825,
+        0.2899999958457368,
+        0.649999985550389
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "12cee06536e428290b2366f984c39ca0fb7e16d4d7ccba2d76291dbf4b59d0d3",
+  "source_hashes": {
+    "model.glb": "29026f7531cee978bc26f62c2f353a28e7787ad0c3b3241390bb19340b5e4c53",
+    "asset.json": "0795586556924e588c169a67b794e5106a995c686d8a7d952452f64024c36460"
+  },
+  "elapsed_seconds": 0.714,
+  "output_hashes": {
+    "model.glb": "6563f2b9ed244a9ebbeb100aaad0a6e612f94228eea25c1bfa22241c4e8166b8",
+    "source_asset.json": "0795586556924e588c169a67b794e5106a995c686d8a7d952452f64024c36460"
+  }
+}

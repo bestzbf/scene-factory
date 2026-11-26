@@ -1,0 +1,105 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "mop",
+    "placement": "floor",
+    "longest_dimension_m": 1.2,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_mop_0_000",
+    "family_id": "mop",
+    "geometry_variant_id": "retail_mop_0_000__geometry",
+    "hash": "7d0824fc69f760fb94cab4463e2c942b3ccec126246d1c4d40fd1c4258ca72dc",
+    "dimensions_import_units": [
+      0.30000001192092896,
+      0.15000000596046448,
+      1.2000000476837158
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "mop",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [],
+    "material_variant_ids": [
+      "retail_mop_0_000__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_mop_0_000__native",
+    "compatible_geometry_ids": [
+      "retail_mop_0_000__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "7d0824fc69f760fb94cab4463e2c942b3ccec126246d1c4d40fd1c4258ca72dc",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 40,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.15,
+        -0.075,
+        0
+      ],
+      "max": [
+        0.15,
+        0.075,
+        1.2
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "038e1c83cc5b6f334cf3671b1ed24d7075a6b7100bee888ebd6023ba8f450007",
+  "source_hashes": {
+    "model.glb": "8a4932814098107038fb1ecd8c7d25e64104427261dee2233a3106e3f735b489",
+    "asset.json": "3273506f64ed064044708b7ba99751f7350cf66328033a877410648d0136d211"
+  },
+  "elapsed_seconds": 0.563,
+  "output_hashes": {
+    "model.glb": "7d0824fc69f760fb94cab4463e2c942b3ccec126246d1c4d40fd1c4258ca72dc",
+    "source_asset.json": "3273506f64ed064044708b7ba99751f7350cf66328033a877410648d0136d211"
+  }
+}

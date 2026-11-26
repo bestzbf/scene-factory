@@ -1,0 +1,156 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "shelf",
+    "placement": "floor",
+    "longest_dimension_m": 1.2,
+    "scale_source": "estimated"
+  },
+  "asset": {
+    "asset_id": "v1_0465_B07QTKCH2J_7a04f1264181",
+    "family_id": "shelf",
+    "geometry_variant_id": "v1_0465_B07QTKCH2J_7a04f1264181__geometry",
+    "hash": "42f4b72fd8d75fe750cc87a536e1b5e44187c7fe2534e14d0a91c75114a06379",
+    "dimensions_import_units": [
+      1.0604679584503174,
+      0.3164748549461365,
+      1.2000000476837158
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "shelf",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "estimated",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 1.1999348402023315,
+        "polygon_xy": [
+          [
+            -0.3347174599766731,
+            -0.11485862472782965
+          ],
+          [
+            0.5158725455403328,
+            -0.11485862472782965
+          ],
+          [
+            0.5158725455403328,
+            0.14136666966521222
+          ],
+          [
+            -0.3347174599766731,
+            0.14136666966521222
+          ]
+        ],
+        "area_m2": 0.21794267457137395,
+        "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_001",
+        "z": 1.1824779510498047,
+        "polygon_xy": [
+          [
+            -0.5006610570531903,
+            -0.14579849992878735
+          ],
+          [
+            -0.35359485763492005,
+            -0.14579849992878735
+          ],
+          [
+            -0.35359485763492005,
+            0.1462968394625932
+          ],
+          [
+            -0.5006610570531903,
+            0.1462968394625932
+          ]
+        ],
+        "area_m2": 0.04295735143208011,
+        "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "v1_0465_B07QTKCH2J_7a04f1264181__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "v1_0465_B07QTKCH2J_7a04f1264181__native",
+    "compatible_geometry_ids": [
+      "v1_0465_B07QTKCH2J_7a04f1264181__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "42f4b72fd8d75fe750cc87a536e1b5e44187c7fe2534e14d0a91c75114a06379",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 50000,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.5302339581555542,
+        -0.15823742118527806,
+        0
+      ],
+      "max": [
+        0.5302339581555542,
+        0.15823742118527806,
+        1.2
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "14b3a4202029035d6861bb37801dcb771e152eb5beb795b5210046e7d28e559e",
+  "source_hashes": {
+    "model.glb": "ab7ed0062d594ddade4135f56ac6ba25c418b9074f9402db2e4a07ca00a7e40d",
+    "asset.json": "591295d54c0aeed648f846b3960b914787fa15e4f6806eadd0ffe64a220e75c6"
+  },
+  "elapsed_seconds": 2.325,
+  "output_hashes": {
+    "model.glb": "42f4b72fd8d75fe750cc87a536e1b5e44187c7fe2534e14d0a91c75114a06379",
+    "source_asset.json": "591295d54c0aeed648f846b3960b914787fa15e4f6806eadd0ffe64a220e75c6"
+  }
+}

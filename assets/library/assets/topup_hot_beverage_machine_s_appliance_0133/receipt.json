@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "hot_beverage_machine",
+    "placement": "surface",
+    "longest_dimension_m": 0.68,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_hot_beverage_machine_s_appliance_0133",
+    "family_id": "hot_beverage_machine",
+    "geometry_variant_id": "topup_hot_beverage_machine_s_appliance_0133__geometry",
+    "hash": "4a37fd53c87f9621401b2e9c77d17dc8f9a20dc80f04e0b40d0a04600328a9a2",
+    "dimensions_import_units": [
+      0.46000000834465027,
+      0.4300000071525574,
+      0.6800000071525574
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "hot_beverage_machine",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.68,
+        "polygon_xy": [
+          [
+            -0.23,
+            -0.215
+          ],
+          [
+            0.23,
+            -0.215
+          ],
+          [
+            0.23,
+            0.215
+          ],
+          [
+            -0.23,
+            0.215
+          ]
+        ],
+        "area_m2": 0.1978,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_hot_beverage_machine_s_appliance_0133__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_hot_beverage_machine_s_appliance_0133__native",
+    "compatible_geometry_ids": [
+      "topup_hot_beverage_machine_s_appliance_0133__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "4a37fd53c87f9621401b2e9c77d17dc8f9a20dc80f04e0b40d0a04600328a9a2",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.23000000175307778,
+        -0.21500000131480834,
+        0
+      ],
+      "max": [
+        0.23000000175307778,
+        0.21500000131480834,
+        0.68
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "6a1dbf08790fe675c69a9c186eb60688863c01dc4a0b9f532a029169bab66199",
+  "source_hashes": {
+    "model.glb": "4cbef3f762bfc34d63a2e6a7416f5f361fe275e866445f99a2313078c7da04c9",
+    "asset.json": "aed17b83a888b979d1c92a4734d824f6ab14af98f7affcca3b32c57a960c5665"
+  },
+  "elapsed_seconds": 0.64,
+  "output_hashes": {
+    "model.glb": "4a37fd53c87f9621401b2e9c77d17dc8f9a20dc80f04e0b40d0a04600328a9a2",
+    "source_asset.json": "aed17b83a888b979d1c92a4734d824f6ab14af98f7affcca3b32c57a960c5665"
+  }
+}

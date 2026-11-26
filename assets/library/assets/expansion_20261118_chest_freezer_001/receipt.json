@@ -1,0 +1,231 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "chest_freezer",
+    "placement": "floor",
+    "longest_dimension_m": 0.85,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "expansion_20261118_chest_freezer_001",
+    "family_id": "chest_freezer",
+    "geometry_variant_id": "expansion_20261118_chest_freezer_001__geometry",
+    "hash": "724f1f1c983d24d44d6fbe6695c1373499ca23829f476aaeb30b148022896d05",
+    "dimensions_import_units": [
+      0.7799999713897705,
+      0.6399999856948853,
+      0.8500000238418579
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "chest_freezer",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.425,
+        "polygon_xy": [
+          [
+            -0.39,
+            -0.32
+          ],
+          [
+            0.39,
+            -0.32
+          ],
+          [
+            0.39,
+            -0.3160248
+          ],
+          [
+            -0.39,
+            -0.3160248
+          ]
+        ],
+        "area_m2": 0.003100656000000007,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_001",
+        "z": 0.85,
+        "polygon_xy": [
+          [
+            -0.39,
+            -0.3160248
+          ],
+          [
+            0.39,
+            -0.3160248
+          ],
+          [
+            0.39,
+            -0.2663354
+          ],
+          [
+            -0.39,
+            -0.2663354
+          ]
+        ],
+        "area_m2": 0.03875773199999999,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_002",
+        "z": 0.85,
+        "polygon_xy": [
+          [
+            -0.39,
+            0.2703106
+          ],
+          [
+            0.39,
+            0.2703106
+          ],
+          [
+            0.39,
+            0.32
+          ],
+          [
+            -0.39,
+            0.32
+          ]
+        ],
+        "area_m2": 0.03875773199999999,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_003",
+        "z": 0.85,
+        "polygon_xy": [
+          [
+            -0.39,
+            -0.2663354
+          ],
+          [
+            -0.34,
+            -0.2663354
+          ],
+          [
+            -0.34,
+            0.2703106
+          ],
+          [
+            -0.39,
+            0.2703106
+          ]
+        ],
+        "area_m2": 0.02683229999999999,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_004",
+        "z": 0.85,
+        "polygon_xy": [
+          [
+            0.34,
+            -0.2663354
+          ],
+          [
+            0.39,
+            -0.2663354
+          ],
+          [
+            0.39,
+            0.2703106
+          ],
+          [
+            0.34,
+            0.2703106
+          ]
+        ],
+        "area_m2": 0.02683229999999999,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "expansion_20261118_chest_freezer_001__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "expansion_20261118_chest_freezer_001__native",
+    "compatible_geometry_ids": [
+      "expansion_20261118_chest_freezer_001__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "724f1f1c983d24d44d6fbe6695c1373499ca23829f476aaeb30b148022896d05",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 310,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.38999997475568055,
+        -0.3199999838716848,
+        0
+      ],
+      "max": [
+        0.38999997475568055,
+        0.3199999838716848,
+        0.85
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "b541556522dd2661f4ce6470b428a0aa76ca7fc667c728731855c8af9030720e",
+  "source_hashes": {
+    "model.glb": "465b458192a4980752982cec556efb9f5ca5c07c2fdf17bf86f1f3715fa8d939",
+    "asset.json": "f0beda37ee3ff8c7221f56ba51f75d51a25c98aeda8898f4600e2aa6a2a1dc68"
+  },
+  "elapsed_seconds": 0.61,
+  "output_hashes": {
+    "model.glb": "724f1f1c983d24d44d6fbe6695c1373499ca23829f476aaeb30b148022896d05",
+    "source_asset.json": "f0beda37ee3ff8c7221f56ba51f75d51a25c98aeda8898f4600e2aa6a2a1dc68"
+  }
+}

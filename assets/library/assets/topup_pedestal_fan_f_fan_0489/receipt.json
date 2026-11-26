@@ -1,0 +1,213 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "pedestal_fan",
+    "placement": "floor",
+    "longest_dimension_m": 1.38,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_pedestal_fan_f_fan_0489",
+    "family_id": "pedestal_fan",
+    "geometry_variant_id": "topup_pedestal_fan_f_fan_0489__geometry",
+    "hash": "6bb6155b4075dca6cd523f379037fffc7077403b143113eda89311d786e76fbd",
+    "dimensions_import_units": [
+      0.47999998927116394,
+      0.4300000071525574,
+      1.3799999952316284
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "pedestal_fan",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.828,
+        "polygon_xy": [
+          [
+            -0.06,
+            0.0425209
+          ],
+          [
+            -0.0519615,
+            0.0065878
+          ],
+          [
+            -0.03,
+            -0.0197171
+          ],
+          [
+            -0.0,
+            -0.0293454
+          ],
+          [
+            0.03,
+            -0.0197171
+          ],
+          [
+            0.0519615,
+            0.0065878
+          ],
+          [
+            0.06,
+            0.0425209
+          ],
+          [
+            0.0519615,
+            0.078454
+          ],
+          [
+            0.03,
+            0.1047589
+          ],
+          [
+            0.0,
+            0.1143872
+          ],
+          [
+            -0.03,
+            0.1047589
+          ],
+          [
+            -0.0519615,
+            0.078454
+          ]
+        ],
+        "area_m2": 0.012935923674,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_001",
+        "z": 1.38,
+        "polygon_xy": [
+          [
+            -0.24,
+            -0.215
+          ],
+          [
+            0.24,
+            -0.215
+          ],
+          [
+            0.24,
+            -0.1910446
+          ],
+          [
+            -0.24,
+            -0.1910446
+          ]
+        ],
+        "area_m2": 0.011498592000000002,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_002",
+        "z": 0.0828000009059906,
+        "polygon_xy": [
+          [
+            -0.07879244943834701,
+            -0.09761837963014841
+          ],
+          [
+            0.07879244943834701,
+            -0.09761837963014841
+          ],
+          [
+            0.07879244943834701,
+            -0.032938714139163494
+          ],
+          [
+            -0.07879244943834701,
+            -0.032938714139163494
+          ]
+        ],
+        "area_m2": 0.010192538545775256,
+        "evidence": "near_planar_1mm_connected_upward_triangles_full_cell_union_coverage_and_visibility",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_pedestal_fan_f_fan_0489__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_pedestal_fan_f_fan_0489__native",
+    "compatible_geometry_ids": [
+      "topup_pedestal_fan_f_fan_0489__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "6bb6155b4075dca6cd523f379037fffc7077403b143113eda89311d786e76fbd",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 128,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.23999999546486392,
+        -0.21500000431917712,
+        0
+      ],
+      "max": [
+        0.23999999546486392,
+        0.21500000431917712,
+        1.3799999999999997
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "1cb3d8c1125c95021fafd4f474e546a97e75426b1a706de1f665e035fe547f77",
+  "source_hashes": {
+    "model.glb": "785ab623da357755a2d6b4513abbf8a46fa91eab3520740098c0f8c17897b131",
+    "asset.json": "a6296d7a3fa349224c8b7d5f259152cebc29ae972ddc6bb022be97a78a3080ef"
+  },
+  "elapsed_seconds": 0.619,
+  "output_hashes": {
+    "model.glb": "6bb6155b4075dca6cd523f379037fffc7077403b143113eda89311d786e76fbd",
+    "source_asset.json": "a6296d7a3fa349224c8b7d5f259152cebc29ae972ddc6bb022be97a78a3080ef"
+  }
+}

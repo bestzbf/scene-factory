@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "tray",
+    "placement": "surface",
+    "longest_dimension_m": 0.35,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_tray_s_appliance_0191",
+    "family_id": "tray",
+    "geometry_variant_id": "topup_tray_s_appliance_0191__geometry",
+    "hash": "d28e252ed28a78e459859979db19606787e05518d25155e990a8eef5791d57b6",
+    "dimensions_import_units": [
+      0.3499999940395355,
+      0.25,
+      0.029999999329447746
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "tray",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.03,
+        "polygon_xy": [
+          [
+            -0.175,
+            -0.125
+          ],
+          [
+            0.175,
+            -0.125
+          ],
+          [
+            0.175,
+            0.125
+          ],
+          [
+            -0.175,
+            0.125
+          ]
+        ],
+        "area_m2": 0.0875,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_tray_s_appliance_0191__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_tray_s_appliance_0191__native",
+    "compatible_geometry_ids": [
+      "topup_tray_s_appliance_0191__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "d28e252ed28a78e459859979db19606787e05518d25155e990a8eef5791d57b6",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.17500000000000002,
+        -0.12500000212873735,
+        0
+      ],
+      "max": [
+        0.17500000000000002,
+        0.12500000212873735,
+        0.0299999998403447
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "51bb32475a8360a3e4b7bbfe24969f130819e44c9ae922ee10ef1e91ca7eddc9",
+  "source_hashes": {
+    "model.glb": "71bc712a8724bc3a7d7fb7a59887e32cb79486c0870b44397c6a9e2dfe1f68fa",
+    "asset.json": "d8e631659f3119e98ae91393651a21112ad63d0432d9cac00650ebea201aa892"
+  },
+  "elapsed_seconds": 0.873,
+  "output_hashes": {
+    "model.glb": "d28e252ed28a78e459859979db19606787e05518d25155e990a8eef5791d57b6",
+    "source_asset.json": "d8e631659f3119e98ae91393651a21112ad63d0432d9cac00650ebea201aa892"
+  }
+}

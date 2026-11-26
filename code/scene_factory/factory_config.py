@@ -42,8 +42,11 @@ def _integer(value, label, low, high):
     return value
 
 
-def normalize_config(data):
-    """Return a normalized independent config; never inspect environment values."""
+def normalize_config(data, base_dir=None):
+    """Return a normalized independent config; never inspect environment values.
+
+    ``base_dir`` is the config file's directory; a relative category profile is resolved against it.
+    """
     _object(data, ('schema_version', 'models', 'local_codex', 'local_codex_model', 'batch', 'render', 'pipeline', 'asset_library', 'budget', 'batch_budget'), 'config')
     if type(data.get('schema_version')) is not int or data['schema_version'] != 1:
         raise ValueError('config requires schema_version=1')
@@ -140,7 +143,8 @@ def normalize_config(data):
     _integer(pipeline['repair_stagnation_patience'], 'pipeline.repair_stagnation_patience', 0, 5)
     from staged_analysis import normalize_options
     pipeline['staged'] = normalize_options(pipeline['staged'], timeout=batch['vision_timeout'])
-    asset_library = {**copy.deepcopy(ASSET_LIBRARY_DEFAULTS), **_object(data.get('asset_library', {}), ASSET_LIBRARY_DEFAULTS, 'asset_library')}
+    # Like render.blender, category_profile is absent from the result unless it is configured.
+    asset_library = {**copy.deepcopy(ASSET_LIBRARY_DEFAULTS), **_object(data.get('asset_library', {}), (*ASSET_LIBRARY_DEFAULTS, 'category_profile'), 'asset_library')}
     for key in ('preview', 'auto_bind'):
         if type(asset_library[key]) is not bool:
             raise ValueError(f'asset_library.{key} must be true or false')
@@ -149,9 +153,15 @@ def normalize_config(data):
             raise ValueError('asset_library.auto_bind requires catalog and forbids manual bindings')
     elif (asset_library['catalog'] is None) != (asset_library['bindings'] is None):
         raise ValueError('asset_library.catalog and asset_library.bindings must be supplied together')
-    for key in ('catalog', 'bindings'):
-        if asset_library[key] is not None and (not isinstance(asset_library[key], str) or not asset_library[key].strip() or '\x00' in asset_library[key]):
+    for key in ('catalog', 'bindings', 'category_profile'):
+        value = asset_library.get(key)
+        if value is not None and (not isinstance(value, str) or not value.strip() or '\x00' in value):
             raise ValueError(f'asset_library.{key} must be a nonempty path')
+    if asset_library.get('category_profile') is not None:
+        if asset_library['catalog'] is None:
+            raise ValueError('asset_library.category_profile requires asset_library.catalog')
+        asset_library['category_profile'] = str(_category_profile_file(asset_library['category_profile'], base_dir))
+        load_category_profile(asset_library['category_profile'])
     if pipeline['scene_wire_format'] in ('anchored_parts_v1', 'anchored_patterns_v1') and asset_library['catalog'] is not None:
         raise ValueError('pipeline.scene_wire_format=' + pipeline['scene_wire_format'] + ' currently supports built-in assets only; '
                          'external asset contact surfaces have not been verified')
@@ -237,4 +247,47 @@ def load_config(path):
                           parse_constant=_reject_constant)
     except json.JSONDecodeError as exc:
         raise ValueError(f'Invalid config JSON at line {exc.lineno}, column {exc.colno}') from None
-    return normalize_config(data)
+    return normalize_config(data, path.parent)
+
+
+def _category_profile_file(value, base_dir=None):
+    file = Path(value).expanduser()
+    if not file.is_absolute():
+        if base_dir is None:
+            raise ValueError('A relative asset_library.category_profile needs the config file directory; use load_config() or an absolute path')
+        file = Path(base_dir).expanduser() / file
+    file = file.resolve()
+    if not file.is_file():
+        raise ValueError(f'asset_library.category_profile is not an existing file: {file}')
+    return file
+
+
+def load_category_profile(path, base_dir=None):
+    """Return the category names of a profile: a JSON list, or an object mapping each name to its rationale."""
+    from library_layout import CATEGORY
+    file = _category_profile_file(path, base_dir)
+    if file.stat().st_size > 1024 * 1024:
+        raise ValueError('Category profile exceeds the 1 MiB size limit')
+    try:
+        data = json.loads(file.read_text(encoding='utf-8'), object_pairs_hook=_no_duplicates,
+                          parse_constant=_reject_constant)
+    except OSError as exc:
+        raise ValueError(f'asset_library.category_profile cannot be read: {file}') from exc
+    except json.JSONDecodeError as exc:
+        raise ValueError(f'Invalid category profile JSON at line {exc.lineno}, column {exc.colno}') from None
+    if isinstance(data, dict):
+        if any(not isinstance(note, str) or not note.strip() for note in data.values()):
+            raise ValueError('asset_library.category_profile values must be a nonempty rationale string per category')
+        names = list(data)
+    elif isinstance(data, list):
+        names = data
+    else:
+        raise ValueError('asset_library.category_profile must be a JSON list of category names or an object of category: rationale')
+    for name in names:
+        if not isinstance(name, str) or not CATEGORY.fullmatch(name):
+            raise ValueError('asset_library.category_profile contains an invalid category name: ' + repr(name))
+    if not names:
+        raise ValueError('asset_library.category_profile must name at least one category')
+    if len(set(names)) != len(names):
+        raise ValueError('asset_library.category_profile repeats a category')
+    return names

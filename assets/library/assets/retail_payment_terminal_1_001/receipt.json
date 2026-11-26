@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "payment_terminal",
+    "placement": "surface",
+    "longest_dimension_m": 0.15,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_payment_terminal_1_001",
+    "family_id": "payment_terminal",
+    "geometry_variant_id": "retail_payment_terminal_1_001__geometry",
+    "hash": "51f59d335e10e0c67c08c1cf2043c38c9ef108c89fef80e26394449590a3e0b7",
+    "dimensions_import_units": [
+      0.07999999821186066,
+      0.15000000596046448,
+      0.054999999701976776
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "payment_terminal",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.055,
+        "polygon_xy": [
+          [
+            -0.036,
+            -0.01875
+          ],
+          [
+            0.036,
+            -0.01875
+          ],
+          [
+            0.036,
+            0.01875
+          ],
+          [
+            -0.036,
+            0.01875
+          ]
+        ],
+        "area_m2": 0.0026999999999999997,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_payment_terminal_1_001__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_payment_terminal_1_001__native",
+    "compatible_geometry_ids": [
+      "retail_payment_terminal_1_001__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "51f59d335e10e0c67c08c1cf2043c38c9ef108c89fef80e26394449590a3e0b7",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 48,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.039999997516473235,
+        -0.075,
+        0
+      ],
+      "max": [
+        0.039999997516473235,
+        0.075,
+        0.054999997516473234
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "12f4ed886a517753f7c40962faa344421b61c632a5455be7c7103f92043d37a3",
+  "source_hashes": {
+    "model.glb": "8117605fe5f02386c333afe2b9465460d954c5d9fe4cc9e25e2b24341fe51591",
+    "asset.json": "2e59bf463a1eda3e72d8fb99d9390359dc0ba5aabcdcbf34c1f1b8fae26825df"
+  },
+  "elapsed_seconds": 0.594,
+  "output_hashes": {
+    "model.glb": "51f59d335e10e0c67c08c1cf2043c38c9ef108c89fef80e26394449590a3e0b7",
+    "source_asset.json": "2e59bf463a1eda3e72d8fb99d9390359dc0ba5aabcdcbf34c1f1b8fae26825df"
+  }
+}

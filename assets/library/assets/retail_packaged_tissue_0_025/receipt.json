@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "packaged_tissue",
+    "placement": "surface",
+    "longest_dimension_m": 0.5,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_packaged_tissue_0_025",
+    "family_id": "packaged_tissue",
+    "geometry_variant_id": "retail_packaged_tissue_0_025__geometry",
+    "hash": "c4920a1d2415be48e6ad266cf76ad8866c6708fcf36074c5c2c8f481a21232bd",
+    "dimensions_import_units": [
+      0.5,
+      0.30000001192092896,
+      0.17000000178813934
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "packaged_tissue",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.17,
+        "polygon_xy": [
+          [
+            -0.25,
+            -0.15
+          ],
+          [
+            0.25,
+            -0.15
+          ],
+          [
+            0.25,
+            0.15
+          ],
+          [
+            -0.25,
+            0.15
+          ]
+        ],
+        "area_m2": 0.15,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_packaged_tissue_0_025__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_packaged_tissue_0_025__native",
+    "compatible_geometry_ids": [
+      "retail_packaged_tissue_0_025__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "c4920a1d2415be48e6ad266cf76ad8866c6708fcf36074c5c2c8f481a21232bd",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.25,
+        -0.15000000596046448,
+        0
+      ],
+      "max": [
+        0.25,
+        0.15000000596046448,
+        0.17000000178813934
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "d7a446bea0323cf3d32099ab51d9c657e3cba1bc305774fbc32ca0acaf15a4df",
+  "source_hashes": {
+    "model.glb": "1f2f47d122d586ef3e4fa1ddbaf408fc16af416c0f0f7671fe81f542d49ddff8",
+    "asset.json": "8e788dde906984a278d4268bb1dd20132428f6dc05034270c210a10037c39733"
+  },
+  "elapsed_seconds": 0.569,
+  "output_hashes": {
+    "model.glb": "c4920a1d2415be48e6ad266cf76ad8866c6708fcf36074c5c2c8f481a21232bd",
+    "source_asset.json": "8e788dde906984a278d4268bb1dd20132428f6dc05034270c210a10037c39733"
+  }
+}

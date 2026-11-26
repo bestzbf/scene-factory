@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "stacked_stools",
+    "placement": "floor",
+    "longest_dimension_m": 0.59,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_stacked_stools_f_0642",
+    "family_id": "stacked_stools",
+    "geometry_variant_id": "topup_stacked_stools_f_0642__geometry",
+    "hash": "1dd3c07a3ae75af3c53ee9d0d96f20a37bf37ca0abd3db86a468ebd657852f3e",
+    "dimensions_import_units": [
+      0.3700000047683716,
+      0.4000000059604645,
+      0.5899999737739563
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "stacked_stools",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.59,
+        "polygon_xy": [
+          [
+            -0.185,
+            -0.2
+          ],
+          [
+            0.185,
+            -0.2
+          ],
+          [
+            0.185,
+            0.2
+          ],
+          [
+            -0.185,
+            0.2
+          ]
+        ],
+        "area_m2": 0.148,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_stacked_stools_f_0642__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_stacked_stools_f_0642__native",
+    "compatible_geometry_ids": [
+      "topup_stacked_stools_f_0642__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "1dd3c07a3ae75af3c53ee9d0d96f20a37bf37ca0abd3db86a468ebd657852f3e",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.18500001060760674,
+        -0.20000001187041705,
+        0
+      ],
+      "max": [
+        0.18500001060760674,
+        0.20000001187041705,
+        0.59
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "36f26dace37689d73a6bd01a4fc95c9459ca1ee9fca5dd8a9e1cf4991c863fb5",
+  "source_hashes": {
+    "model.glb": "3e53fde64f99777ce9d242bb911eb3a5e52e77fb25534d38013e97f29f4fafe0",
+    "asset.json": "50a04e23eebf346fde7431ede08765fb1e001c94d915242fb1e7033caa0a1a26"
+  },
+  "elapsed_seconds": 0.571,
+  "output_hashes": {
+    "model.glb": "1dd3c07a3ae75af3c53ee9d0d96f20a37bf37ca0abd3db86a468ebd657852f3e",
+    "source_asset.json": "50a04e23eebf346fde7431ede08765fb1e001c94d915242fb1e7033caa0a1a26"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "glass_display_refrigerator",
+    "placement": "floor",
+    "longest_dimension_m": 1.92,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_glass_display_refrigerator_f_0364",
+    "family_id": "glass_display_refrigerator",
+    "geometry_variant_id": "topup_glass_display_refrigerator_f_0364__geometry",
+    "hash": "314ea83be740556b869c97bd32c7df7165189f6dc7aae4982b25c91acf98d5e3",
+    "dimensions_import_units": [
+      0.6800000071525574,
+      0.6499999761581421,
+      1.9199999570846558
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "glass_display_refrigerator",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 1.92,
+        "polygon_xy": [
+          [
+            -0.34,
+            -0.2785714
+          ],
+          [
+            0.34,
+            -0.2785714
+          ],
+          [
+            0.34,
+            0.325
+          ],
+          [
+            -0.34,
+            0.325
+          ]
+        ],
+        "area_m2": 0.41042855200000006,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_glass_display_refrigerator_f_0364__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_glass_display_refrigerator_f_0364__native",
+    "compatible_geometry_ids": [
+      "topup_glass_display_refrigerator_f_0364__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "314ea83be740556b869c97bd32c7df7165189f6dc7aae4982b25c91acf98d5e3",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 1308,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.34000001117587114,
+        -0.324999995343387,
+        0
+      ],
+      "max": [
+        0.34000001117587114,
+        0.324999995343387,
+        1.92
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "bbf50acc94c21392579260e71d8c97b62e8981fa2e96447009c74ef5cf46d20d",
+  "source_hashes": {
+    "model.glb": "f530e935e4932099638bd32081b74b81dfcf14d3c72b76d988f10afc316a918e",
+    "asset.json": "9202f9e2004e8804e384f77d1d7ad1445ac1a2900bb99b2469c3daa5b23784f6"
+  },
+  "elapsed_seconds": 0.571,
+  "output_hashes": {
+    "model.glb": "314ea83be740556b869c97bd32c7df7165189f6dc7aae4982b25c91acf98d5e3",
+    "source_asset.json": "9202f9e2004e8804e384f77d1d7ad1445ac1a2900bb99b2469c3daa5b23784f6"
+  }
+}

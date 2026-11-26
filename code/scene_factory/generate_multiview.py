@@ -611,6 +611,17 @@ def main():
             from library_selection import preserved_fixtures
             retail_selection = json.loads(args.retail_selection.read_text())
             preserve = preserved_fixtures(retail_selection, bundle, retail_layout, bindings)
+            omitted = set(retail_selection.get('settling', {}).get('omitted_objects', ()))
+            omitted.difference_update(entry['id'] for entry in base['objects'])
+            if omitted:
+                # The original layout is digest-checked above. Refine only the objects
+                # that selection actually retained, including synthesized glazing.
+                retail_layout['objects'] = [row for row in retail_layout['objects']
+                                            if row['id'] not in omitted]
+                for field, section in (('camera_anchors', retail_layout),
+                                       ('fixtures', retail_layout.get('retail_details', {}))):
+                    if field in section:
+                        section[field] = [row for row in section[field] if row['object_id'] not in omitted]
             photo_styles = {
                 'fixture_styles': {identifier: row['photo_style'] for identifier, row in
                                    retail_selection['objects'].items() if 'photo_style' in row},
@@ -625,6 +636,11 @@ def main():
             if refined:
                 for field in ('position', 'dimensions', 'rotation_z_deg'):
                     if field in refined: entry[field] = copy.deepcopy(refined[field])
+        if (args.appearance_policy == 'photo_reconstruction' and retail_layout
+                and 'appearance' in retail_layout.get('retail_details', {})):
+            from retail_surface_appearance import apply_photo_appearance
+            retail_report['photo_appearance'] = apply_photo_appearance(
+                retail_layout, handles, use_metal_floor=not photo_styles.get('floor_style'))
         write_json(out/'retail_refinement.json', retail_report)
         write_json(out/'optimized_bundle.json', bundle)
         if retail_layout:
@@ -759,6 +775,8 @@ def main():
         'provenance': provenance, 'quality_status': 'needs_visual_review',
         'elapsed_seconds': round(time.monotonic()-started, 3), 'outputs': outputs,
         'output_sha256': {name: file_sha256(out/name) for name in outputs}}
+    if retail_report and 'photo_appearance' in retail_report:
+        metadata['photo_appearance'] = retail_report['photo_appearance']
     write_json(out/'metadata.json', metadata)
     print('MULTIVIEW_COMPLETED ' + str(out), flush=True)
 

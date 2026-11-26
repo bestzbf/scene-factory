@@ -1,0 +1,187 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "drinking_glass",
+    "placement": "surface",
+    "longest_dimension_m": 0.1,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_drinking_glass_s_0099",
+    "family_id": "drinking_glass",
+    "geometry_variant_id": "topup_drinking_glass_s_0099__geometry",
+    "hash": "5cc0f1f81c2cbbdab31289356b81085826d1f19172667bc2a8ac4ffa86afea6d",
+    "dimensions_import_units": [
+      0.07500000298023224,
+      0.07500000298023224,
+      0.10000000149011612
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "drinking_glass",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.1,
+        "polygon_xy": [
+          [
+            -0.0375,
+            0.0
+          ],
+          [
+            -0.0352385,
+            -0.0130236
+          ],
+          [
+            -0.0287267,
+            -0.0244764
+          ],
+          [
+            -0.01875,
+            -0.0329769
+          ],
+          [
+            -0.0065118,
+            -0.0375
+          ],
+          [
+            0.0065118,
+            -0.0375
+          ],
+          [
+            0.01875,
+            -0.0329769
+          ],
+          [
+            0.0287267,
+            -0.0244764
+          ],
+          [
+            0.0352385,
+            -0.0130236
+          ],
+          [
+            0.0375,
+            0.0
+          ],
+          [
+            0.0352385,
+            0.0130236
+          ],
+          [
+            0.0287267,
+            0.0244764
+          ],
+          [
+            0.01875,
+            0.0329769
+          ],
+          [
+            0.0065118,
+            0.0375
+          ],
+          [
+            -0.0065118,
+            0.0375
+          ],
+          [
+            -0.01875,
+            0.0329769
+          ],
+          [
+            -0.0287267,
+            0.0244764
+          ],
+          [
+            -0.0352385,
+            0.0130236
+          ]
+        ],
+        "area_m2": 0.00439547021418,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_drinking_glass_s_0099__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_drinking_glass_s_0099__native",
+    "compatible_geometry_ids": [
+      "topup_drinking_glass_s_0099__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "5cc0f1f81c2cbbdab31289356b81085826d1f19172667bc2a8ac4ffa86afea6d",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 136,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.03750000093132256,
+        -0.03750000093132256,
+        0
+      ],
+      "max": [
+        0.03750000093132256,
+        0.03750000093132256,
+        0.1
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "1444c198ec7a2bc669ed639365a5cf5fad4de189fa3d6446c68e576228f06670",
+  "source_hashes": {
+    "model.glb": "88299d020e51b8b63c6ed4f733d7939669a163016fd49d7f3cf2483a191fde6c",
+    "asset.json": "19f83dbd5907a135a5f8b0ca2c2ddeb7656da86d97d962ddcd1353c2ec8c790c"
+  },
+  "elapsed_seconds": 0.616,
+  "output_hashes": {
+    "model.glb": "5cc0f1f81c2cbbdab31289356b81085826d1f19172667bc2a8ac4ffa86afea6d",
+    "source_asset.json": "19f83dbd5907a135a5f8b0ca2c2ddeb7656da86d97d962ddcd1353c2ec8c790c"
+  }
+}

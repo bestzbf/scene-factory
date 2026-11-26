@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "bottled_soft_drink_pack",
+    "placement": "floor",
+    "longest_dimension_m": 0.44,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_bottled_soft_drink_pack_f_appliance_0050",
+    "family_id": "bottled_soft_drink_pack",
+    "geometry_variant_id": "topup_bottled_soft_drink_pack_f_appliance_0050__geometry",
+    "hash": "936cc112efc49aff29bc7abdf091623cce6348c08ad74c3cbf1fbb1939aedb09",
+    "dimensions_import_units": [
+      0.4399999976158142,
+      0.3400000035762787,
+      0.3199999928474426
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "bottled_soft_drink_pack",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.32,
+        "polygon_xy": [
+          [
+            -0.22,
+            -0.17
+          ],
+          [
+            0.22,
+            -0.17
+          ],
+          [
+            0.22,
+            0.17
+          ],
+          [
+            -0.22,
+            0.17
+          ]
+        ],
+        "area_m2": 0.1496,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_bottled_soft_drink_pack_f_appliance_0050__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_bottled_soft_drink_pack_f_appliance_0050__native",
+    "compatible_geometry_ids": [
+      "topup_bottled_soft_drink_pack_f_appliance_0050__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "936cc112efc49aff29bc7abdf091623cce6348c08ad74c3cbf1fbb1939aedb09",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.21999999999999997,
+        -0.17000000270930204,
+        0
+      ],
+      "max": [
+        0.21999999999999997,
+        0.17000000270930204,
+        0.3199999945813959
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "a716b222c956cbf4ea746473df44f8556b71e86831d1b73b8e882c170fefbf3b",
+  "source_hashes": {
+    "model.glb": "89faf1618aeeeaba99ccee527125a795d4f0eb8abec52df8f9cb900ae1ffa0ee",
+    "asset.json": "d19edb736c72a01db2582d57a112bc76b3c058ee27def4a9ace49bbb30b23270"
+  },
+  "elapsed_seconds": 0.578,
+  "output_hashes": {
+    "model.glb": "936cc112efc49aff29bc7abdf091623cce6348c08ad74c3cbf1fbb1939aedb09",
+    "source_asset.json": "d19edb736c72a01db2582d57a112bc76b3c058ee27def4a9ace49bbb30b23270"
+  }
+}

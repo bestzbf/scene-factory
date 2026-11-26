@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "hot_dog_roller_grill",
+    "placement": "surface",
+    "longest_dimension_m": 0.58,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_hot_dog_roller_grill_s_0388",
+    "family_id": "hot_dog_roller_grill",
+    "geometry_variant_id": "topup_hot_dog_roller_grill_s_0388__geometry",
+    "hash": "becbca749bd8d31d9cc14a4a4ee79397f00a8be4ea539518d95ed625e70e83a7",
+    "dimensions_import_units": [
+      0.5799999833106995,
+      0.47999998927116394,
+      0.47999998927116394
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "hot_dog_roller_grill",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.48,
+        "polygon_xy": [
+          [
+            -0.29,
+            -0.2370186
+          ],
+          [
+            0.29,
+            -0.2370186
+          ],
+          [
+            0.29,
+            0.24
+          ],
+          [
+            -0.29,
+            0.24
+          ]
+        ],
+        "area_m2": 0.276670788,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_hot_dog_roller_grill_s_0388__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_hot_dog_roller_grill_s_0388__native",
+    "compatible_geometry_ids": [
+      "topup_hot_dog_roller_grill_s_0388__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "becbca749bd8d31d9cc14a4a4ee79397f00a8be4ea539518d95ed625e70e83a7",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 24,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.29,
+        -0.24000000154149947,
+        0
+      ],
+      "max": [
+        0.29,
+        0.24000000154149947,
+        0.48000000308299895
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "0fa4eb69661079151db0dd5cfa754bbe0b42629431c2ab9aa380387f5bd52dfe",
+  "source_hashes": {
+    "model.glb": "1006a8512b7a929f8123a78013484af437cf5316e094672204042c2431362c0c",
+    "asset.json": "ca7aefee09065a40bb013e1012318e54a51a3934619c7f345415dfcb7884edc9"
+  },
+  "elapsed_seconds": 0.663,
+  "output_hashes": {
+    "model.glb": "becbca749bd8d31d9cc14a4a4ee79397f00a8be4ea539518d95ed625e70e83a7",
+    "source_asset.json": "ca7aefee09065a40bb013e1012318e54a51a3934619c7f345415dfcb7884edc9"
+  }
+}

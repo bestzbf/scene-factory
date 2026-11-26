@@ -15,9 +15,24 @@ KINDS = ['mixed', 'snack', 'beverage', 'can', 'cup', 'household', 'gift', 'tobac
 GLAZING_CATEGORIES = {'storefront_glazing', 'glazed_entrance', 'glass_entrance',
                       'glazed_entrance_door', 'glass_entrance_door', 'glazed_double_door',
                       'glazed_storefront_entrance'}
+# Names the model gives an entrance frontage although the catalog lists no glazing category. Each is
+# handled as its library name: selection borrows a cabinet as import root and the builder replaces it.
+ENTRANCE_CATEGORY_ALIASES = {'glass_entrance_door_assembly': 'storefront_glazing',
+                             'glazed_double_door': 'storefront_glazing',
+                             'glazed_storefront_entrance': 'storefront_glazing'}
+
+
+def is_glazing(category):
+    return ENTRANCE_CATEGORY_ALIASES.get(category, category) in GLAZING_CATEGORIES
+
+
 DOUBLE_SIDED_PEG_SHELF = 'double_sided_peg_shelf'
 OPEN_SHELF_CATEGORIES = {'shelf', 'display_rack', 'wire_display_rack', 'countertop_display_rack',
                          DOUBLE_SIDED_PEG_SHELF}
+FRIDGE_FIXTURE_CATEGORIES = {
+    'glass_door_refrigerator', 'glass_display_refrigerator',
+    'open_display_refrigerator', 'refrigerator',
+}
 FIXTURE_STYLES = {
     'wire_blue_plinth': 'shelf', 'wire_green_baskets': 'shelf', 'wire_can_rack': 'shelf',
     'lit_cooler': 'fridge', 'glass_lid_chest': 'chest', 'warm_bakery_trays': 'bakery',
@@ -41,6 +56,16 @@ SCHEMA = obj({
         'color': COLOR, 'grout_color': COLOR,
         'roughness': {'type': 'number', 'minimum': .05, 'maximum': 1}})},
 })
+APPEARANCE_SCHEMA = obj({
+    'visible_strip_lights': {'type': 'array', 'maxItems': 24, 'items': ID},
+    'metal_floor': {'type': 'array', 'maxItems': 1, 'items': obj({
+        'finish': {'type': 'string', 'enum': ['brushed', 'tread_plate']},
+        'base_color': COLOR,
+        'roughness': {'type': 'number', 'minimum': .18, 'maximum': .65},
+    })},
+    'glass_lid_freezers': {'type': 'array', 'maxItems': 64, 'items': ID},
+})
+SCHEMA_WITH_APPEARANCE = obj({**SCHEMA['properties'], 'appearance': APPEARANCE_SCHEMA})
 
 CONTRACT = '''
 PHOTO-INFERRED RETAIL DETAIL: Supply retail_details as part of this same shared reconstruction.
@@ -48,6 +73,10 @@ structures are actual editable rectangular wall segments, columns, overhead beam
 fixtures contains observed merchandising detail keyed to existing object_id, independent of camera. Choose mode=shelf only for open retail shelving, mode=fridge for glass-front beverage refrigerators, preserve otherwise. Estimate real tier count, rail/frame colours, dense product spacing, back panel and endcap presence. Distinguish short cans from tall bottles, soft snack packets, cups, household packages and cartons. top_height_m is the height of stock on the highest deck, included WITHIN the object's target_dimensions_m total height. For each shelf use a local X length and local Y depth before yaw; rotating by 90 degrees changes aisle direction. Shared procedural stock uses those fields and a fixed packaging atlas. It cannot recover exact brands. Explicit objects supported by a fixture retain their measured catalog support, so that fixture will preserve its frame and only refine stock.
 For a free-standing unit with a peg rail and merchandise hanging into both aisles, use category=double_sided_peg_shelf, mode=shelf and back_panel=true. The shared builder provides two faces and simple hanging stock, using a library shelf as an import root. This does not recover the original peg design, brands or exact product assortment.
 floor_tiles contains one metric tile pattern only when the photos show tile joints, or [] otherwise. All sizes and colours must be inferred from these photographs. For camera poses, use each visible fixture's TOP surface and vertical front edge as separate constraints; ceiling coverage, foreground occlusion and aisle vanishing direction must agree with the original in every view. A high surveillance camera looking steeply down must not turn into a horizontal room overview.
+APPEARANCE EVIDENCE: Fill all three lists inside appearance from the original photos. Use [] when that feature is not visible. In a render review, the original photos still decide what is present.
+- visible_strip_lights contains IDs from lights of real narrow fluorescent or LED fixtures visible near the ceiling, including fixtures identifiable from their hardware and reflections. Define each as a downward RECTANGLE AREA light at the physical source, size along its long edge and size_y along its short edge. Use one light per fixture. Exclude soft fill and daylight proxies. The renderer uses the same dimensions to provide a visible diffuser without adding illumination twice.
+- metal_floor contains one finish only where the primary walking surface itself is reflective metal. Use tread_plate for raised diagonal or alternating grip patterns and brushed for continuous satin sheet metal. Give the metal's neutral base color and roughness, not the color of a bright reflection. Keep floor_tiles empty for these surfaces. Glossy ceramic, painted concrete and vinyl are not metal.
+- glass_lid_freezers contains IDs from objects with category chest_freezer whose horizontal or sloped glass cover is visible through seams, tracks, handles or reflections. Transparent lids can reveal stock; that is not evidence the cabinet is open. Keep the fixture mode preserve. The renderer retains the imported cabinet, adding a thin inset transparent cover only when its top is open. Do not list open bins, opaque lids, or upright refrigerators.
 '''
 
 
@@ -55,7 +84,7 @@ def validate_details(raw):
     detail = raw.get('retail_details')
     if detail is None:
         return
-    _walk(detail, SCHEMA, 'retail_details')
+    _walk(detail, SCHEMA_WITH_APPEARANCE if 'appearance' in detail else SCHEMA, 'retail_details')
     entries = {o['id']: o for o in raw['objects']}
     seen = set()
     for spec in detail['fixtures']:
@@ -65,7 +94,7 @@ def validate_details(raw):
         category = entries[identifier]['category']
         if spec['mode'] == 'shelf' and category not in OPEN_SHELF_CATEGORIES | {'tobacco_display'}:
             raise ValueError('Photo shelf replacement requires a shelf category: '+identifier)
-        if spec['mode'] == 'fridge' and category not in {'glass_door_refrigerator','open_display_refrigerator','refrigerator'}:
+        if spec['mode'] == 'fridge' and category not in FRIDGE_FIXTURE_CATEGORIES:
             raise ValueError('Photo fridge replacement requires a refrigerator category: '+identifier)
         seen.add(identifier)
     seen = set(entries)
@@ -103,7 +132,9 @@ def expand_structures(raw, shared):
 def inferred_settings(layout, settings, *, floor_style=None):
     result = copy.deepcopy(settings)
     detail=(layout or {}).get('retail_details', {})
-    if detail.get('floor_tiles'):
+    if detail.get('appearance', {}).get('metal_floor') and floor_style is None:
+        result.pop('floor_tiles', None)
+    elif detail.get('floor_tiles'):
         result['floor_tiles']=copy.deepcopy(detail['floor_tiles'][0])
         # Photo-inferred shop tiles need a little physical grain at close range.
         result['floor_tiles'].setdefault('terrazzo', True)
@@ -148,7 +179,8 @@ def fixture_build_frame(entry, spec, room):
         dimensions[2]=height-spec['top_height_m']-.035
         valid=.5<=width<=12 and .18<=depth<=1.4 and .7<=dimensions[2]<=2.5
     elif spec['mode']=='fridge':
-        valid=.4<=width<=8 and .35<=depth<=1.4 and 1.2<=height<=2.8
+        # Same length as a shelf run; a longer bank would fall back to catalog donors under 4 m.
+        valid=.4<=width<=12 and .35<=depth<=1.4 and 1.2<=height<=2.8
     elif spec['mode']=='glazing':
         valid=.6<=width<=8 and .02<=depth<=.5 and 1.8<=height<=3.2
     elif spec['mode']=='chest':
@@ -179,7 +211,7 @@ def parametric_fixture_dimensions(layout, identifier, *, photo_style=None):
     spec=next((s for s in layout.get('retail_details',{}).get('fixtures',[])
                if s['object_id']==identifier),None)
     spec = styled_fixture_spec(spec, entry, photo_style)
-    if entry['category'] in GLAZING_CATEGORIES and 'retail_details' in layout:
+    if is_glazing(entry['category']) and 'retail_details' in layout:
         spec={'mode':'glazing'}
     if not spec:return None
     frame = fixture_build_frame(entry, spec, layout['room'])
@@ -314,7 +346,7 @@ def photo_appearance_layout(layout, observations):
     if slot:
         identifier = FRONT_GLAZING_ID
         generated = next((o for o in result['objects'] if o['id'] == identifier), None)
-        has_other_glass = any(o['id'] != identifier and o['category'] in GLAZING_CATEGORIES
+        has_other_glass = any(o['id'] != identifier and is_glazing(o['category'])
                               for o in result['objects'])
         has_dependents = any(o['support_id'] == identifier for o in result['objects'])
         if (not has_other_glass and not has_dependents
@@ -383,7 +415,7 @@ def build_fixtures(bundle, layout, atlas, groups, *, preserved_fixtures=(), fixt
             if styled:
                 specs[identifier] = styled
     glazing={o['id'] for o in (layout or {}).get('objects',[])
-             if 'retail_details' in (layout or {}) and o['category'] in GLAZING_CATEGORIES and o['support_id']=='floor'}
+             if 'retail_details' in (layout or {}) and is_glazing(o['category']) and o['support_id']=='floor'}
     specs = [s for s in specs.values() if s['object_id'] not in glazing]
     specs += [{'object_id':identifier,'mode':'glazing','top_height_m':0} for identifier in sorted(glazing)]
     for spec in specs:

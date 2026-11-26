@@ -1,0 +1,105 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "wire_display_rack",
+    "placement": "floor",
+    "longest_dimension_m": 1.7,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_wire_display_rack_0_002",
+    "family_id": "wire_display_rack",
+    "geometry_variant_id": "retail_wire_display_rack_0_002__geometry",
+    "hash": "48127d5e0e7cf68e3a14d2ea3299bbec4bd188bd8a00233619a30fe06dc5ff9f",
+    "dimensions_import_units": [
+      0.44999998807907104,
+      0.4000000059604645,
+      1.7000000476837158
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "wire_display_rack",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [],
+    "material_variant_ids": [
+      "retail_wire_display_rack_0_002__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_wire_display_rack_0_002__native",
+    "compatible_geometry_ids": [
+      "retail_wire_display_rack_0_002__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "48127d5e0e7cf68e3a14d2ea3299bbec4bd188bd8a00233619a30fe06dc5ff9f",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 960,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.22499998772845584,
+        -0.1999999973703834,
+        0
+      ],
+      "max": [
+        0.22499998772845584,
+        0.1999999973703834,
+        1.7
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "8e646559f5f0f6a5c4a9e6f13dbef0e2fe0417bb4a733084ae46495673954b16",
+  "source_hashes": {
+    "model.glb": "69f57160d4ef910c331dc657a3ac5e41134939daef418bf2f4c40161ee1a4e6b",
+    "asset.json": "fb5a897bfce13d5d286eaa47758537c2cb9f0cd840fe8ace0bea2a55beba6f6a"
+  },
+  "elapsed_seconds": 0.571,
+  "output_hashes": {
+    "model.glb": "48127d5e0e7cf68e3a14d2ea3299bbec4bd188bd8a00233619a30fe06dc5ff9f",
+    "source_asset.json": "fb5a897bfce13d5d286eaa47758537c2cb9f0cd840fe8ace0bea2a55beba6f6a"
+  }
+}

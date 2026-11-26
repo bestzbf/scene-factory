@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "ashtray",
+    "placement": "surface",
+    "longest_dimension_m": 0.14,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_ashtray_s_appliance_0148",
+    "family_id": "ashtray",
+    "geometry_variant_id": "topup_ashtray_s_appliance_0148__geometry",
+    "hash": "57fbd27cdefc5cf3ccb314fe1851c94c8e17cd43f83f23ca6e9d66e0dfc09373",
+    "dimensions_import_units": [
+      0.14000000059604645,
+      0.14000000059604645,
+      0.04500000178813934
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "ashtray",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.045,
+        "polygon_xy": [
+          [
+            -0.07,
+            -0.07
+          ],
+          [
+            0.07,
+            -0.07
+          ],
+          [
+            0.07,
+            0.07
+          ],
+          [
+            -0.07,
+            0.07
+          ]
+        ],
+        "area_m2": 0.019600000000000003,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_ashtray_s_appliance_0148__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_ashtray_s_appliance_0148__native",
+    "compatible_geometry_ids": [
+      "topup_ashtray_s_appliance_0148__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "57fbd27cdefc5cf3ccb314fe1851c94c8e17cd43f83f23ca6e9d66e0dfc09373",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.07,
+        -0.07,
+        0
+      ],
+      "max": [
+        0.07,
+        0.07,
+        0.045000001596552985
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "4f309717c0d8e10f34bf7907ae37e3cbfd12fde400c494fe4960e3cd7d64b342",
+  "source_hashes": {
+    "model.glb": "c24da3764b0fefb0177996ef9df12d983b4dbe65ea0c5d25cd16025481ff665b",
+    "asset.json": "ac96dc6c84f4083aae515525b2e788b76b18b309eae90eb910817147fdaa02fc"
+  },
+  "elapsed_seconds": 0.571,
+  "output_hashes": {
+    "model.glb": "57fbd27cdefc5cf3ccb314fe1851c94c8e17cd43f83f23ca6e9d66e0dfc09373",
+    "source_asset.json": "ac96dc6c84f4083aae515525b2e788b76b18b309eae90eb910817147fdaa02fc"
+  }
+}

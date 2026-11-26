@@ -1,0 +1,105 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "shelf",
+    "placement": "floor",
+    "longest_dimension_m": 1.8,
+    "scale_source": "estimated"
+  },
+  "asset": {
+    "asset_id": "v1_0396_B00NUS5D4C_a879ec9c6ef6",
+    "family_id": "shelf",
+    "geometry_variant_id": "v1_0396_B00NUS5D4C_a879ec9c6ef6__geometry",
+    "hash": "b270123a414ba031edcee7cd99d70dab191f1d30d9cb1c3cbeaff00da68d8d65",
+    "dimensions_import_units": [
+      0.9101686477661133,
+      0.38502606749534607,
+      1.7999999523162842
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "shelf",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "estimated",
+    "support_surfaces": [],
+    "material_variant_ids": [
+      "v1_0396_B00NUS5D4C_a879ec9c6ef6__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "v1_0396_B00NUS5D4C_a879ec9c6ef6__native",
+    "compatible_geometry_ids": [
+      "v1_0396_B00NUS5D4C_a879ec9c6ef6__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "b270123a414ba031edcee7cd99d70dab191f1d30d9cb1c3cbeaff00da68d8d65",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 44086,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.4550843359386745,
+        -0.19251303884752693,
+        0
+      ],
+      "max": [
+        0.4550843359386745,
+        0.19251303884752693,
+        1.7999999999999998
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "660214c91bbbd69a5db37e8618ecd2c0360b6b8d900aa42135449b4c4cc6d1aa",
+  "source_hashes": {
+    "model.glb": "10d21f4e4f025f31da7f2cacf71bffc9b4d9edc2a6cb7a846c2bed6b5774e6c7",
+    "asset.json": "d095a4b5dc9f1bd6449e14458ed4e786a32e49c78651ce95b2a51fb454a57a9c"
+  },
+  "elapsed_seconds": 1.474,
+  "output_hashes": {
+    "model.glb": "b270123a414ba031edcee7cd99d70dab191f1d30d9cb1c3cbeaff00da68d8d65",
+    "source_asset.json": "d095a4b5dc9f1bd6449e14458ed4e786a32e49c78651ce95b2a51fb454a57a9c"
+  }
+}

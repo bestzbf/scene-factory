@@ -1,0 +1,105 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "chair",
+    "placement": "floor",
+    "longest_dimension_m": 1.0585,
+    "scale_source": "known_reference"
+  },
+  "asset": {
+    "asset_id": "polyhaven_GreenChair_01",
+    "family_id": "chair",
+    "geometry_variant_id": "polyhaven_GreenChair_01__geometry",
+    "hash": "eee2b7c6e94705d22ed00dec093123b5b4b415909baff5d680067d3173cb5331",
+    "dimensions_import_units": [
+      0.6730869114398956,
+      0.6643799245357513,
+      1.058500051498413
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "chair",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "known_reference",
+    "support_surfaces": [],
+    "material_variant_ids": [
+      "polyhaven_GreenChair_01__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "polyhaven_GreenChair_01__native",
+    "compatible_geometry_ids": [
+      "polyhaven_GreenChair_01__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "eee2b7c6e94705d22ed00dec093123b5b4b415909baff5d680067d3173cb5331",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 4213,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.33654345705715033,
+        -0.3321899527515302,
+        0
+      ],
+      "max": [
+        0.33654345705715033,
+        0.3321899527515302,
+        1.0585
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "e7412431346596fe09930d3810c8f62b2040be8b66fbdf3a72e360c6492ccc8e",
+  "source_hashes": {
+    "model.glb": "872bee8cf62f79ec2e93fc48f2a2941c30a062a4625ba1c22d22b60281332105",
+    "asset.json": "ac791ae821b2e45a1664479e76298d0a135702c14878558dc3d5914263bc9804"
+  },
+  "elapsed_seconds": 5.298,
+  "output_hashes": {
+    "model.glb": "eee2b7c6e94705d22ed00dec093123b5b4b415909baff5d680067d3173cb5331",
+    "source_asset.json": "ac791ae821b2e45a1664479e76298d0a135702c14878558dc3d5914263bc9804"
+  }
+}

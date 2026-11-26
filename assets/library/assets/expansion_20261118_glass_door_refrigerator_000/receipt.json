@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "glass_door_refrigerator",
+    "placement": "floor",
+    "longest_dimension_m": 1.98,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "expansion_20261118_glass_door_refrigerator_000",
+    "family_id": "glass_door_refrigerator",
+    "geometry_variant_id": "expansion_20261118_glass_door_refrigerator_000__geometry",
+    "hash": "4bb52035f6dfb7377cdffbe58fae283ecf44ecab67380922cefa8bbab19c5219",
+    "dimensions_import_units": [
+      0.7200000286102295,
+      0.6600000262260437,
+      1.9800000190734863
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "glass_door_refrigerator",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 1.98,
+        "polygon_xy": [
+          [
+            -0.36,
+            -0.2835211
+          ],
+          [
+            0.36,
+            -0.2835211
+          ],
+          [
+            0.36,
+            0.33
+          ],
+          [
+            -0.36,
+            0.33
+          ]
+        ],
+        "area_m2": 0.441735192,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "expansion_20261118_glass_door_refrigerator_000__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "expansion_20261118_glass_door_refrigerator_000__native",
+    "compatible_geometry_ids": [
+      "expansion_20261118_glass_door_refrigerator_000__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "4bb52035f6dfb7377cdffbe58fae283ecf44ecab67380922cefa8bbab19c5219",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 2030,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.36000001083720806,
+        -0.3300000099341074,
+        0
+      ],
+      "max": [
+        0.36000001083720806,
+        0.3300000099341074,
+        1.98
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "1246d8dfffd8d4c48656f44a5163868df906f42a641eb613d6ab694da5d53b7b",
+  "source_hashes": {
+    "model.glb": "aac60324eb89b127e9573706f4da284183037b3474c39490001bf33d86430f0c",
+    "asset.json": "7fa8e9f866ddb5242a049b04aac403bb65e228e00741e1aa2aa878254caad81f"
+  },
+  "elapsed_seconds": 0.664,
+  "output_hashes": {
+    "model.glb": "4bb52035f6dfb7377cdffbe58fae283ecf44ecab67380922cefa8bbab19c5219",
+    "source_asset.json": "7fa8e9f866ddb5242a049b04aac403bb65e228e00741e1aa2aa878254caad81f"
+  }
+}

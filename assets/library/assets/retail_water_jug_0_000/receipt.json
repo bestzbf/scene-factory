@@ -1,0 +1,163 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "water_jug",
+    "placement": "floor",
+    "longest_dimension_m": 0.4,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_water_jug_0_000",
+    "family_id": "water_jug",
+    "geometry_variant_id": "retail_water_jug_0_000__geometry",
+    "hash": "8677c98bea3d1231deb1ef8a2c631fe3a80a3e33ecc59d730d5021b0f8641ccb",
+    "dimensions_import_units": [
+      0.25999999046325684,
+      0.25999999046325684,
+      0.4000000059604645
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "water_jug",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.4,
+        "polygon_xy": [
+          [
+            -0.0325,
+            0.0
+          ],
+          [
+            -0.0281458,
+            -0.0165007
+          ],
+          [
+            -0.01625,
+            -0.02858
+          ],
+          [
+            -0.0,
+            -0.0330014
+          ],
+          [
+            0.01625,
+            -0.02858
+          ],
+          [
+            0.0281458,
+            -0.0165007
+          ],
+          [
+            0.0325,
+            0.0
+          ],
+          [
+            0.0281458,
+            0.0165007
+          ],
+          [
+            0.01625,
+            0.02858
+          ],
+          [
+            0.0,
+            0.0330014
+          ],
+          [
+            -0.01625,
+            0.02858
+          ],
+          [
+            -0.0281458,
+            0.0165007
+          ]
+        ],
+        "area_m2": 0.003217632178,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_water_jug_0_000__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_water_jug_0_000__native",
+    "compatible_geometry_ids": [
+      "retail_water_jug_0_000__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "8677c98bea3d1231deb1ef8a2c631fe3a80a3e33ecc59d730d5021b0f8641ccb",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 180,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.12999999329447756,
+        -0.12999999329447756,
+        0
+      ],
+      "max": [
+        0.12999999329447756,
+        0.12999999329447756,
+        0.4
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "0897f3a30e76cd4e2ce6e2339110f70c5fe1c4c051d8bf9b44780e93f8fa7bad",
+  "source_hashes": {
+    "model.glb": "169d4903f3b3c0662799e7e415b81bd592408cdddcb5bd75d9a881692145b8f3",
+    "asset.json": "9558bf9147a0d3aef904af59b7990d98a123bd12738354615bc527c6c0c8a5ce"
+  },
+  "elapsed_seconds": 0.626,
+  "output_hashes": {
+    "model.glb": "8677c98bea3d1231deb1ef8a2c631fe3a80a3e33ecc59d730d5021b0f8641ccb",
+    "source_asset.json": "9558bf9147a0d3aef904af59b7990d98a123bd12738354615bc527c6c0c8a5ce"
+  }
+}

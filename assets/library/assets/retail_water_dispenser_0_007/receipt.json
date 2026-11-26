@@ -1,0 +1,212 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "water_dispenser",
+    "placement": "floor",
+    "longest_dimension_m": 1.25,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_water_dispenser_0_007",
+    "family_id": "water_dispenser",
+    "geometry_variant_id": "retail_water_dispenser_0_007__geometry",
+    "hash": "2232f12ca16267b8ea101be34e5a57fd7b2c451deb0d173180ad7f0314e976de",
+    "dimensions_import_units": [
+      0.3799999952316284,
+      0.4000000059604645,
+      1.25
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "water_dispenser",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.5875,
+        "polygon_xy": [
+          [
+            -0.095,
+            -0.2
+          ],
+          [
+            0.095,
+            -0.2
+          ],
+          [
+            0.095,
+            -0.172093
+          ],
+          [
+            -0.095,
+            -0.172093
+          ]
+        ],
+        "area_m2": 0.005302330000000008,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_001",
+        "z": 1.25,
+        "polygon_xy": [
+          [
+            -0.1615,
+            0.0139535
+          ],
+          [
+            -0.1517604,
+            -0.0374291
+          ],
+          [
+            -0.1237162,
+            -0.0826141
+          ],
+          [
+            -0.08075,
+            -0.1161517
+          ],
+          [
+            -0.0280442,
+            -0.1339967
+          ],
+          [
+            0.0280442,
+            -0.1339967
+          ],
+          [
+            0.08075,
+            -0.1161517
+          ],
+          [
+            0.1237162,
+            -0.0826141
+          ],
+          [
+            0.1517604,
+            -0.0374291
+          ],
+          [
+            0.1615,
+            0.0139535
+          ],
+          [
+            0.1517604,
+            0.065336
+          ],
+          [
+            0.1237162,
+            0.1105211
+          ],
+          [
+            0.08075,
+            0.1440587
+          ],
+          [
+            0.0280442,
+            0.1619037
+          ],
+          [
+            -0.0280442,
+            0.1619037
+          ],
+          [
+            -0.08075,
+            0.1440587
+          ],
+          [
+            -0.1237162,
+            0.1105211
+          ],
+          [
+            -0.1517604,
+            0.065336
+          ]
+        ],
+        "area_m2": 0.07468456047794,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_water_dispenser_0_007__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_water_dispenser_0_007__native",
+    "compatible_geometry_ids": [
+      "retail_water_dispenser_0_007__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "2232f12ca16267b8ea101be34e5a57fd7b2c451deb0d173180ad7f0314e976de",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 92,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.1899999976158142,
+        -0.20000000298023224,
+        0
+      ],
+      "max": [
+        0.1899999976158142,
+        0.20000000298023224,
+        1.25
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "be7675f4ebbc897aba5d9554de7abdb116d58110b570ca424828e7ec1e409ecf",
+  "source_hashes": {
+    "model.glb": "9dc37f08862d6c2309046fd5a3eac9272f10194e5ba67c5f75847b04efd32d8d",
+    "asset.json": "81256c82744f8be902b5671efb82725814411cfde65220317bc23123a39e6f24"
+  },
+  "elapsed_seconds": 0.571,
+  "output_hashes": {
+    "model.glb": "2232f12ca16267b8ea101be34e5a57fd7b2c451deb0d173180ad7f0314e976de",
+    "source_asset.json": "81256c82744f8be902b5671efb82725814411cfde65220317bc23123a39e6f24"
+  }
+}

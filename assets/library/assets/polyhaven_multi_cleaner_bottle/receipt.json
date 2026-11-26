@@ -1,0 +1,105 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "cleaning_bottle",
+    "placement": "surface",
+    "longest_dimension_m": 0.2286,
+    "scale_source": "known_reference"
+  },
+  "asset": {
+    "asset_id": "polyhaven_multi_cleaner_bottle",
+    "family_id": "cleaning_bottle",
+    "geometry_variant_id": "polyhaven_multi_cleaner_bottle__geometry",
+    "hash": "50ee364e4c2a017e64cc2a914416576635e0a2d97576aa641007591478e6b6fc",
+    "dimensions_import_units": [
+      0.08848652988672256,
+      0.08976603671908379,
+      0.22859999537467957
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "cleaning_bottle",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "known_reference",
+    "support_surfaces": [],
+    "material_variant_ids": [
+      "polyhaven_multi_cleaner_bottle__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "polyhaven_multi_cleaner_bottle__native",
+    "compatible_geometry_ids": [
+      "polyhaven_multi_cleaner_bottle__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "50ee364e4c2a017e64cc2a914416576635e0a2d97576aa641007591478e6b6fc",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 6792,
+    "mesh_count": 2,
+    "bounds_m": {
+      "min": [
+        -0.04424326709368959,
+        -0.04488301806442688,
+        0
+      ],
+      "max": [
+        0.04424326709368959,
+        0.04488301806442688,
+        0.2286
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "4b0d0e1c19013db4dd20478460fe725ff07206e838604692eeac2ce08b46e65c",
+  "source_hashes": {
+    "model.glb": "c58fcbe71fd0637d74f4c5d1997bb75b97c82b1cfeeba694d28c01ee7aa89947",
+    "asset.json": "fb703309ea06f43ab14663eb6bc26e37452f11503bb5073da864d64e2bf4f89c"
+  },
+  "elapsed_seconds": 0.728,
+  "output_hashes": {
+    "model.glb": "50ee364e4c2a017e64cc2a914416576635e0a2d97576aa641007591478e6b6fc",
+    "source_asset.json": "fb703309ea06f43ab14663eb6bc26e37452f11503bb5073da864d64e2bf4f89c"
+  }
+}

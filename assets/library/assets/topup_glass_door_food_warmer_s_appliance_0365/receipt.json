@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "glass_door_food_warmer",
+    "placement": "surface",
+    "longest_dimension_m": 0.63,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_glass_door_food_warmer_s_appliance_0365",
+    "family_id": "glass_door_food_warmer",
+    "geometry_variant_id": "topup_glass_door_food_warmer_s_appliance_0365__geometry",
+    "hash": "dd210299995bfb174199b09571cef367a2d8a33079b3fcb60a7c8836d9d3f526",
+    "dimensions_import_units": [
+      0.6299999952316284,
+      0.44999998807907104,
+      0.4000000059604645
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "glass_door_food_warmer",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.4,
+        "polygon_xy": [
+          [
+            -0.315,
+            -0.225
+          ],
+          [
+            0.315,
+            -0.225
+          ],
+          [
+            0.315,
+            0.225
+          ],
+          [
+            -0.315,
+            0.225
+          ]
+        ],
+        "area_m2": 0.28350000000000003,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_glass_door_food_warmer_s_appliance_0365__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_glass_door_food_warmer_s_appliance_0365__native",
+    "compatible_geometry_ids": [
+      "topup_glass_door_food_warmer_s_appliance_0365__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "dd210299995bfb174199b09571cef367a2d8a33079b3fcb60a7c8836d9d3f526",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 12,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.315,
+        -0.22499999574252533,
+        0
+      ],
+      "max": [
+        0.315,
+        0.22499999574252533,
+        0.40000000898800203
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "49a0fdcc2115c6cb089ef7c0a41c520b49da8c1478bce350376ec4f1b0c08461",
+  "source_hashes": {
+    "model.glb": "e31bd649a453948d35e1fe332f3442ab0f6ad17aca9562358c68a433fce99853",
+    "asset.json": "f556afe5997313158f50c8d360af813585159329181f8ace32baf21a410254ab"
+  },
+  "elapsed_seconds": 0.558,
+  "output_hashes": {
+    "model.glb": "dd210299995bfb174199b09571cef367a2d8a33079b3fcb60a7c8836d9d3f526",
+    "source_asset.json": "f556afe5997313158f50c8d360af813585159329181f8ace32baf21a410254ab"
+  }
+}

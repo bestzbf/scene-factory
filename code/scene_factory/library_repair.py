@@ -119,6 +119,101 @@ def apply_selection_patch(layout, patch, editable, structures):
     return result
 
 
+def _related_category_rows(context, categories):
+    """Keep only `categories` rows of the full or compact library category context."""
+    if isinstance(context, dict):
+        key=context['columns'].index('category') if context.get('columns') else 'category'
+        return {**context,'categories':[row for row in context['categories'] if row[key] in categories]}
+    return [row for row in context if row[0] in categories]
+
+
+def selection_repair_payload(generic, layout, report, catalog, photo_geometry=None):
+    """Reduce the phase-neutral repair payload to what a selection patch can act on.
+
+    Pure: no file, snapshot lock or model call, and `generic` is left unchanged. Only the
+    failed objects and their support group may change (the editable set of
+    selection_patch_contract), so the selection report goes out as its complete errors plus
+    those objects' measured records, and the category table keeps only their rows. Every
+    other object is still described by its measured world AABB. asset_selection.json is that
+    same report already inside `assessment`, so it is dropped instead of being sent twice.
+    """
+    failure=report.get('asset_selection_failure',{});failures=failure.get('errors',[]);blocked=failure.get('objects',{})
+    objects={item['id']:item for item in layout['objects']}
+    touched=set()
+    for error in failures:
+        touched.update(error.get('object_ids',[]))
+        if error.get('object_id'):touched.add(error['object_id'])
+        if error.get('support_id')!='floor' and error.get('support_id'):touched.add(error['support_id'])
+    group=touched&set(objects)
+    while True:
+        expanded=group|{o['support_id'] for k,o in objects.items() if k in group and o['support_id'] in objects}
+        expanded|={k for k,o in objects.items() if o['support_id'] in expanded}
+        if expanded==group:break
+        group=expanded
+    touched|=group
+    payload={name:value for name,value in generic.items() if name!='asset_selection.json'}
+    payload['assessment']={**payload['assessment'],'asset_selection_failure':{
+        'errors':failures,'objects':{k:v for k,v in blocked.items() if k in touched}}}
+    categories={error.get('category') for error in failures if error.get('category')}
+    categories|={o.get('category') for k,o in objects.items() if k in touched};categories.discard(None)
+    payload['library_categories']=_related_category_rows(payload['library_categories'],categories)
+    # Give actual shape/placement combinations for failed categories. A
+    # category-wide min/max mixes floor displays with countertop variants
+    # and can otherwise make the same impossible proportions recur.
+    wanted = {item.get('category') for item in failures if item.get('category')}
+    examples = {}
+    for category in sorted(wanted):
+        values = set()
+        for asset in catalog.assets.values():
+            if asset.get('category') == category:
+                dims=asset.get('dimensions_import_units',[]);units=asset.get('meters_per_unit',1)
+                if len(dims)==3:
+                    values.add((asset.get('placement','unknown'),*(round(x*units,4) for x in dims)))
+        rows=sorted(values)
+        if len(rows)>24:
+            rows=[rows[round(i*(len(rows)-1)/23)] for i in range(24)]
+        examples[category]=[{'placement':r[0],'dimensions_m':list(r[1:])} for r in rows]
+    payload['failed_category_measured_shapes'] = examples
+    structure_rows = layout.get('retail_details', {}).get('structures', [])
+    if failures and photo_geometry is not None:
+        # Selection already recorded measured final sizes, which can differ
+        # from the layout's request. Give the model a small, direct map of
+        # fixed neighbours so proposed moves do not collide with them next.
+        from library_selection import _corners
+        rows = []
+        for item in layout['objects']:
+            identifier = item['id']
+            measured = blocked.get(identifier, {})
+            center, dims = measured.get('position_m'), measured.get('dimensions_m')
+            if center is None or dims is None:
+                continue
+            points = _corners(center, dims, item['rotation_z_deg'])
+            rows.append([identifier, [round(min(v[0] for v in points),3),round(min(v[1] for v in points),3),round(center[2],3)],
+                         [round(max(v[0] for v in points),3),round(max(v[1] for v in points),3),round(center[2]+dims[2],3)]])
+        payload['measured_world_aabbs'] = {'columns': ['object_id','low_xyz_m','high_xyz_m'], 'rows': rows}
+        payload['fixed_structure_bounds'] = [
+            {k: s[k] for k in ('id','center_m','size_m','rotation_z_deg')} for s in structure_rows]
+    # A parent's bounding box is not its usable shelf surface. Give the
+    # repair model the measured polygons in world coordinates so it can
+    # resolve contact instead of repeating guesses about an inset shelf.
+    supports={e.get('support_id') for e in failures if e.get('support_id') not in (None,'floor')}
+    requests={o['id']:o for o in layout['objects']}
+    measured={}
+    for identifier in sorted(supports):
+        chosen=blocked.get(identifier,{})
+        asset=catalog.assets.get(chosen.get('asset_id'))
+        if asset is None or identifier not in requests:continue
+        entry=requests[identifier];origin=chosen.get('position_m',entry['xy']+[0])
+        yaw=math.radians(entry['rotation_z_deg']);units=asset['meters_per_unit']*chosen['uniform_scale']
+        measured[identifier]=[{'surface_id':surface['id'],'height_world_m':origin[2]+surface['z']*units,
+            'polygon_world_xy_m':[[origin[0]+units*(x*math.cos(yaw)-y*math.sin(yaw)),
+                                   origin[1]+units*(x*math.sin(yaw)+y*math.cos(yaw))]
+                                  for x,y in surface['polygon_xy']]}
+                             for surface in asset.get('support_surfaces',[])]
+    payload['measured_support_surfaces']=measured
+    return payload
+
+
 def repair(layout, bundle, directory, report, catalog, model_config, *,
            phase='visual', timeout=900, effort='high', max_categories=256, retail_details=False,
            camera_anchors=False, photo_geometry=None, photo_observations=None):
@@ -155,64 +250,7 @@ def repair(layout, bundle, directory, report, catalog, model_config, *,
     if phase == 'visual':
         payload['rendered_cameras_by_view'] = rendered_camera_context(bundle, directory, evidence)
     if phase == 'selection':
-        # Give actual shape/placement combinations for failed categories. A
-        # category-wide min/max mixes floor displays with countertop variants
-        # and can otherwise make the same impossible proportions recur.
-        failures = report.get('asset_selection_failure', {}).get('errors', [])
-        wanted = {item.get('category') for item in failures if item.get('category')}
-        examples = {}
-        for category in sorted(wanted):
-            values = set()
-            for asset in catalog.assets.values():
-                if asset.get('category') == category:
-                    dims=asset.get('dimensions_import_units',[]);units=asset.get('meters_per_unit',1)
-                    if len(dims)==3:
-                        values.add((asset.get('placement','unknown'),*(round(x*units,4) for x in dims)))
-            rows=sorted(values)
-            if len(rows)>24:
-                rows=[rows[round(i*(len(rows)-1)/23)] for i in range(24)]
-            examples[category]=[{'placement':r[0],'dimensions_m':list(r[1:])} for r in rows]
-        payload['failed_category_measured_shapes'] = examples
-        blocked = report['asset_selection_failure'].get('objects',{})
-        structure_rows = layout.get('retail_details', {}).get('structures', [])
-        if failures and photo_geometry is not None:
-            # Selection already recorded measured final sizes, which can differ
-            # from the layout's request. Give the model a small, direct map of
-            # fixed neighbours so proposed moves do not collide with them next.
-            from library_selection import _corners
-            rows = []
-            for item in layout['objects']:
-                identifier = item['id']
-                measured = blocked.get(identifier, {})
-                center, dims = measured.get('position_m'), measured.get('dimensions_m')
-                if center is None or dims is None:
-                    continue
-                points = _corners(center, dims, item['rotation_z_deg'])
-                rows.append([identifier, [round(min(v[0] for v in points),3),round(min(v[1] for v in points),3),round(center[2],3)],
-                             [round(max(v[0] for v in points),3),round(max(v[1] for v in points),3),round(center[2]+dims[2],3)]])
-            payload['measured_world_aabbs'] = {'columns': ['object_id','low_xyz_m','high_xyz_m'], 'rows': rows}
-            payload['fixed_structure_bounds'] = [
-                {k: s[k] for k in ('id','center_m','size_m','rotation_z_deg')} for s in structure_rows]
-        # A parent's bounding box is not its usable shelf surface. Give the
-        # repair model the measured polygons in world coordinates so it can
-        # resolve contact instead of repeating guesses about an inset shelf.
-        supports={e.get('support_id') for e in failures if e.get('support_id') not in (None,'floor')}
-        selected=report.get('asset_selection_failure',{}).get('objects',{})
-        requests={o['id']:o for o in layout['objects']}
-        measured={}
-        import math
-        for identifier in sorted(supports):
-            chosen=selected.get(identifier,{})
-            asset=catalog.assets.get(chosen.get('asset_id'))
-            if asset is None or identifier not in requests:continue
-            entry=requests[identifier];origin=chosen.get('position_m',entry['xy']+[0])
-            yaw=math.radians(entry['rotation_z_deg']);units=asset['meters_per_unit']*chosen['uniform_scale']
-            measured[identifier]=[{'surface_id':surface['id'],'height_world_m':origin[2]+surface['z']*units,
-                'polygon_world_xy_m':[[origin[0]+units*(x*math.cos(yaw)-y*math.sin(yaw)),
-                                       origin[1]+units*(x*math.sin(yaw)+y*math.cos(yaw))]
-                                      for x,y in surface['polygon_xy']]}
-                                 for surface in asset.get('support_surfaces',[])]
-        payload['measured_support_surfaces']=measured
+        payload = selection_repair_payload(payload, layout, report, catalog, photo_geometry)
     prompt = REPAIR_CONTRACT + '\n' + library_layout.CONTRACT + '\nDATA:\n' + json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     if phase == 'visual':
         prompt += CAMERA_VISUAL_CONTRACT

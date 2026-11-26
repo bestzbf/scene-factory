@@ -1,0 +1,181 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "shelf",
+    "placement": "floor",
+    "longest_dimension_m": 2.1405,
+    "scale_source": "known_reference"
+  },
+  "asset": {
+    "asset_id": "polyhaven_steel_frame_shelves_01",
+    "family_id": "shelf",
+    "geometry_variant_id": "polyhaven_steel_frame_shelves_01__geometry",
+    "hash": "93609c88f37337b9a7d9b733258f3a64019237d8d73e6495b5d4457f09d68fa6",
+    "dimensions_import_units": [
+      1.097414255142212,
+      0.502117395401001,
+      2.140500068664551
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "shelf",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "known_reference",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 2.13097,
+        "polygon_xy": [
+          [
+            -0.5158667,
+            -0.2461662
+          ],
+          [
+            0.5158247,
+            -0.2461662
+          ],
+          [
+            0.5158247,
+            0.2461662
+          ],
+          [
+            -0.5158667,
+            0.2461662
+          ]
+        ],
+        "area_m2": 0.50793510302136,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_001",
+        "z": 2.1405,
+        "polygon_xy": [
+          [
+            -0.5443892,
+            -0.2479635
+          ],
+          [
+            -0.52271,
+            -0.2479635
+          ],
+          [
+            -0.52271,
+            0.2479635
+          ],
+          [
+            -0.5443892,
+            0.2479635
+          ]
+        ],
+        "area_m2": 0.010751300618399962,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      },
+      {
+        "id": "surface_002",
+        "z": 2.1405,
+        "polygon_xy": [
+          [
+            0.5226679,
+            -0.2479635
+          ],
+          [
+            0.5443472,
+            -0.2479635
+          ],
+          [
+            0.5443472,
+            0.2479635
+          ],
+          [
+            0.5226679,
+            0.2479635
+          ]
+        ],
+        "area_m2": 0.01075135021110002,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "polyhaven_steel_frame_shelves_01__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "polyhaven_steel_frame_shelves_01__native",
+    "compatible_geometry_ids": [
+      "polyhaven_steel_frame_shelves_01__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "93609c88f37337b9a7d9b733258f3a64019237d8d73e6495b5d4457f09d68fa6",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 4348,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.5487071301803145,
+        -0.25105869405869763,
+        0
+      ],
+      "max": [
+        0.5487071301803145,
+        0.25105869405869763,
+        2.1405
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "8643b7e0109e403eaeaea8c697b1668a49f7634cdad091d68f261874399bce61",
+  "source_hashes": {
+    "model.glb": "7ec7a674fa8c9330020c3875a91985e848afab2f46c837e03e568e9ec5e51ed5",
+    "asset.json": "34d2d5ae1c9d753077844a9fa48b2c5e58893111a7821f714e804f8eaab14891"
+  },
+  "elapsed_seconds": 0.627,
+  "output_hashes": {
+    "model.glb": "93609c88f37337b9a7d9b733258f3a64019237d8d73e6495b5d4457f09d68fa6",
+    "source_asset.json": "34d2d5ae1c9d753077844a9fa48b2c5e58893111a7821f714e804f8eaab14891"
+  }
+}

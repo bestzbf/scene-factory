@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "bottled_water_pack",
+    "placement": "floor",
+    "longest_dimension_m": 0.3,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_bottled_water_pack_0_000",
+    "family_id": "bottled_water_pack",
+    "geometry_variant_id": "retail_bottled_water_pack_0_000__geometry",
+    "hash": "4f6bef2cd1f1ab3f43f4472616169323c7b79221bedaa6bec7022b925d8d2ac7",
+    "dimensions_import_units": [
+      0.30000001192092896,
+      0.25999999046325684,
+      0.2199999988079071
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "bottled_water_pack",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.22,
+        "polygon_xy": [
+          [
+            -0.15,
+            -0.13
+          ],
+          [
+            0.15,
+            -0.13
+          ],
+          [
+            0.15,
+            0.13
+          ],
+          [
+            -0.15,
+            0.13
+          ]
+        ],
+        "area_m2": 0.078,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_bottled_water_pack_0_000__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_bottled_water_pack_0_000__native",
+    "compatible_geometry_ids": [
+      "retail_bottled_water_pack_0_000__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "4f6bef2cd1f1ab3f43f4472616169323c7b79221bedaa6bec7022b925d8d2ac7",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 888,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.15,
+        -0.12999999006589294,
+        0
+      ],
+      "max": [
+        0.15,
+        0.12999999006589294,
+        0.21999999006589294
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "8c78a2ab1ae728c5621248b32bd2d45c35af1a50a0610867ccc5df6b8a877090",
+  "source_hashes": {
+    "model.glb": "3484ecb6a68a16db1967b7b7b4c022080cfc3ba86bbb370de1a8edfccc62f6f9",
+    "asset.json": "8fa5ffabb04c527f9cbaf08e23e3e435bda29423e7e22a07f84be52cf68d688d"
+  },
+  "elapsed_seconds": 1.056,
+  "output_hashes": {
+    "model.glb": "4f6bef2cd1f1ab3f43f4472616169323c7b79221bedaa6bec7022b925d8d2ac7",
+    "source_asset.json": "8fa5ffabb04c527f9cbaf08e23e3e435bda29423e7e22a07f84be52cf68d688d"
+  }
+}

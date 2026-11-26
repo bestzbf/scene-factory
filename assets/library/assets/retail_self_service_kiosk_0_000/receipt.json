@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "self_service_kiosk",
+    "placement": "floor",
+    "longest_dimension_m": 1.4,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "retail_self_service_kiosk_0_000",
+    "family_id": "self_service_kiosk",
+    "geometry_variant_id": "retail_self_service_kiosk_0_000__geometry",
+    "hash": "4919303d6cb51c2b62ac46b065f62bbe2e910bfb0f32a111074cbefbdd78e051",
+    "dimensions_import_units": [
+      0.41999998688697815,
+      0.41999998688697815,
+      1.399999976158142
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "self_service_kiosk",
+    "placement": "floor",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 1.4,
+        "polygon_xy": [
+          [
+            -0.21,
+            -0.2070213
+          ],
+          [
+            0.21,
+            -0.2070213
+          ],
+          [
+            0.21,
+            0.21
+          ],
+          [
+            -0.21,
+            0.21
+          ]
+        ],
+        "area_m2": 0.17514894599999997,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "retail_self_service_kiosk_0_000__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "retail_self_service_kiosk_0_000__native",
+    "compatible_geometry_ids": [
+      "retail_self_service_kiosk_0_000__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "4919303d6cb51c2b62ac46b065f62bbe2e910bfb0f32a111074cbefbdd78e051",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 48,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.2099999970197677,
+        -0.2099999970197677,
+        0
+      ],
+      "max": [
+        0.2099999970197677,
+        0.2099999970197677,
+        1.4000000000000001
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "b7ce9e7f76f41c085a0d4aa31873f8b31bbe44bbb7eebe498f74346b5a78f433",
+  "source_hashes": {
+    "model.glb": "c43697934a5c295e344709de9e72b53dd7e65dcdb77f6870926b6a0309510d15",
+    "asset.json": "8b56bc464e1feeabaf88f9b6a6d69bcdad65b0469d25d230a8f0b9bf8a5e897f"
+  },
+  "elapsed_seconds": 0.61,
+  "output_hashes": {
+    "model.glb": "4919303d6cb51c2b62ac46b065f62bbe2e910bfb0f32a111074cbefbdd78e051",
+    "source_asset.json": "8b56bc464e1feeabaf88f9b6a6d69bcdad65b0469d25d230a8f0b9bf8a5e897f"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": "asset_intake_receipt_v1",
+  "policy_version": "asset_intake_v1",
+  "status": "technical_ready",
+  "metadata": {
+    "schema_version": "scene_asset_input_v1",
+    "category": "toaster_oven",
+    "placement": "surface",
+    "longest_dimension_m": 0.48,
+    "scale_source": "measured"
+  },
+  "asset": {
+    "asset_id": "topup_toaster_oven_s_appliance_0673",
+    "family_id": "toaster_oven",
+    "geometry_variant_id": "topup_toaster_oven_s_appliance_0673__geometry",
+    "hash": "826c88e97221349913c7580a5cab14061d89c549dd00ac99783dedff6ce689c1",
+    "dimensions_import_units": [
+      0.47999998927116394,
+      0.3700000047683716,
+      0.30000001192092896
+    ],
+    "meters_per_unit": 1.0,
+    "front_axis": "-Y",
+    "up_axis": "+Z",
+    "status": "technical_ready",
+    "model_format": "glb",
+    "category": "toaster_oven",
+    "placement": "table",
+    "scope": "single_prop",
+    "anchor": {
+      "type": "bottom_center",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    },
+    "placement_rules": {
+      "can_rotate_z": true,
+      "allow_uniform_scale": true,
+      "allow_non_uniform_scale": false
+    },
+    "quality": {
+      "quality_status": "technical_checked",
+      "visual_accepted": false,
+      "geometry_completeness": "producer_declared_not_verified"
+    },
+    "scale_source": "measured",
+    "support_surfaces": [
+      {
+        "id": "surface_000",
+        "z": 0.3,
+        "polygon_xy": [
+          [
+            -0.24,
+            -0.1820241
+          ],
+          [
+            0.24,
+            -0.1820241
+          ],
+          [
+            0.24,
+            0.185
+          ],
+          [
+            -0.24,
+            0.185
+          ]
+        ],
+        "area_m2": 0.176171568,
+        "evidence": "coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples",
+        "physical_load_verified": false
+      }
+    ],
+    "material_variant_ids": [
+      "topup_toaster_oven_s_appliance_0673__native"
+    ]
+  },
+  "material": {
+    "material_variant_id": "topup_toaster_oven_s_appliance_0673__native",
+    "compatible_geometry_ids": [
+      "topup_toaster_oven_s_appliance_0673__geometry"
+    ],
+    "mode": "embedded_gltf",
+    "model_sha256": "826c88e97221349913c7580a5cab14061d89c549dd00ac99783dedff6ce689c1",
+    "normal_convention": "OpenGL_Y+",
+    "maps": {},
+    "slot_materials": {}
+  },
+  "blender_version": "5.2.0 LTS",
+  "checks": {
+    "glb_embedded_standard_opaque": true,
+    "mesh_uv_materials": true,
+    "image_decode": true,
+    "scale_roundtrip": true
+  },
+  "measurements": {
+    "triangles": 24,
+    "mesh_count": 1,
+    "bounds_m": {
+      "min": [
+        -0.24,
+        -0.18500000651925816,
+        0
+      ],
+      "max": [
+        0.24,
+        0.18500000651925816,
+        0.30000001862645187
+      ]
+    }
+  },
+  "limitations": [
+    "scale and canonical pose are producer declarations",
+    "visual completeness not reviewed",
+    "support patches are geometry evidence, not load-bearing or stability certification"
+  ],
+  "visual_accepted": false,
+  "external_api_requests": 0,
+  "input_fingerprint": "dd3bf52778b2e104cd24cf23c1337a5923227133ce7c84c2c56e25a09a63b06d",
+  "source_hashes": {
+    "model.glb": "1c119878504ff03ec21224af874e3eb0766b6b5f9186aa420d7f87a0474fd9cc",
+    "asset.json": "fc0119f83db41cb1c3b49d0125daa0f0585c4c35b15e778bc25c8a087cc62629"
+  },
+  "elapsed_seconds": 0.553,
+  "output_hashes": {
+    "model.glb": "826c88e97221349913c7580a5cab14061d89c549dd00ac99783dedff6ce689c1",
+    "source_asset.json": "fc0119f83db41cb1c3b49d0125daa0f0585c4c35b15e778bc25c8a087cc62629"
+  }
+}

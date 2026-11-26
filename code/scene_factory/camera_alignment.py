@@ -51,6 +51,42 @@ def parameters(camera):
                  camera.get('roll_degrees',0),camera['lens_mm']]
 
 
+def _occluded_anchor_count(position, anchors, walls):
+    """Count visible-at-capture landmarks hidden by known opaque wall boxes."""
+    hidden = set()
+    for wall in walls:
+        center = wall['center_m']
+        half_extents = [extent / 2 for extent in wall['size_m']]
+        angle = math.radians(wall['rotation_z_deg'])
+        c, s = math.cos(angle), math.sin(angle)
+        def local(point):
+            x, y, z = (a - b for a, b in zip(point, center))
+            return (c * x + s * y, -s * x + c * y, z)
+
+        origin = local(position)
+        for index, anchor in enumerate(anchors):
+            if index in hidden:
+                continue
+            length = math.dist(position, anchor)
+            if length <= .03:
+                continue
+            # Ignore the final 3 cm so a landmark on a wall face is still visible.
+            enter, leave = 0., 1. - .03 / length
+            for start, end, extent in zip(origin, local(anchor), half_extents):
+                direction = end - start
+                if abs(direction) < 1e-9:
+                    if abs(start) > extent:
+                        break
+                    continue
+                near, far = sorted(((-extent - start) / direction, (extent - start) / direction))
+                enter, leave = max(enter, near), min(leave, far)
+                if enter >= leave:
+                    break
+            else:
+                hidden.add(index)
+    return len(hidden)
+
+
 def fit_camera(camera, world, image_xy, confidence, room, width, height, *, front_open=False):
     try:
         import numpy as np
@@ -106,6 +142,8 @@ def align(bundle, layout):
     if not anchors:return result,records
     front_open=not result['architecture']['front_wall']
     entries={o['id']:o for o in result['shared_scene']['base_scene']['objects']}
+    walls = [part for part in layout.get('retail_details', {}).get('structures', [])
+             if part['role'] == 'wall_segment']
     for view in result['views']:
         observations=[a for a in anchors if a['view_id']==view['id'] and a['confidence']>=.8
                       and a['object_id'] in entries]
@@ -127,6 +165,13 @@ def align(bundle, layout):
         camera,record=fit_camera(view['camera'],world,pixels,[a['confidence'] for a in observations],
                                 result['shared_scene']['base_scene']['room'],view['width'],view['height'],
                                 front_open=front_open)
+        if camera and walls:
+            before = _occluded_anchor_count(view['camera']['position'], world, walls)
+            after = _occluded_anchor_count(camera['position'], world, walls)
+            record.update(initial_occluded_anchors=before, fitted_occluded_anchors=after)
+            if after > before and 2 * after >= len(world):
+                record.update(status='rejected', reason='fitted_camera_hides_landmarks_behind_wall')
+                camera = None
         records[view['id']]=record
         if camera:view['camera']=camera
     first=result['views'][0]['camera']

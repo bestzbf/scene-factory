@@ -312,6 +312,7 @@ def pipeline_hashes():
              'library_layout.py', 'library_selection.py', 'library_repair.py', 'production_retail.py', 'local_codex.py',
              'retail_refinement.py', 'retail_stock_geometry.py', 'retail_visual_detail.py',
              'retail_photo_details.py', 'reviewed_retail_fixtures.py', 'retail_fixture_appearance.py',
+             'retail_surface_appearance.py',
              'camera_alignment.py',
              'photo_geometry.py', 'photo_geometry_worker.py', 'photo_geometry_alignment.py', 'retail_landmarks.py',
              'photo_layout_fit.py',
@@ -674,6 +675,23 @@ def catalog_snapshot(catalog, catalog_path):
     return hashes, stats
 
 
+def _profile_catalog(args, catalog_path):
+    """Load the asset catalog, limited to the configured category profile.
+
+    The crop precedes the batch snapshot and ``_batch_catalog_sha256``, so the
+    category hints, the request enum, the candidate pool and every resume
+    fingerprint see the same reduced catalog.
+    """
+    from asset_catalog import load_catalog
+    catalog = load_catalog(catalog_path)
+    profile = getattr(args, 'asset_category_profile', None)
+    if profile is None:
+        return catalog
+    from factory_config import load_category_profile
+    # Like asset_catalog, a bare args path is relative to the working directory.
+    return catalog.restricted_to_categories(load_category_profile(Path(profile).expanduser().resolve()))
+
+
 def prepare_batch_asset_snapshot(args):
     """Pin and verify the full auto-binding library once for this batch run."""
     args._asset_snapshot_guard = AssetSnapshotGuard()
@@ -684,17 +702,25 @@ def prepare_batch_asset_snapshot(args):
     args._asset_snapshot_ref = None
     if not getattr(args, 'asset_auto_bind', False):
         if getattr(args, 'asset_catalog', None):
-            from asset_catalog import load_catalog
-            args._asset_catalog_instance = load_catalog(args.asset_catalog)
+            args._asset_catalog_instance = _profile_catalog(args, args.asset_catalog)
         return
-    from asset_catalog import load_catalog
+    from asset_catalog import AssetCatalog
     catalog_path = Path(args.asset_catalog).expanduser().resolve()
+    profile = getattr(args, 'asset_category_profile', None)
+    profile_path = Path(profile).expanduser().resolve() if profile is not None else None
+    if profile_path is not None:
+        # The profile decides the candidate pool: hash its bytes before they are read.
+        profile_digest, profile_signature = AssetCatalog.stable_file_digest(profile_path)
     # An args object may outlive a catalog version. Always reload its contents.
-    catalog = load_catalog(catalog_path)
+    catalog = _profile_catalog(args, catalog_path)
     catalog_digest = catalog.source_sha256
     input_hashes, input_stats = catalog_snapshot(catalog, catalog_path)
     if input_hashes[str(catalog_path)] != catalog_digest:
         raise ValueError('Asset library catalog changed while taking snapshot')
+    if profile_path is not None:
+        if AssetCatalog._stat_signature(profile_path) != profile_signature:
+            raise ValueError('Asset library category profile changed while taking snapshot')
+        input_hashes[str(profile_path)], input_stats[str(profile_path)] = profile_digest, profile_signature
     catalog.pin_snapshot_hashes(input_hashes, input_stats)
     args._asset_catalog_sha256 = catalog_digest
     from auto_asset_binding import _hash as canonical_catalog_hash
@@ -913,8 +939,7 @@ def _run_job_implementation(group, args, hashes):
                 'selection': selection_options, 'preview': bool(getattr(args, 'asset_preview', False)),
                 'input_snapshot': snapshot_reference}
         elif asset_catalog_path:
-            from asset_catalog import load_catalog
-            catalog = getattr(args, '_asset_catalog_instance', None) or load_catalog(asset_catalog_path)
+            catalog = getattr(args, '_asset_catalog_instance', None) or _profile_catalog(args, asset_catalog_path)
             bindings = read_json(asset_bindings_path)
             asset_paths = {Path(asset_catalog_path).resolve(), Path(asset_bindings_path).resolve()}
             for binding in bindings['instances']:
@@ -1120,19 +1145,38 @@ def _run_job_implementation(group, args, hashes):
                         selection_kwargs['floor_style'] = appearance['floor_style']
                 attempted_layouts.append(library_layout_data)
                 layout_file = iteration/'library_layout.json'
-                from library_selection import select_and_place, LibrarySelectionError
+                from library_selection import select_and_place, LibrarySelectionError, normalize_floor_axes
                 progress('automatic_asset_selection', iteration=index)
-                try:
+                def select_layout(semantic):
+                    """(bundle, bindings, report, layout, landmark report) of one selection attempt."""
                     if landmark_survey is None:
-                        bundle, library_bindings, library_report = select_and_place(
-                            bundle, library_layout_data, catalog, options=selection_options,
-                            **selection_kwargs)
-                    else:
-                        from retail_landmarks import select_with_landmarks
-                        bundle, library_bindings, library_report, library_layout_data, landmark_report = select_with_landmarks(
-                            bundle, library_layout_data, catalog, selection_options, landmark_survey,
-                            **selection_kwargs)
-                        landmark_report['input'] = job['retail_landmarks']
+                        placed, bound, selection = select_and_place(
+                            bundle, semantic, catalog, options=selection_options, **selection_kwargs)
+                        return placed, bound, selection, semantic, None
+                    from retail_landmarks import select_with_landmarks
+                    placed, bound, selection, semantic, survey = select_with_landmarks(
+                        bundle, semantic, catalog, selection_options, landmark_survey, **selection_kwargs)
+                    survey['input'] = job['retail_landmarks']
+                    return placed, bound, selection, semantic, survey
+                try:
+                    try:
+                        bundle, library_bindings, library_report, library_layout_data, landmark_report = select_layout(library_layout_data)
+                    except LibrarySelectionError as failure:
+                        # A fixture the model sized in world axes and then turned sticks out of the room as
+                        # given but lies inside once width and depth are exchanged. Only the fixtures the
+                        # selection as given reported outside the room or without an asset are swapped, and
+                        # only then is the selection repeated, so a layout that passes as given is never
+                        # changed. The swapped layout is the one recorded, repaired and built, so a resumed
+                        # iteration compares it with the one on disk.
+                        failed = {row.get('object_id') for row in failure.report.get('errors', [])
+                                  if row.get('code') in ('asset_outside_room', 'missing_compatible_asset')}
+                        normalized, axis_swaps = normalize_floor_axes(library_layout_data, only=failed)
+                        if not axis_swaps:
+                            raise
+                        library_layout_data = normalized
+                        attempted_layouts.append(library_layout_data)
+                        selection_kwargs['axis_swaps'] = axis_swaps
+                        bundle, library_bindings, library_report, library_layout_data, landmark_report = select_layout(library_layout_data)
                 except LibrarySelectionError as error:
                     if layout_file.exists() and read_json(layout_file) != library_layout_data:
                         raise ValueError('Semantic library layout changed on resume')
@@ -1295,6 +1339,7 @@ def _run_job_implementation(group, args, hashes):
                             if library_layout_data is not None:
                                 command.extend(['--retail-layout', str(iteration/'library_layout.json')])
                                 if (selection_options.get('prefer_catalog_fixture_geometry')
+                                        or library_report.get('omitted_objects')
                                         or library_report.get('photo_floor_style')
                                         or any(row.get('photo_style') for row in library_report['objects'].values())):
                                     command.extend(['--retail-selection', str(iteration/'asset_selection.json')])
@@ -2024,6 +2069,7 @@ def main(argv=None):
             configured_ledger = known.config.expanduser().resolve().parent / configured_ledger
         args.shared_ledger_dir = configured_ledger.resolve()
     args.asset_selection_options = {}
+    args.asset_category_profile = None
     if runtime and runtime.get('asset_library', {}).get('catalog'):
         config_directory = args.config.expanduser().resolve().parent
         def configured_asset_path(value):
@@ -2037,6 +2083,7 @@ def main(argv=None):
         args.asset_auto_bind = args.asset_auto_bind or runtime['asset_library']['auto_bind']
         args.asset_selection_options = runtime['asset_library']['selection']
         args.asset_preview = args.asset_preview or runtime['asset_library']['preview']
+        args.asset_category_profile = runtime['asset_library'].get('category_profile')
     if args.asset_auto_bind and (not args.asset_catalog or args.asset_bindings):
         p.error('--asset-auto-bind requires --asset-catalog and forbids --asset-bindings')
     if not args.asset_auto_bind and bool(args.asset_catalog) != bool(args.asset_bindings):
