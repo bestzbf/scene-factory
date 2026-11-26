@@ -1454,15 +1454,21 @@ def _run_job_implementation(group, args, hashes):
                 check_interrupted(args)
                 progress('automatic_library_visual_repair', iteration=index)
                 repair_directory = prepare_best_repair_source(best_candidate, iteration, selection_record)
-                from library_repair import repair as repair_library
+                from library_repair import LibraryRepairRejected, repair as repair_library
                 selected_layout = read_json(best_candidate['directory']/'library_layout.json')
-                revised, next_layout = repair_library(selected_layout, best_candidate['bundle'],
-                    repair_directory, best_report, catalog, model_configs['repair'],
-                    phase='visual', timeout=args.vision_timeout, effort=args.effort,
-                    max_categories=pipeline_options.get('library_max_categories', 256),
-                    retail_details=pipeline_options.get('photo_retail_details', False),
-                    camera_anchors=pipeline_options.get('camera_anchors', False), **geometry_kwargs,
-                    **observation_kwargs)
+                try:
+                    revised, next_layout = repair_library(selected_layout, best_candidate['bundle'],
+                        repair_directory, best_report, catalog, model_configs['repair'],
+                        phase='visual', timeout=args.vision_timeout, effort=args.effort,
+                        max_categories=pipeline_options.get('library_max_categories', 256),
+                        retail_details=pipeline_options.get('photo_retail_details', False),
+                        camera_anchors=pipeline_options.get('camera_anchors', False), **geometry_kwargs,
+                        **observation_kwargs)
+                except LibraryRepairRejected as exc:
+                    result['status'] = 'needs_review'
+                    result['stop_reason'] = 'invalid_visual_repair'
+                    result['visual_repair_rejection'] = str(exc)
+                    break
                 if any(next_layout == old for old in attempted_layouts):
                     result['status'] = 'needs_review'
                     result['stop_reason'] = 'repeated_semantic_layout'
