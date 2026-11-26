@@ -219,9 +219,7 @@ def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_
     return True
 
 
-def _top_stock(root, builder, kind, rng, mats, occupied):
-    """Fill reviewed exposed top boards, rejecting existing merchandise bounds."""
-    from mathutils import Vector
+def _stock_surfaces(root):
     surfaces=[]
     inv=root.matrix_world.inverted_safe()
     for obj in root.children_recursive:
@@ -235,6 +233,12 @@ def _top_stock(root, builder, kind, rng, mats, occupied):
             if normal.z<=0:continue
             lo=[min(p[i] for p in pts) for i in range(3)];hi=[max(p[i] for p in pts) for i in range(3)]
             if (hi[0]-lo[0])*(hi[1]-lo[1])>.035:surfaces.append((lo,hi))
+    return surfaces
+
+
+def _top_stock(root, builder, kind, rng, mats, occupied):
+    """Fill reviewed exposed top boards, rejecting existing merchandise bounds."""
+    surfaces = _stock_surfaces(root)
     if not surfaces:return 0
     z=max(hi[2] for lo,hi in surfaces)
     top=[(lo,hi) for lo,hi in surfaces if abs(hi[2]-z)<.005]
@@ -254,6 +258,76 @@ def _top_stock(root, builder, kind, rng, mats, occupied):
             _unit(builder,lo,hi,kind,rng,mats,1 if y>0 else -1)
             occupied.append((lo,hi))
     return builder.products-before
+
+
+def _stock_catalog_shelf(root, spec, builder, rng, mats):
+    """Place stock on native shelf decks with measured support and clear vertical space."""
+    import bpy
+    from mathutils import Vector
+
+    meshes = [obj for obj in root.children_recursive if obj.type == 'MESH']
+    if not meshes:
+        return 0
+    transform = root.matrix_world
+    inverse = transform.inverted_safe()
+    scale = transform.to_scale()
+    bounds = [inverse @ obj.matrix_world @ Vector(p) for obj in meshes for p in obj.bound_box]
+    width = max(p.x for p in bounds) - min(p.x for p in bounds)
+    depth = max(p.y for p in bounds) - min(p.y for p in bounds)
+    top = max(p.z for p in bounds)
+    if width * scale.x < .28 or depth * scale.y < .16:
+        return 0
+
+    levels = {}
+    for lo, hi in _stock_surfaces(root):
+        # Broad decks qualify. Trim, posts and the tops of individual cartons do not.
+        if hi[0]-lo[0] >= .43*width and hi[1]-lo[1] >= .43*depth:
+            levels.setdefault(round(hi[2], 3), []).append((lo, hi))
+    scene = bpy.context.scene
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    down = (transform.to_3x3() @ Vector((0, 0, -1))).normalized()
+    tolerance = .005 / scale.z
+    mesh_names = {obj.name for obj in meshes}
+    occupied = [pair for obj in meshes for pair in stock_components(obj, root)[0]]
+    heights = sorted(levels)
+    for index, z in enumerate(heights):
+        roof = heights[index+1] if index+1 < len(heights) else top
+        clearance = (roof-z) * scale.z
+        if clearance < .125:
+            continue
+        faces = levels[z]
+        x_min, y_min = [min(lo[i] for lo, _ in faces) for i in (0, 1)]
+        x_max, y_max = [max(hi[i] for _, hi in faces) for i in (0, 1)]
+        pitch = max(.10, spec['stock_cell_m'])
+        cols = min(24, max(1, int((x_max-x_min)*scale.x / pitch)))
+        rows = min(2, max(1, int((y_max-y_min)*scale.y / .19)))
+        dx, dy = (x_max-x_min)/cols, (y_max-y_min)/rows
+        for i in range(cols):
+            for j in range(rows):
+                x, y = x_min+(i+.5)*dx, y_min+(j+.5)*dy
+                w, d = min(dx*.79, .16/scale.x), min(dy*.72, .16/scale.y)
+                h = min(rng.uniform(.13, .24), clearance-.023) / scale.z
+                bottom = z + .0015 / scale.z
+                lo = [x-w/2, y-d/2, bottom]
+                hi = [x+w/2, y+d/2, bottom+h]
+                if any(all(min(hi[k], b[k]) > max(lo[k], a[k]) for k in range(3))
+                       for a, b in occupied):
+                    continue
+                footprint = [(x, y), *((x+sx*w*.5, y+sy*d*.5)
+                                        for sx, sy in ((-1,-1), (-1,1), (1,-1), (1,1)))]
+                # Start at the compartment's upper clearance, since a short
+                # proposed unit can otherwise begin inside a tall existing box.
+                cast_height = max(h+tolerance, (clearance-.07)/scale.z)
+                for px, py in footprint:
+                    origin = transform @ Vector((px, py, z+cast_height))
+                    hit, point, normal, _, obj, _ = scene.ray_cast(
+                        depsgraph, origin, down, distance=(cast_height+tolerance)*scale.z)
+                    if (not hit or obj.name not in mesh_names or normal.dot(down)>-.8
+                            or abs((inverse @ point).z-z)>tolerance):
+                        break
+                else:
+                    _unit(builder, lo, hi, spec['kind'], rng, mats)
+    return builder.products
 
 
 def _fixture_bounds(semantic):
@@ -383,8 +457,11 @@ def apply_refinement(bundle, config, layout=None, *, preserved_fixtures=(), phot
                                      fixture_styles=(photo_styles or {}).get('fixture_styles'))
     rebuilt_ids={r['id'] for r in rebuilt}
     mats=_materials(config.get('atlas')); records=list(rebuilt)
+    photo_shelves = {row['object_id']: row for row in
+                     (layout or {}).get('retail_details', {}).get('fixtures', ())
+                     if row['mode'] == 'shelf'}
     for oid,entry in entries.items():
-        if oid in rebuilt_ids or oid in preserved_fixtures:continue
+        if oid in rebuilt_ids:continue
         root=bpy.data.objects.get(oid)
         if root is None:
             skipped.append({'id':oid,'reason':'No matching Blender root; expanded instances require explicit IDs'})
@@ -397,6 +474,15 @@ def apply_refinement(bundle, config, layout=None, *, preserved_fixtures=(), phot
         if kind=='preserve':continue
         rng=random.Random(stable_seed(sid,oid,config.get('seed',17)))
         builder=Mesh('RetailRefined_'+oid); replaced=0; removed=0; unsupported=0; occupied=[]
+        if oid in preserved_fixtures:
+            spec = photo_shelves.get(oid)
+            if spec and _stock_catalog_shelf(root, spec, builder, rng, mats):
+                mesh = builder.finish(root, bevel=0)
+                mesh['representation'] = 'physical_stock_on_native_shelf'
+                mesh['fixture_id'] = oid
+                records.append({'id': oid, 'kind': spec['kind'], 'stock_units': builder.products,
+                                'geometry_source': 'native_shelf_decks', 'mesh': mesh.name})
+            continue
         for obj in list(root.children_recursive):
             if obj.type!='MESH':continue
             boxes,indices=stock_components(obj,root)
