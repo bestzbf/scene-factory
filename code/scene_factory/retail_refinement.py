@@ -182,7 +182,7 @@ def _materials(atlas_path):
     return print_mat, [material('RetailRefine_Body_'+str(i), c, .4, 0) for i,c in enumerate(colors)], material('RetailRefine_Cap',(.85,.81,.69),.3,.25)
 
 
-def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_top_origin=False):
+def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_top_origin=False, *, max_facings=4):
     """Every replacement stays in the original unit's bounding box."""
     printed, bodies, cap = mats
     w,d,h = [hi[i]-lo[i] for i in range(3)]
@@ -190,7 +190,7 @@ def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_
     x,y,z = (lo[0]+hi[0])/2, (lo[1]+hi[1])/2, lo[2]
     # Narrow facings remain separate products; wider catalog blocks become
     # multiple facings, with bounded, deterministic variation in height.
-    count = max(1, min(4, round(w / (.075 if kind == 'beverage' else .11))))
+    count = max(1, min(max_facings, round(w / (.075 if kind == 'beverage' else .11))))
     for i in range(count):
         a = lo[0]+(i+.5)*w/count; uw=w/count*.90; uh=h*rng.uniform(.90,1)
         body = rng.choice(bodies); face_start=len(builder.faces); vertex_start=len(builder.vertices)
@@ -219,20 +219,21 @@ def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_
     return True
 
 
-def _stock_surfaces(root):
+def _stock_surfaces(root, *, min_area=.035, flatness=.002, min_upward=0.):
     surfaces=[]
     inv=root.matrix_world.inverted_safe()
     for obj in root.children_recursive:
         if obj.type!='MESH' or obj.name.startswith('RetailRefined_'):continue
         transform=inv @ obj.matrix_world
+        vertices = [transform @ vertex.co for vertex in obj.data.vertices]
         for poly in obj.data.polygons:
             if poly.material_index<len(obj.material_slots) and stock_material(obj.material_slots[poly.material_index].material):continue
-            pts=[transform @ obj.data.vertices[i].co for i in poly.vertices]
-            if len(pts)<3 or max(p.z for p in pts)-min(p.z for p in pts)>.002:continue
+            pts=[vertices[i] for i in poly.vertices]
+            if len(pts)<3 or max(p.z for p in pts)-min(p.z for p in pts)>flatness:continue
             normal=(pts[1]-pts[0]).cross(pts[2]-pts[0])
-            if normal.z<=0:continue
+            if normal.z<=min_upward*normal.length:continue
             lo=[min(p[i] for p in pts) for i in range(3)];hi=[max(p[i] for p in pts) for i in range(3)]
-            if (hi[0]-lo[0])*(hi[1]-lo[1])>.035:surfaces.append((lo,hi))
+            if (hi[0]-lo[0])*(hi[1]-lo[1])>min_area:surfaces.append((lo,hi))
     return surfaces
 
 
@@ -260,6 +261,71 @@ def _top_stock(root, builder, kind, rng, mats, occupied):
     return builder.products-before
 
 
+def _fragmented_shelf_levels(root, low, high, scale):
+    """Find tiers whose small upward faces span the interior of a shelf."""
+    faces = _stock_surfaces(root, min_area=1e-7, flatness=.003/scale.z, min_upward=.78)
+    bands = []
+    for lo, hi in sorted(faces, key=lambda face: face[1][2], reverse=True):
+        z = hi[2]
+        if not bands or (bands[-1][0]-z)*scale.z > .038:
+            bands.append((z, []))
+        bands[-1][1].append((lo, hi))
+
+    def cell(point, axis, count):
+        fraction = (point[axis]-low[axis])/(high[axis]-low[axis])
+        return min(count-1, max(0, int(fraction*count)))
+
+    levels = {}
+    previous = None
+    for z, band in bands:
+        # Measure the spatial spread at coarse resolution. Counting faces or
+        # using only the bounding box would also find hollow perimeter rails.
+        cells = {(x, y) for lo, hi in band
+                 for x in range(cell(lo, 0, 8), cell(hi, 0, 8)+1)
+                 for y in range(cell(lo, 1, 5), cell(hi, 1, 5)+1)}
+        interior = sum(1 for x, y in cells if 0 < x < 7 and 0 < y < 4)
+        if len(cells) < 24 or interior < 10:
+            continue
+        if previous is None or (previous-z)*scale.z > .075:
+            previous = z
+            levels[z] = []
+        levels[previous].extend(band)
+    return levels
+
+
+def _grate_contact_height(sample, x, y, width, depth, scale, kind):
+    """Require contact around the load centre on one measured height band."""
+    radius_x, radius_y = .43*width, .43*depth
+    round_foot = kind in ('can', 'beverage', 'cup', 'mixed', 'household')
+    if round_foot:
+        # Check inside the narrower base of a tapered bottle or cup.
+        base_ratio = .72 if kind == 'cup' else .84
+        radius_x = radius_y = min(.45*width, .425*depth)*base_ratio
+    elif kind == 'snack':
+        radius_x, radius_y = .39*width, .41*depth
+        y += .0462*depth
+    nx = max(2, math.ceil(radius_x*scale.x/.005))
+    ny = max(2, math.ceil(radius_y*scale.y/.005))
+    contacts = []
+    for i in range(-nx, nx+1):
+        u = i/nx
+        for j in range(-ny, ny+1):
+            v = j/ny
+            if round_foot and u*u+v*v > 1.:
+                continue
+            height, clear = sample(x+radius_x*u, y+radius_y*v)
+            if not clear:
+                return None
+            if height is not None:
+                contacts.append((u, v, height))
+    if not contacts:
+        return None
+    highest = max(height for _, _, height in contacts)
+    quarters = {(u>0, v>0) for u, v, height in contacts
+                if abs(u)>=.15 and abs(v)>=.15 and (highest-height)*scale.z<=.006}
+    return highest if len(quarters)==4 else None
+
+
 def _stock_catalog_shelf(root, spec, builder, rng, mats):
     """Place stock on native shelf decks with measured support and clear vertical space."""
     import bpy
@@ -272,9 +338,10 @@ def _stock_catalog_shelf(root, spec, builder, rng, mats):
     inverse = transform.inverted_safe()
     scale = transform.to_scale()
     bounds = [inverse @ obj.matrix_world @ Vector(p) for obj in meshes for p in obj.bound_box]
-    width = max(p.x for p in bounds) - min(p.x for p in bounds)
-    depth = max(p.y for p in bounds) - min(p.y for p in bounds)
-    top = max(p.z for p in bounds)
+    low = [min(p[i] for p in bounds) for i in range(3)]
+    high = [max(p[i] for p in bounds) for i in range(3)]
+    width, depth = (high[i]-low[i] for i in (0, 1))
+    top = high[2]
     if width * scale.x < .28 or depth * scale.y < .16:
         return 0
 
@@ -283,6 +350,12 @@ def _stock_catalog_shelf(root, spec, builder, rng, mats):
         # Broad decks qualify. Trim, posts and the tops of individual cartons do not.
         if hi[0]-lo[0] >= .43*width and hi[1]-lo[1] >= .43*depth:
             levels.setdefault(round(hi[2], 3), []).append((lo, hi))
+    fragmented_levels = {
+        z: faces for z, faces in _fragmented_shelf_levels(root, low, high, scale).items()
+        if not any(abs(solid-z)*scale.z <= .075 for solid in levels)
+    }
+    levels.update(fragmented_levels)
+
     scene = bpy.context.scene
     depsgraph = bpy.context.evaluated_depsgraph_get()
     down = (transform.to_3x3() @ Vector((0, 0, -1))).normalized()
@@ -291,11 +364,15 @@ def _stock_catalog_shelf(root, spec, builder, rng, mats):
     occupied = [pair for obj in meshes for pair in stock_components(obj, root)[0]]
     heights = sorted(levels)
     for index, z in enumerate(heights):
+        fragmented = z in fragmented_levels
         roof = heights[index+1] if index+1 < len(heights) else top
+        if index+1 < len(heights) and roof in fragmented_levels:
+            roof = min(lo[2] for lo, _ in levels[roof])
         clearance = (roof-z) * scale.z
         if clearance < .125:
             continue
         faces = levels[z]
+        lower_z = min(lo[2] for lo, _ in faces)
         x_min, y_min = [min(lo[i] for lo, _ in faces) for i in (0, 1)]
         x_max, y_max = [max(hi[i] for _, hi in faces) for i in (0, 1)]
         pitch = max(.10, spec['stock_cell_m'])
@@ -307,17 +384,40 @@ def _stock_catalog_shelf(root, spec, builder, rng, mats):
                 x, y = x_min+(i+.5)*dx, y_min+(j+.5)*dy
                 w, d = min(dx*.79, .16/scale.x), min(dy*.72, .16/scale.y)
                 h = min(rng.uniform(.13, .24), clearance-.023) / scale.z
-                bottom = z + .0015 / scale.z
+                # Cast from above the proposed package so a tall existing
+                # object cannot be mistaken for a free slot beneath it.
+                cast_height = max(h+tolerance, (clearance-.07)/scale.z)
+                support = z
+                if fragmented:
+                    def sample(px, py):
+                        origin = transform @ Vector((px, py, z+cast_height))
+                        hit, point, normal, _, obj, _ = scene.ray_cast(
+                            depsgraph, origin, down,
+                            distance=(z+cast_height-lower_z+tolerance)*scale.z)
+                        if not hit:
+                            return None, True
+                        measured = (inverse @ point).z
+                        if measured < lower_z-tolerance:
+                            return None, True
+                        if obj.name not in mesh_names or measured > z+tolerance:
+                            return None, False
+                        return (measured if normal.dot(down)<=-.78 else None), True
+
+                    support = _grate_contact_height(sample, x, y, w, d, scale, spec['kind'])
+                    if support is None:
+                        continue
+
+                bottom = support + .0015/scale.z
                 lo = [x-w/2, y-d/2, bottom]
                 hi = [x+w/2, y+d/2, bottom+h]
                 if any(all(min(hi[k], b[k]) > max(lo[k], a[k]) for k in range(3))
                        for a, b in occupied):
                     continue
+                if fragmented:
+                    _unit(builder, lo, hi, spec['kind'], rng, mats, max_facings=1)
+                    continue
                 footprint = [(x, y), *((x+sx*w*.5, y+sy*d*.5)
                                         for sx, sy in ((-1,-1), (-1,1), (1,-1), (1,1)))]
-                # Start at the compartment's upper clearance, since a short
-                # proposed unit can otherwise begin inside a tall existing box.
-                cast_height = max(h+tolerance, (clearance-.07)/scale.z)
                 for px, py in footprint:
                     origin = transform @ Vector((px, py, z+cast_height))
                     hit, point, normal, _, obj, _ = scene.ray_cast(
