@@ -88,7 +88,8 @@ class AssetContextTests(unittest.TestCase):
                 'UNTRUSTED CURRENT SCENE DATA (only identity/pairing is fixed):\n', 1)[1])[0]
             self.assertEqual(payload['asset_selection']['instances'], bindings['instances'])
             self.assertEqual(payload['asset_selection']['objects']['desk']['support'], 'floor')
-            self.assertIn('does not recolor a bound library material', prompt)
+            self.assertIn('does not recolor a preserved library material', prompt)
+            self.assertIn('geometry_source=shared_parametric_builder', prompt)
             self.assertNotIn('private_model_path', prompt)
             provenance = json.loads((directory / 'review_provenance.json').read_text())
             for name in ('asset_bindings.json', 'asset_selection.json'):

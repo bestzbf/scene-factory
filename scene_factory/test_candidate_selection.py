@@ -9,7 +9,7 @@ from unittest.mock import patch
 import automatic_repair
 import batch_multiview as runner
 from batch import atomic_json, file_sha256, read_json
-from candidate_selection import candidate_metrics, compare_candidates
+from candidate_selection import DIMENSIONS, candidate_metrics, compare_candidates
 import test_batch_multiview as fixtures
 from test_automatic_repair import CONFIG
 import vision_multiview as vision
@@ -26,6 +26,52 @@ def measured(median, spread=1):
     return {'final_spatial_diagnostics': {'spatial_diagnostics': {'per_view': {
         'view_01': {'median_absolute_error_stops': median,
                     'p90_minus_p10_error_stops': spread}}}}}
+
+
+def reviewed(rows, major=0, minor=0, gaps=0):
+    """Review-shaped report; each row is one view's scores in DIMENSIONS order."""
+    return {'per_view_scores': [{'view_id': f'view_{index:02d}', 'scores': dict(zip(DIMENSIONS, row))}
+                                for index, row in enumerate(rows, 1)],
+            'issues': [{'severity': 'major'}]*major + [{'severity': 'minor'}]*minor, 'asset_gaps': [{}]*gaps}
+
+
+def recorded(run, meter):
+    """Metrics per iteration of a recorded run: review scores plus its metered final renders."""
+    return {name: candidate_metrics(reviewed(rows, *counts), None,
+                                    {'final_spatial_diagnostics': {'spatial_diagnostics': {'per_view': {
+                                        view: {'median_absolute_error_stops': median, 'p90_minus_p10_error_stops': spread}
+                                        for view, (median, spread) in meter[name].items()}}}})
+            for name, (rows, counts) in run.items()}
+
+
+# Review scores transcribed from two recorded runs: per-view rows in DIMENSIONS
+# order for view_01, view_02, ..., then (major issues, minor issues, asset gaps).
+RELEASE_1673177261 = {
+    'iteration_01': [((73, 61, 39, 35, 57, 32), (70, 61, 39, 36, 55, 32), (69, 57, 39, 37, 56, 34),
+                      (58, 45, 25, 28, 49, 22)), (10, 0, 3)],
+    'iteration_02': [((79, 65, 43, 39, 57, 37), (76, 64, 41, 38, 55, 35), (72, 60, 42, 37, 46, 33),
+                      (69, 58, 34, 35, 49, 30)), (9, 1, 3)]}
+FRESH_BATCH_1654871827 = {
+    'iteration_00': [((64, 50, 31, 34, 49, 26), (58, 51, 28, 30, 43, 24), (43, 42, 30, 34, 41, 23)), (12, 1, 2)],
+    'iteration_01': [((74, 48, 34, 38, 53, 30), (61, 53, 32, 30, 49, 27), (53, 44, 34, 37, 50, 29)), (11, 1, 2)],
+    'iteration_02': [((78, 68, 58, 38, 48, 32), (74, 64, 57, 30, 35, 27), (72, 67, 55, 37, 55, 31)), (14, 1, 5)]}
+# final_spatial_diagnostics.json of the same runs: {view id: (median error stops, spread stops)}.
+RELEASE_1673177261_METER = {
+    'iteration_01': {'view_01': (0.12753123890452375, 1.0716899737291814),
+                     'view_02': (0.47386796337239423, 1.2264103431467581),
+                     'view_03': (0.18313874811026376, 0.6454279097650533),
+                     'view_04': (0.3150732942984574, 1.1159249911190852)},
+    'iteration_02': {'view_01': (0.15347400797968855, 0.5529051069154658),
+                     'view_02': (0.2599801920377542, 0.7520997344764809),
+                     'view_03': (0.4013627903294974, 1.707202919267317),
+                     'view_04': (0.2996274720712624, 0.3828991852046682)}}
+FRESH_BATCH_1654871827_METER = {
+    'iteration_00': {'view_01': (0.5041899458301087, 1.7345073144982892), 'view_02': (0.8733925477482467, 1.9842337774578704),
+                     'view_03': (0.4619168232765263, 1.6910879178635638)},
+    'iteration_01': {'view_01': (0.7164224255019548, 1.6881472517876643), 'view_02': (0.7833941093184248, 1.927506687812068),
+                     'view_03': (0.569295828744287, 1.7794991741658492)},
+    'iteration_02': {'view_01': (0.7884284489834826, 1.9937153968777923), 'view_02': (0.700227990517078, 1.902753369557835),
+                     'view_03': (0.3786060663248905, 1.112609541274803)}}
 
 
 class CandidateSelectionTests(unittest.TestCase):
@@ -92,6 +138,41 @@ class CandidateSelectionTests(unittest.TestCase):
         second_report = report_scores(70)
         second_report['issues'] = [{'severity': 'major'}]
         self.assertFalse(compare_candidates(first, candidate_metrics(second_report))['selected'])
+
+
+class RecordedCandidateDecisionTests(unittest.TestCase):
+    """Decisions on two recorded runs, each candidate carrying the evidence the batch runner passes."""
+
+    def test_release_1673177261_second_candidate_is_rejected_for_view_03_lighting_drop(self):
+        metrics = recorded(RELEASE_1673177261, RELEASE_1673177261_METER)
+        old, new = metrics['iteration_01'], metrics['iteration_02']
+        self.assertEqual((old['worst_score'], new['worst_score']), (22.0, 30.0))
+        self.assertAlmostEqual(new['quality_score'] - old['quality_score'], 6.6625)
+        # Score regressions are checked before the metered brightness, so the lighting drop is the stated reason.
+        decision = compare_candidates(old, new)
+        self.assertFalse(decision['selected'])
+        self.assertEqual(decision['reason'], 'dimension_regression')
+        self.assertEqual(decision['deltas'], {'framing': 11.0, 'layout': 13.0, 'geometry': 9.0, 'materials': 7.0,
+                                              'lighting': -3.0, 'realism': 8.0})
+        self.assertEqual(decision['regressions'], ['view_03:lighting:-10.00'])
+        # The recorded final renders agree with that drop: view_03's brightness error spread rose by 1.06
+        # stops, twice the per-view tolerance in compare_candidates, while the other views' spreads fell.
+        spreads = {name: {view: values['spread_stops'] for view, values in item['spatial']['per_view'].items()}
+                   for name, item in metrics.items()}
+        self.assertAlmostEqual(spreads['iteration_02']['view_03'] - spreads['iteration_01']['view_03'], 1.061775, places=6)
+        self.assertTrue(all(spreads['iteration_02'][view] < spreads['iteration_01'][view]
+                            for view in ('view_01', 'view_02', 'view_04')))
+
+    def test_fresh_batch_1654871827_third_candidate_is_rejected_for_new_major_issues_and_asset_gaps(self):
+        metrics = recorded(FRESH_BATCH_1654871827, FRESH_BATCH_1654871827_METER)
+        second = compare_candidates(metrics['iteration_00'], metrics['iteration_01'])
+        self.assertTrue(second['selected'])
+        self.assertEqual(second['reason'], 'joint_review_improved')
+        decision = compare_candidates(metrics['iteration_01'], metrics['iteration_02'])
+        self.assertFalse(decision['selected'])
+        self.assertEqual(decision['reason'], 'new_major_issues_or_asset_gaps')
+        self.assertEqual(decision['regressions'], ['lighting:-14.00', 'view_01:lighting:-5.00', 'view_02:lighting:-14.00',
+                                                   'major_issue_count:+3', 'asset_gap_count:+3'])
 
 
 class CandidateBatchTests(unittest.TestCase):

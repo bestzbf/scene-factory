@@ -9,7 +9,8 @@ import tempfile
 import bpy
 import numpy as np
 
-from reference_tone import compute_stats, choose_shared_exposure, compute_spatial_stats, compare_spatial_stats
+from reference_tone import (choose_retail_display, choose_shared_exposure, compare_spatial_stats,
+                            compute_spatial_stats, compute_stats)
 
 
 def read_display_rgb(path):
@@ -27,7 +28,8 @@ def read_display_rgb(path):
         bpy.data.images.remove(image)
 
 
-def calibrate(scene, views, cameras, sources, set_view, *, fit_lighting=True):
+def calibrate(scene, views, cameras, sources, set_view, *, fit_lighting=True, adapt_contrast=False,
+              retail_passage=False):
     original = {'camera': scene.camera, 'samples': scene.cycles.samples,
                 'x': scene.render.resolution_x, 'y': scene.render.resolution_y,
                 'percentage': scene.render.resolution_percentage,
@@ -35,14 +37,19 @@ def calibrate(scene, views, cameras, sources, set_view, *, fit_lighting=True):
                 'adaptive': scene.cycles.use_adaptive_sampling,
                 'denoising': scene.cycles.use_denoising,
                 'border': scene.render.use_border,
-                'exposure': scene.view_settings.exposure, 'filepath': scene.render.filepath}
+                'exposure': scene.view_settings.exposure, 'look': scene.view_settings.look,
+                'filepath': scene.render.filepath}
     reference, reference_grid = {}, {}
     for view in views:
         rgb = read_display_rgb(sources[view['id']])
         reference[view['id']] = compute_stats(rgb)
         reference_grid[view['id']] = compute_spatial_stats(rgb, bottom_up=True)
     offsets = [round(i*.25, 2) for i in range(-6, 7)]
-    candidates = [{'ev': offset, 'views': {}, 'grid_views': {}} for offset in offsets]
+    looks = [original['look']]
+    if adapt_contrast:
+        looks.extend(look for look in ('None', 'AgX - Medium Low Contrast') if look != original['look'])
+    previews = {look: [{'ev': offset, 'views': {}, 'grid_views': {}} for offset in offsets]
+                for look in looks}
     try:
         with tempfile.TemporaryDirectory(prefix='scene-tone-') as folder:
             path = str(Path(folder)/'candidate.png')
@@ -58,19 +65,28 @@ def calibrate(scene, views, cameras, sources, set_view, *, fit_lighting=True):
                 scene.render.resolution_percentage = 100
                 scene.render.use_border = False
                 scene.view_settings.exposure = original['exposure']
+                scene.view_settings.look = original['look']
                 bpy.ops.render.render()
                 result = bpy.data.images['Render Result']
-                for candidate in candidates:
-                    scene.view_settings.exposure = original['exposure'] + candidate['ev']
-                    result.save_render(path, scene=scene)
-                    rgb = read_display_rgb(path)
-                    candidate['views'][view['id']] = compute_stats(rgb)
-                    candidate['grid_views'][view['id']] = compute_spatial_stats(rgb, bottom_up=True)
-        report = choose_shared_exposure(candidates, reference)
+                for look, candidates in previews.items():
+                    scene.view_settings.look = look
+                    for candidate in candidates:
+                        scene.view_settings.exposure = original['exposure'] + candidate['ev']
+                        result.save_render(path, scene=scene)
+                        rgb = read_display_rgb(path)
+                        candidate['views'][view['id']] = compute_stats(rgb)
+                        candidate['grid_views'][view['id']] = compute_spatial_stats(rgb, bottom_up=True)
+        if adapt_contrast:
+            selected_look, report, display = choose_retail_display(previews, reference)
+            report['display_contrast_fit'] = display
+        else:
+            selected_look = original['look']
+            report = choose_shared_exposure(previews[selected_look], reference)
+        candidates = previews[selected_look]
         report.update({'initial_exposure': original['exposure'],
                        'final_exposure': original['exposure']+report['correction_ev'],
                        'view_transform': scene.view_settings.view_transform,
-                       'look': scene.view_settings.look, 'reference_stats': reference,
+                       'look': selected_look, 'reference_stats': reference,
                        'selected_preview_stats': candidates[report['selected_index']]['views'],
                        'preview_max_edge': 384, 'preview_samples': min(32, original['samples']),
                        'exposure_preview_settings': {'seed': 41, 'animated_seed': False,
@@ -92,14 +108,18 @@ def calibrate(scene, views, cameras, sources, set_view, *, fit_lighting=True):
         scene.render.use_border = original['border']
         scene.render.filepath = original['filepath']
         scene.view_settings.exposure = original['exposure']
+        scene.view_settings.look = original['look']
     scene.view_settings.exposure = report['final_exposure']
+    scene.view_settings.look = selected_look
     if fit_lighting:
         from lighting_fit import fit_rendered_lighting
         try:
             fit, selected = fit_rendered_lighting(scene, views, cameras, sources, set_view,
-                reference_grid, report['correction_ev'], original['exposure'], read_display_rgb)
+                reference_grid, report['correction_ev'], original['exposure'], read_display_rgb,
+                retail_passage=retail_passage)
         except Exception:
             scene.view_settings.exposure = original['exposure']
+            scene.view_settings.look = original['look']
             raise
         report['lighting_fit'] = fit
         if selected is not None:

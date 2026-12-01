@@ -69,7 +69,7 @@ def area(poly):
     return abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(poly,poly[1:]+poly[:1])))/2
 
 
-def _exact_support_surfaces(meshes):
+def _exact_support_surfaces(meshes, *, shelf_bounds=None):
     # Only coplanar upward triangles whose connected patch exactly fills a
     # convex polygon are admitted. Holes, gaps, tilted surfaces and overlaps
     # are rejected; bounding-box tops are never used as fabricated supports.
@@ -95,6 +95,8 @@ def _exact_support_surfaces(meshes):
     ray_top=max(v.z for v in vertices)+1
     surfaces=[]
     for z,triangles in sorted(planes.items()):
+        if shelf_bounds and z+.125 > shelf_bounds[2]+.002:
+            continue
         if len(triangles)>2000:continue
         unique={tuple(sorted(t)):t for t in triangles}
         if len(unique)!=len(triangles):continue
@@ -118,15 +120,20 @@ def _exact_support_surfaces(meshes):
             # conservative evidence, not a full object-placement simulation.
             center=(sum(p[0] for p in polygon)/len(polygon),sum(p[1] for p in polygon)/len(polygon))
             samples=[center]+[(sum(p[0] for p in t)/3,sum(p[1] for p in t)/3) for t in parts]
-            samples.extend((p[0]*.99+center[0]*.01,p[1]*.99+center[1]*.01) for p in polygon)
             minx,maxx=min(p[0] for p in polygon),max(p[0] for p in polygon)
             miny,maxy=min(p[1] for p in polygon),max(p[1] for p in polygon)
+            if shelf_bounds and (maxx-minx < .48*shelf_bounds[0] or maxy-miny < .48*shelf_bounds[1]):
+                continue
+            inset = .09 if shelf_bounds else .01
+            samples.extend((p[0]*(1-inset)+center[0]*inset,p[1]*(1-inset)+center[1]*inset)
+                           for p in polygon)
             for ix in range(1,11):
                 for iy in range(1,11):
                     x=minx+(maxx-minx)*ix/11;y=miny+(maxy-miny)*iy/11
                     if all((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])>=-1e-9
                            for a,b in zip(polygon,polygon[1:]+polygon[:1])):samples.append((x,y))
-            if any((hit:=tree.ray_cast(Vector((x,y,ray_top)),Vector((0,0,-1))))[0] is None
+            start = z+.125 if shelf_bounds else ray_top
+            if any((hit:=tree.ray_cast(Vector((x,y,start)),Vector((0,0,-1))))[0] is None
                    or abs(hit[0].z-z)>1e-4 for x,y in samples):continue
             surfaces.append({'id':f'surface_{len(surfaces):03d}','z':z,'polygon_xy':[list(p) for p in polygon],
                 'area_m2':area(polygon),'evidence':'coplanar_upward_connected_triangles_convex_area_match_and_visibility_samples',
@@ -427,6 +434,15 @@ def compile_asset(model, metadata_path, output_dir, asset_id):
         'placement_rules':{'can_rotate_z':True,'allow_uniform_scale':True,'allow_non_uniform_scale':False},
         'quality':{'quality_status':'technical_checked','visual_accepted':False,'geometry_completeness':'producer_declared_not_verified'},
         'scale_source':metadata['scale_source'],'support_surfaces':supports,'material_variant_ids':[variant_id]}
+    if metadata['category'] in {'shelf','wire_display_rack','display_rack','countertop_display_rack',
+                                'tobacco_display','cardboard_retail_display','double_sided_peg_shelf'}:
+        decks = _exact_support_surfaces(reloaded, shelf_bounds=measured)
+        tier_heights = []
+        for height in sorted(deck['z'] for deck in decks):
+            if not tier_heights or height-tier_heights[-1] >= .09:
+                tier_heights.append(height)
+        if tier_heights:
+            asset['shelf_tiers_m'] = tier_heights
     material={'material_variant_id':variant_id,'compatible_geometry_ids':[asset['geometry_variant_id']],
         'mode':'embedded_gltf','model_sha256':digest,'normal_convention':'OpenGL_Y+','maps':{},'slot_materials':{}}
     receipt={'schema_version':RECEIPT_VERSION,'policy_version':POLICY_VERSION,'status':'technical_ready',

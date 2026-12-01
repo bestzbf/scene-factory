@@ -12,7 +12,8 @@ from collections.abc import Mapping
 
 MIN_MULTIPLIER = 1 / 64
 MAX_MULTIPLIER = 16.0
-MAX_LIGHTING_CANDIDATES = 15
+MAX_GLOBAL_LIGHTING_CANDIDATES = 15
+MAX_LIGHTING_CANDIDATES = MAX_GLOBAL_LIGHTING_CANDIDATES + 2
 MIN_RELATIVE_IMPROVEMENT = .02
 MAX_VIEW_LOSS_INCREASE = .05
 # Huber alone lets many correct cells outweigh a few seriously wrong cells.
@@ -179,19 +180,23 @@ def select_lighting_candidate_fail_closed(candidates):
     reason = unresolved_saturated_fit_reason(candidates[proposed])
     if reason:
         original = candidates[0].get('_initial_exposure_variant')
-        selected = select_feasible_lighting_candidate(candidates, original)
+        options = [(index, variant) for index, candidate in enumerate(candidates)
+                   for variant in candidate.get('_exposure_variants', (candidate,))]
+        selected = select_feasible_lighting_candidate([variant for _, variant in options], original)
         if selected is not None:
+            power_index, variant = options[selected]
             original_loss = original['measurement']['loss']
-            return selected, {**reason,
+            return power_index, {**reason,
                 'original_rejection_reason': reason,
                 'action': 'applied_measured_non_boundary_candidate_pending_review',
                 'message': ('The boundary-saturated proposal was rejected. A previously measured '
                             'non-boundary candidate improves the original scene without degrading '
                             'any view. Remaining regional errors still require independent review.'),
-                'fallback_selection': {'candidate_index': selected,
+                'fallback_selection': {'candidate_index': power_index,
+                    'exposure_correction_ev': variant['correction_ev'],
                     'baseline': 'original_powers_and_exposure',
                     'baseline_loss': original_loss,
-                    'selected_loss': candidates[selected]['measurement']['loss'],
+                    'selected_loss': variant['measurement']['loss'],
                     'minimum_relative_improvement': MIN_RELATIVE_IMPROVEMENT,
                     'per_view_degradation_allowed': False}}
     return (0 if reason else proposed), reason
@@ -252,6 +257,8 @@ def calibration_status_after_fit(exposure_status, fit_status):
         return 'lighting_reverted_unresolved'
     if fit_status == 'selected_feasible_unresolved':
         return 'lighting_selected_feasible_unresolved'
+    if fit_status == 'selected_passage_indirect':
+        return 'lighting_selected_passage_indirect'
     return exposure_status
 
 
@@ -351,8 +358,68 @@ def apply_lighting_controls(groups, multipliers):
     return applied
 
 
+def _passage_probe(scene, views, cameras, set_view, measurement):
+    """Find open floor below the severe dark regions of an indoor photograph."""
+    import bpy
+    import statistics
+    from mathutils import Vector
+
+    per_view = measurement['per_view']
+    ranked = []
+    for view in views:
+        regions = per_view.get(view['id'], {}).get('region_error_stops', {})
+        dark = [key for key,value in regions.items() if value < -2.]
+        if len(dark)>=4 and len(dark)>len(regions)/2:
+            ranked.append((statistics.median(regions.values()), view['id'], dark, view))
+    if not ranked:
+        return None, {'status':'no_consistent_underexposure'}
+    _, view_id, dark, view = min(ranked)
+    camera = cameras[view_id]
+    set_view(scene,camera,view,256)
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    frame = camera.data.view_frame(scene=scene)
+    xmin,xmax = min(p.x for p in frame), max(p.x for p in frame)
+    ymin,ymax = min(p.y for p in frame), max(p.y for p in frame)
+    floor = []
+    for row, vertical in enumerate(('upper','middle','lower')):
+        for col, lateral in enumerate(('left','center','right')):
+            if vertical+'_'+lateral not in dark:
+                continue
+            for u,v in ((.5,.5),(.25,.75),(.75,.75),(.5,.85)):
+                local = Vector((xmin+(col+u)*(xmax-xmin)/3,
+                                ymax-(row+v)*(ymax-ymin)/3,frame[0].z))
+                direction = (camera.matrix_world.to_3x3() @ local).normalized()
+                hit, point, _, _, obj, _ = scene.ray_cast(depsgraph,camera.matrix_world.translation,direction)
+                if hit and obj.name=='Floor':
+                    floor.append(point)
+    report = {'status':'passage_geometry_unconfirmed','source_view':view_id,
+              'dark_regions':dark,'floor_hits':len(floor)}
+    if len(floor)<2:
+        return None, report
+    middle = Vector(tuple(statistics.median(p[axis] for p in floor) for axis in range(3)))
+    upward = Vector((0,0,1))
+    for point in sorted(floor,key=lambda p:(p-middle).length):
+        hit, ceiling, _, _, obj, _ = scene.ray_cast(depsgraph,point+.015*upward,upward,distance=5.)
+        if not hit or obj.name!='Ceiling' or not 1.8 < ceiling.z-point.z < 4.8:
+            continue
+        position = ceiling-.24*upward
+        # Keep the complete low-power area source in the open passage.
+        if any(scene.ray_cast(depsgraph,position,direction,distance=.24)[0]
+               for direction in (Vector((1,0,0)),Vector((-1,0,0)),Vector((0,1,0)),Vector((0,-1,0)))):
+            continue
+        light = bpy.data.lights.new('Retail passage indirect light', 'AREA')
+        light.shape, light.size, light.energy = 'DISK', .42, 0.
+        light.color = (1., .95, .88)
+        emitter = bpy.data.objects.new(light.name,light)
+        scene.collection.objects.link(emitter)
+        emitter.location = position
+        emitter['photo_measured_passage_indirect'] = True
+        return emitter, {**report,'status':'tested','position_m':list(position)}
+    return None, report
+
+
 def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_grid,
-                          baseline_exposure_ev, initial_exposure, read_display_rgb):
+                          baseline_exposure_ev, initial_exposure, read_display_rgb, *, retail_passage=False):
     """Render and select bounded shared powers, restoring all preview settings.
 
     ``baseline_exposure_ev`` is the conservative exposure-only fit. Every
@@ -371,7 +438,8 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
     limitations = [
         'Lighting fit only; no visual acceptance or geometry/material correctness is implied.',
         'Spatial cells are not semantic masks; framing and reflectance can bias the brightness objective.',
-        'Light directions, colors, emitter sizes, geometry and material reflectance remain unchanged.',
+        'The optional shared passage emitter is retained only after measured preview improvement.',
+        'Existing light directions, colors, emitter sizes, geometry and material reflectance remain unchanged.',
         'Visible exterior appearance is separate from incident illumination; raising power does not add exterior scenery.',
         'World background strength may affect both visible environment and indirect illumination.',
     ]
@@ -388,11 +456,13 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
                 'border': scene.render.use_border}
     parameters = sorted(groups)
     unchanged = {key: 1.0 for key in parameters}
-    records, measurements = [], []
+    records = []
     seen = set()
     completed = False
     selected = 0
     applied = []
+    passage = None
+    passage_report = {'status':'disabled'}
     offsets = [round(i * .25, 2) for i in range(-6, 7)]
     try:
         scene.cycles.samples = min(16, original['samples'])
@@ -404,10 +474,13 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
         scene.render.use_border = False
         with tempfile.TemporaryDirectory(prefix='scene-light-fit-') as folder:
             path = str(Path(folder) / 'preview.png')
-            def evaluate(multipliers, baseline=False):
+            def evaluate(multipliers, baseline=False, *, fixed_ev=None):
                 apply_lighting_controls(groups, multipliers)
-                exposures = list(dict.fromkeys([baseline_exposure_ev, 0.0])) if baseline else offsets
-                candidates = [{'ev': ev, 'views': {}, 'grid_views': {}} for ev in exposures]
+                exposures = list(dict.fromkeys([baseline_exposure_ev, *offsets])) if baseline else offsets
+                if fixed_ev is not None:
+                    exposures = [fixed_ev]
+                candidates = [{'ev': ev, 'correction_ev': ev, 'multipliers': dict(multipliers),
+                               'views': {}, 'grid_views': {}} for ev in exposures]
                 for view in views:
                     set_view(scene, cameras[view['id']], view, 256)
                     scene.view_settings.exposure = initial_exposure
@@ -436,6 +509,9 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
                     'correction_ev': best['ev'], 'ev': best['ev'],
                     'measurement': best['measurement'],
                     'preview_stats': best['views'], 'preview_grid': best['grid_views'],
+                    # A setting's best average EV can fail the per-view
+                    # fallback guard. Keep its already measured alternatives.
+                    '_exposure_variants': candidates,
                     'exposure_candidates': [{'ev': candidate['ev'], 'spatial_loss': candidate['measurement']['loss']}
                                             for candidate in candidates]}
                 if baseline:
@@ -444,7 +520,6 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
                     record['_initial_exposure_variant'] = next(
                         candidate for candidate in candidates if candidate['ev'] == 0.0)
                 records.append(record)
-                measurements.append(best)
                 seen.add(tuple(multipliers[key] for key in parameters))
                 return record
 
@@ -462,32 +537,53 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
                             trial[key] = max(MIN_MULTIPLIER, min(MAX_MULTIPLIER, current[key] * factor))
                             proposals.append(trial)
                 for proposal in proposals:
-                    if len(records) >= MAX_LIGHTING_CANDIDATES:
+                    if len(records) >= MAX_GLOBAL_LIGHTING_CANDIDATES:
                         break
                     signature = tuple(proposal[key] for key in parameters)
                     if signature in seen:
                         continue
                     evaluate(proposal)
                 selected = select_lighting_candidate(records)
-        searched_selected = selected
-        selected, unresolved_reason = select_lighting_candidate_fail_closed(records)
-        feasible_fallback = bool(unresolved_reason and unresolved_reason.get('fallback_selection'))
-        if unresolved_reason and not feasible_fallback:
-            # A power/exposure limit with severe remaining regional error is
-            # not a successful global lighting fit. Restore the exact starting
-            # scene state, including the original exposure rather than the
-            # intermediate exposure-only correction.
-            selected = 0
-            applied_candidate = dict(records[0]['_initial_exposure_variant'])
-            applied_candidate['multipliers'] = dict(unchanged)
-            applied_candidate['candidate_index'] = 0
-            applied = apply_lighting_controls(groups, unchanged)
-            scene.view_settings.exposure = initial_exposure
-        else:
+            searched_selected = selected
+            selected, unresolved_reason = select_lighting_candidate_fail_closed(records)
+            fallback = (unresolved_reason or {}).get('fallback_selection')
             applied_candidate = records[selected]
+            if unresolved_reason and not fallback:
+                applied_candidate = {**records[0]['_initial_exposure_variant'], 'candidate_index':0}
+            elif fallback:
+                ev = fallback['exposure_correction_ev']
+                variant = next(row for row in applied_candidate['_exposure_variants'] if row['ev'] == ev)
+                applied_candidate = {**variant, 'candidate_index': selected}
+            if retail_passage:
+                passage, passage_report = _passage_probe(
+                    scene,views,cameras,set_view,applied_candidate['measurement'])
+            if passage:
+                trials = [applied_candidate]
+                for watts in (14., 34.):
+                    passage.data.energy = watts
+                    row = evaluate(applied_candidate['multipliers'],fixed_ev=applied_candidate['ev'])
+                    row['passage_indirect_watts'] = watts
+                    trials.append(row)
+                eligible = [trials[0]]
+                for trial in trials[1:]:
+                    old_views = applied_candidate['measurement']['per_view']
+                    new_views = trial['measurement']['per_view']
+                    overlit = any(error>2 and error>old_views[name]['region_error_stops'].get(key,0)+.30
+                                  for name, view_result in new_views.items()
+                                  for key,error in view_result.get('region_error_stops', {}).items())
+                    if not overlit:
+                        eligible.append(trial)
+                best = select_lighting_candidate(eligible)
+                passage_report['preview_spatial_losses'] = [t['measurement']['loss'] for t in trials]
+                if best:
+                    applied_candidate = eligible[best]
+                    selected = applied_candidate['candidate_index']
+                    passage_report.update(status='selected',power_w=applied_candidate['passage_indirect_watts'])
+                    passage.data.energy = passage_report['power_w']
+                else:
+                    passage_report['status'] = 'preview_rejected'
             applied = apply_lighting_controls(groups, applied_candidate['multipliers'])
-            scene.view_settings.exposure = initial_exposure + applied_candidate.get(
-                'ev', applied_candidate['correction_ev'])
+            scene.view_settings.exposure = initial_exposure + applied_candidate['ev']
         completed = True
     finally:
         scene.camera = original['camera']
@@ -503,13 +599,18 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
         if not completed:
             apply_lighting_controls(groups, unchanged)
             scene.view_settings.exposure = original['exposure']
+        if passage is not None and (not completed or passage_report['status']!='selected'):
+            data = passage.data
+            bpy.data.objects.remove(passage,do_unlink=True)
+            bpy.data.lights.remove(data)
         # Evaluate the direct fixture-energy drivers after the selected power
         # or exception rollback, including before the .blend is saved.
         bpy.context.view_layer.update()
     baseline_loss = (records[0]['_initial_exposure_variant']['measurement']['loss']
                      if unresolved_reason else records[0]['measurement']['loss'])
     final_loss = applied_candidate['measurement']['loss']
-    report = {'status': ('selected_feasible_unresolved' if feasible_fallback else
+    report = {'status': ('selected_passage_indirect' if passage_report['status']=='selected' else
+                         'selected_feasible_unresolved' if fallback else
                          'reverted_unresolved' if unresolved_reason else
                          'selected' if selected else 'unchanged'),
               'method': 'actual Cycles render search; equal-view 3x3 log luminance Huber + .35 regional contrast + .2 worst-third squared residual',
@@ -522,11 +623,12 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
               'requires_non_power_inspection': any(value.get('severe_residual_region_ids')
                   for value in applied_candidate['measurement']['per_view'].values()),
               'unresolved_reason': unresolved_reason,
-              'feasible_fallback_selected': feasible_fallback,
+              'passage_indirect': passage_report,
+              'feasible_fallback_selected': bool(fallback),
               'residual_guidance': 'Severe residuals after fitting are not evidence for another global power increase. Inspect camera framing/visible coverage, light direction and size, aperture transmission and reflectance. Grouped powers cannot fix a spatial distribution unsupported by the scene.',
               'shared_across_views': sorted(reference_grid),
               'selected_index': selected, 'searched_selected_index': searched_selected,
-              'reverted_from_candidate_index': searched_selected if unresolved_reason and not feasible_fallback else None,
+              'reverted_from_candidate_index': searched_selected if unresolved_reason and not fallback else None,
               'rejected_candidate_index': searched_selected if unresolved_reason else None,
               'applied_exposure_correction_ev': applied_candidate.get('ev', applied_candidate.get('correction_ev')),
               'candidate_count': len(records),
@@ -542,7 +644,8 @@ def fit_rendered_lighting(scene, views, cameras, sources, set_view, reference_gr
               'per_view_degradation_guard': {'relative': .05, 'absolute': .005},
               'applied_settings': applied, 'ignored_controls': ignored,
               'candidates': [{key: value for key, value in row.items()
-                              if key not in ('preview_grid', 'preview_stats', '_initial_exposure_variant')}
+                              if key not in ('preview_grid', 'preview_stats', '_initial_exposure_variant',
+                                             '_exposure_variants')}
                              for row in records],
               'reference_sha256': {view_id: hashlib.sha256(Path(path).read_bytes()).hexdigest() for view_id, path in sorted(sources.items())},
               'geometry_changed': False, 'material_changed': False,

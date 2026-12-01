@@ -51,6 +51,20 @@ class GeometryPreflightTests(unittest.TestCase):
         bundle['shared_scene']['base_scene']['objects'][0]['position'][0] = 3.2
         self.assertEqual(self.preflight(bundle)['status'], 'passed')
 
+    def test_exterior_camera_looking_through_a_closed_back_wall_is_rejected(self):
+        bundle = self.bundle()
+        depth = bundle['shared_scene']['base_scene']['room']['depth']
+        camera = bundle['views'][0]['camera']
+        camera.update(position=[0, depth+1, 2],target=[0, depth/2, 1.5])
+        bundle['shared_scene']['base_scene']['camera'].update(position=camera['position'],target=camera['target'])
+        bundle['architecture']['omit_surfaces'].remove('back')
+        report = self.preflight(bundle)
+        error = next(e for e in report['errors'] if e['code'] == 'camera_view_blocked_by_room_shell')
+        self.assertEqual((error['view_id'],error['surface']),('a','back'))
+        self.assertEqual(camera['position'],[0,depth+1,2])
+        bundle['architecture']['omit_surfaces'].append('back')
+        self.assertEqual(self.preflight(bundle)['status'],'passed')
+
     def test_real_furniture_geometry_outside_room_rejected(self):
         bundle = self.bundle()
         bundle['shared_scene']['base_scene']['objects'][0]['position'][0] = 3.2
@@ -76,6 +90,30 @@ class GeometryPreflightTests(unittest.TestCase):
         report = self.preflight(bundle)
         self.assertEqual(report['status'], 'passed')
         self.assertTrue(next(o for o in report['objects'] if o['object_id'] == 'wall_panel')['structural_exemption'])
+
+    def test_camera_inside_generated_retail_partition_is_shifted_forward_only(self):
+        from make_v2_examples import group
+        from retail_camera_clearance import correct_camera_clearance
+        from spec_v2 import part
+
+        bundle = self.bundle()
+        view = bundle['views'][0]['camera']
+        original_pos, original_target = [0, 2, 2.3], [0, 4, 1.5]
+        view.update(position=original_pos, target=original_target)
+        bundle['shared_scene']['base_scene']['camera'].update(position=original_pos,target=original_target)
+        bundle['shared_scene']['custom_objects'] = [
+            group('photo_structure_partition',[0,2,1.45],[part(size=[2,.12,2.9])])]
+        handles = self.renderer.build_scene(bundle)
+        handles['retail_camera_clearance'] = records = correct_camera_clearance(bundle,handles)
+        self.assertEqual(len(records),1)
+        self.assertEqual(records[0]['status'],'corrected')
+        self.assertGreater(view['position'][1],2.085)
+        self.assertLess(view['position'][1],2.30)
+        for axis in range(3):
+            self.assertAlmostEqual(view['target'][axis] - view['position'][axis],
+                                   original_target[axis] - original_pos[axis],places=5)
+        self.assertEqual(bundle['shared_scene']['base_scene']['camera']['position'],view['position'])
+        self.assertEqual(self.renderer.geometry_preflight(bundle,handles)['status'],'passed')
 
     def test_main_stops_before_calibration_render_or_scene_publication(self):
         bundle = self.bundle()

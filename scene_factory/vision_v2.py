@@ -51,6 +51,10 @@ def call_model(prompt, images, schema, output, timeout=600, effort='medium'):
         atomic_json(folder/'schema.json', schema)
         command = [cli,'exec','-c','model_reasoning_effort='+json.dumps(effort),
                    '--ephemeral','--skip-git-repo-check','--sandbox','read-only','-C',str(folder)]
+        from local_codex import selected_model
+        model = selected_model()
+        if model:
+            command.extend(['--model', model])
         for path in images:
             command.extend(['--image',str(Path(path).resolve())])
         command.extend(['--output-schema',str(folder/'schema.json'),'-o',str(folder/'response.json'),'-'])

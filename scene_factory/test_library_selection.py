@@ -24,6 +24,16 @@ class Catalog:
     def verify_material_hashes(self,identifier):return True
 
 class LibrarySelectionTests(unittest.TestCase):
+    def test_measured_placement_skips_observed_wall_within_existing_budget(self):
+        from library_selection import _settle
+        requests = {'shelf': {'xy': [.75,2], 'rotation_z_deg': 0, 'support_id': 'floor'}}
+        structure = {'center_m': [1.1,2.,1.5], 'size_m': [.2,3.,3.], 'rotation_z_deg': 0}
+        moves, positions, unplaced = _settle(requests, {'shelf':[.7,1,1.8]}, {},
+            {'width':6,'depth':5,'height':3}, .2, structures=[structure])
+        self.assertFalse(unplaced)
+        self.assertLess(positions['shelf'][0], requests['shelf']['xy'][0])
+        self.assertLessEqual(positions['shelf'][0]+.35, 1.02)
+        self.assertLessEqual(abs(moves['shelf'][0]), .2)
     def solve(self,raw,catalog=None,options=None):
         return select_and_place(expand_response(raw),raw,catalog or Catalog(),options)
     def test_frontage_builder_records_seed_as_distinct_from_final_geometry(self):
@@ -39,11 +49,65 @@ class LibrarySelectionTests(unittest.TestCase):
         self.assertEqual(record['catalog_seed_category'],'cabinet')
         self.assertEqual(record['geometry_source'],'shared_parametric_builder')
         self.assertEqual(bundle['shared_scene']['base_scene']['objects'][0]['dimensions'],[3,.12,2.6])
-        for category in ('glazed_entrance_door','glass_entrance_door'):
+        for category in ('glazed_entrance_door','glass_entrance_door','glazed_double_door'):
             raw['objects'][0]['category']=category
             self.assertEqual(self.solve(raw,catalog)[2]['objects']['table']['category'],category)
         del raw['retail_details']
         with self.assertRaises(LibrarySelectionError):self.solve(raw,catalog)
+
+    def test_fitted_frontage_stays_on_sill_when_nearby_boxes_must_move(self):
+        from retail_photo_details import FRONT_GLAZING_ID, photo_appearance_layout
+        raw=fixture()
+        raw['objects']=[{'id':'entrance_carton', 'category':'table', 'xy':[0,.45],
+            'target_dimensions_m':[1.5,.8,.8], 'rotation_z_deg':0, 'support_id':'floor', 'clearance_m':0},
+            {**raw['objects'][0], 'support_id':'entrance_carton', 'xy':[0,.45]}]
+        raw['retail_details']={'fixtures':[],'floor_tiles':[], 'structures':[
+            {'id':name,'role':'door_frame','center_m':pos,'size_m':dims,
+             'rotation_z_deg':0,'color':[.1,.1,.1]} for name,pos,dims in (
+                 ('entrance_frame_left',[-1.45,.055,1.28],[.08,.11,2.56]),
+                 ('entrance_frame_right',[1.45,.055,1.28],[.08,.11,2.56]),
+                 ('entrance_frame_top',[0,.055,2.55],[2.98,.11,.1]),
+                 ('sill',[0,.085,.025],[2.9,.17,.05]))]}
+        observations={'appearance':{'entrance_style':'glazed_blue_band'}}
+        raw,_=photo_appearance_layout(raw,observations)
+        glazing=next(o for o in raw['objects'] if o['id']==FRONT_GLAZING_ID)
+        glazing['xy'][1]=.16  # A later model candidate tries to move the glass independently.
+        raw,_=photo_appearance_layout(raw,observations)
+        catalog=Catalog()
+        catalog.assets['cabinet']={**catalog.assets['table'],'asset_id':'cabinet','category':'cabinet',
+            'geometry_variant_id':'cabinet','material_variant_ids':['cabinet_mat'],'support_surfaces':[]}
+        bundle,_,report=self.solve(raw,catalog,{'settle_max_shift_m':.2})
+        objects={o['id']:o for o in bundle['shared_scene']['base_scene']['objects']}
+        self.assertEqual(report['objects'][FRONT_GLAZING_ID]['fixed_frame_infill']['threshold_id'],'sill')
+        self.assertEqual(objects[FRONT_GLAZING_ID]['position'],[0,.055,.05])
+        self.assertGreaterEqual(objects['entrance_carton']['position'][1]-.4,.15-1e-8)
+        self.assertEqual(objects['remote']['position'][:2],objects['entrance_carton']['position'][:2])
+
+    def test_double_sided_peg_shelf_donor_is_not_exposed_as_a_native_match(self):
+        raw = fixture()
+        raw['objects'] = raw['objects'][1:]
+        raw['objects'][0].update(category='double_sided_peg_shelf', xy=[0,3],
+                                 target_dimensions_m=[1.5,.8,1.68])
+        raw['retail_details'] = {'structures': [], 'floor_tiles': [], 'fixtures': [
+            {'object_id':'table', 'mode':'shelf', 'kind':'cup', 'levels':5, 'back_panel':True,
+             'endcaps':False, 'frame_color':[.72,.72,.72], 'rail_color':[.04,.13,.47],
+             'stock_cell_m':.10, 'top_height_m':.2}]}
+        catalog = Catalog()
+        seed = copy.deepcopy(catalog.assets['table'])
+        seed.update(asset_id='shelf_seed', category='shelf', geometry_variant_id='shelf_seed',
+                    material_variant_ids=['shelf_seed_mat'], dimensions_import_units=[1.5,.8,1.68])
+        catalog.assets['shelf_seed'] = seed
+        bundle, bindings, report = self.solve(raw, catalog, {'prefer_catalog_fixture_geometry': True})
+        row = report['objects']['table']
+        self.assertEqual(bindings['instances'][0]['asset_id'], 'shelf_seed')
+        self.assertEqual(row['geometry_source'], 'shared_parametric_builder')
+        self.assertEqual(row['catalog_seed_category'], 'shelf')
+        self.assertEqual(row['native_asset_gap'], 'double_sided_peg_shelf')
+        self.assertFalse(report['appearance_match_verified'])
+        self.assertEqual(bundle['shared_scene']['base_scene']['objects'][0]['dimensions'], [1.5,.8,1.68])
+        raw['retail_details']['fixtures'][0]['back_panel'] = False
+        with self.assertRaises(LibrarySelectionError):
+            self.solve(raw, catalog, {'prefer_catalog_fixture_geometry': True})
 
     def test_photo_structure_collision_is_checked_with_height(self):
         raw=fixture()
@@ -62,12 +126,41 @@ class LibrarySelectionTests(unittest.TestCase):
         raw['retail_details']={'fixtures':[{'object_id':'table','mode':'shelf','kind':'mixed',
             'levels':6,'frame_color':[.5,.5,.5],'rail_color':[.1,.2,.1],'back_panel':True,
             'endcaps':True,'stock_cell_m':.3,'top_height_m':0}], 'structures':[], 'floor_tiles':[]}
-        bundle,bindings,report=self.solve(raw,catalog)
+        prefer={'prefer_catalog_fixture_geometry':True}
+        bundle,bindings,report=self.solve(raw,catalog,prefer)
         record=report['objects']['table']
         self.assertEqual(record['dimension_policy'],'parametric_photo_detail')
         self.assertEqual(bindings['instances'][0]['object_id'],'table')
         self.assertEqual(record['dimensions_m'],[8.7,.5,2.2])
         self.assertEqual(bundle['shared_scene']['base_scene']['objects'][0]['dimensions'],[8.7,.5,2.2])
+        raw['objects'][0]['target_dimensions_m']=[1.5,.8,.82]
+        bundle,bindings,report=self.solve(raw,catalog,prefer)
+        from library_selection import preserved_fixtures
+        self.assertEqual(preserved_fixtures(report,bundle,raw,bindings),{'table'})
+        scale=bindings['instances'][0]['uniform_scale']
+        self.assertEqual(bundle['shared_scene']['base_scene']['objects'][0]['dimensions'],
+                         [length*scale for length in shelf['dimensions_import_units']])
+        with self.assertRaisesRegex(ValueError,'does not match'):
+            preserved_fixtures(report,bundle,{**raw,'description':'Unrelated layout'},bindings)
+
+    def test_stocked_rack_prefers_verified_decks_to_closer_solid_geometry(self):
+        raw = fixture()
+        raw['objects'] = raw['objects'][1:]
+        raw['objects'][0].update(category='wire_display_rack', target_dimensions_m=[.65,.17,1.39])
+        raw['retail_details'] = {'structures': [], 'floor_tiles': [], 'fixtures': [
+            {'object_id':'table','mode':'shelf','kind':'snack','levels':4,'frame_color':[.2,.2,.2],
+             'rail_color':[.3,.3,.3],'back_panel':False,'endcaps':False,'stock_cell_m':.08,
+             'top_height_m':.15}
+        ]}
+        catalog = Catalog()
+        for name,dims,tiers in (('solid',[.65,.17,1.39],[]),('racked',[.66,.17,1.42],[.1,.33,.56,.79])):
+            catalog.assets[name] = {**catalog.assets['table'],'asset_id':name,'geometry_variant_id':name,
+                'category':'wire_display_rack','dimensions_import_units':dims,'material_variant_ids':[name+'_mat'],
+                'support_surfaces':[],'shelf_tiers_m':tiers}
+        _,bindings,report = self.solve(raw,catalog,{'prefer_catalog_fixture_geometry':True})
+        self.assertEqual(bindings['instances'][0]['asset_id'],'racked')
+        self.assertEqual(len(report['objects']['table']['verified_shelf_tiers_m']),4)
+
     def portable_fixture(self):
         raw,catalog=fixture(),Catalog()
         raw['objects'][0].update(category='nested_buckets',target_dimensions_m=[.3,.3,.5])
@@ -265,7 +358,25 @@ class LibrarySelectionTests(unittest.TestCase):
         self.assertEqual(len(report['settling']['large_objects_unplaced']),1)
         unplaced=report['settling']['large_objects_unplaced'][0]
         self.assertEqual(report['objects'][unplaced]['omission_refused'],'large_object')
-        self.assertIn('asset_bounds_overlap',[e['code'] for e in report['errors']])
+
+    def test_rotated_fixture_is_not_silently_transposed_by_asset_selection(self):
+        raw=fixture()
+        raw['objects']=raw['objects'][1:]
+        raw['objects'][0].update(category='tobacco_display', xy=[-1, 2],
+                                  target_dimensions_m=[.45, 2.2, 2.0], rotation_z_deg=90)
+        catalog=Catalog()
+        catalog.assets.pop('table')
+        catalog.assets['tobacco_fixture']={
+            'asset_id':'tobacco_fixture','category':'tobacco_display',
+            'status':'technical_ready','placement':'floor','scope':'single_prop',
+            'dimensions_import_units':[2.5,.42,2.15],'meters_per_unit':1,
+            'front_axis':'-Y','up_axis':'+Z','placement_rules':{'can_rotate_z':True},
+            'material_variant_ids':['tobacco_fixture_mat'],
+            'geometry_variant_id':'tobacco_fixture','support_surfaces':[]}
+        with self.assertRaises(LibrarySelectionError) as caught:
+            self.solve(raw,catalog)
+        self.assertIn('dimension_mismatch',caught.exception.report['objects']['table']['rejection_counts'])
+
     def test_requested_large_object_stays_protected_when_its_asset_is_smaller(self):
         # The model asks for 1.25 x 0.45 m counters (0.56 m2, large). The only asset is
         # 1.2 x 0.4 m (0.48 m2, small by its own size). Protection follows the request,

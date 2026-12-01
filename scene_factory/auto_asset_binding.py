@@ -47,7 +47,7 @@ DEFAULT_OPTIONS = {
 # cannot place may be left out, with their descendants, when they make up at most
 # this share of the scene; each omission is listed in the selection report.
 OPTIONAL_OPTIONS = {"settle_max_shift_m": (0, 1.0), "settle_max_omitted_fraction": (0, 0.25)}
-OPTIONAL_BOOLEAN_OPTIONS = {"allow_portable_floor_props_on_support"}
+OPTIONAL_BOOLEAN_OPTIONS = {"allow_portable_floor_props_on_support", "prefer_catalog_fixture_geometry"}
 _FLOOR_CATEGORIES = {"desk", "table", "chair", "sofa", "bed", "cabinet", "shelf", "plant", "rug", "box", "column"}
 _OBJECT_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 _CATALOG_ID = re.compile(r"^[A-Za-z0-9_.-]+$")

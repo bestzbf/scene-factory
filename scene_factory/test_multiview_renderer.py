@@ -97,6 +97,52 @@ class MultiviewRendererTests(unittest.TestCase):
         handles = self.renderer.build_scene(bundle, appearance_policy='legacy')
         self.assertEqual(add_fixture_faces(handles['scene']), [])
 
+    def test_photo_appearance_builds_optical_geometry_without_replacing_native_cabinet(self):
+        from make_v2_examples import area
+        from retail_surface_appearance import apply_photo_appearance
+
+        bundle = self.fixture()
+        shared = bundle['shared_scene']
+        h = shared['base_scene']['room']['height']
+        shared['lights'] = [area('Strip', [0, 2, h-.08], [0, 2, 0], 80),
+                            area('Fill', [0, 3, h-.08], [0, 3, 0], 60)]
+        for lamp in shared['lights']:
+            lamp.update(shape='RECTANGLE', size=.9, size_y=.12)
+        shared['render']['replace_base_lights'] = True
+        handles = self.renderer.build_scene(bundle)
+        g = self.renderer.v2.g
+        body = g.material('NativeTestCabinet', (.7,.7,.7))
+        open_chest = g.root_object('OpenChest')
+        closed_chest = g.root_object('ClosedChest')
+        open_chest.location = (-1, 2, 0)
+        closed_chest.location = (1, 2, 0)
+        for root in (open_chest, closed_chest):
+            root['geometry_source'] = 'external_catalog_glb'
+            handles['roots'].append(root)
+        tub = g.box(open_chest, 'NativeTub', (0,0,.3), (1.4,.7,.6), body)
+        for sign in (-1,1):
+            g.box(open_chest, 'NativeRim', (0,sign*.325,.72), (1.4,.05,.24), body)
+        g.box(closed_chest, 'ExistingLid', (0,0,.42), (1.4,.7,.84), body)
+        layout = {'objects': [{'id': r.name, 'category': 'chest_freezer'}
+                              for r in (open_chest, closed_chest)],
+                  'retail_details': {'fixtures': [], 'appearance': {
+                      'visible_strip_lights': ['Strip'],
+                      'metal_floor': [{'finish': 'tread_plate', 'base_color': [.23,.25,.27],
+                                       'roughness': .3}],
+                      'glass_lid_freezers': [open_chest.name, closed_chest.name]}}}
+
+        report = apply_photo_appearance(layout, handles)
+        self.assertEqual(report['strip_lights'][0]['status'], 'added')
+        self.assertEqual(report['metal_floor']['status'], 'applied')
+        self.assertEqual(handles['lighting']['visible_fixture_faces'][0]['light'], 'Strip')
+        self.assertEqual(bpy.data.objects['Strip'].data.energy, 80)
+        self.assertEqual([row['status'] for row in report['glass_lids']],
+                         ['added', 'top_surface_already_occupied'])
+        self.assertEqual(tub.parent, open_chest)
+        panes = [o for o in open_chest.children if o.get('photo_observed_glass_lid')]
+        self.assertEqual(len(panes), 2)
+        self.assertLessEqual(max(p.location.z + p.dimensions.z/2 for p in panes), .841)
+
 
 if __name__ == '__main__':
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(MultiviewRendererTests))

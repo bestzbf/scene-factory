@@ -29,7 +29,10 @@ from runtime_controls import render_session, render_slot
 ROOT = Path(__file__).resolve().parent
 LOCK_PROTOCOL = 'advisory_v1'
 LARGE_BATCH_BUDGET_SCENES = 1000
-JOB_CONTROL_FILES = {'result.json', 'progress.json', '.lock', '.process.lock', '.scene_budget.lock'}
+BASE_RENDER_STATUS = 'base_render_status.json'
+BASE_RENDER_ERROR = 'base_render_error.json'
+JOB_CONTROL_FILES = {'result.json', 'progress.json', '.lock', '.process.lock', '.scene_budget.lock',
+                     BASE_RENDER_STATUS, BASE_RENDER_ERROR}
 ASSET_SNAPSHOT_FILE = '.asset-library-snapshot.json'
 
 
@@ -310,8 +313,12 @@ def pipeline_hashes():
              'cli.py', '__init__.py', '__main__.py', 'report_multiview.py',
              'asset_catalog.py', 'asset_manifest.py', 'external_assets.py', 'auto_asset_binding.py', 'asset_context.py',
              'library_layout.py', 'library_selection.py', 'library_repair.py', 'production_retail.py', 'local_codex.py',
-             'retail_refinement.py', 'retail_stock_geometry.py', 'retail_visual_detail.py',
-             'retail_photo_details.py', 'reviewed_retail_fixtures.py', 'camera_alignment.py',
+             'retail_refinement.py', 'retail_stock_geometry.py', 'retail_merchandising.py', 'retail_visual_detail.py',
+             'retail_photo_details.py', 'reviewed_retail_fixtures.py', 'retail_fixture_appearance.py',
+             'retail_surface_appearance.py', 'retail_lighting.py', 'retail_camera_clearance.py',
+             'camera_alignment.py',
+             'photo_geometry.py', 'photo_geometry_worker.py', 'photo_geometry_alignment.py', 'retail_landmarks.py',
+             'photo_layout_fit.py',
              'asset_intake.py', 'asset_intake_blender.py',
              'diagnostics.py', 'dataset_export.py', 'runtime_controls.py', 'candidate_selection.py',
              'lighting_fit.py', 'base_material_binding.py', 'procedural_cloth.py', 'exterior_context.py', 'part_projection.py', 'repair_material_validation.py',
@@ -443,7 +450,9 @@ def prepare_best_repair_source(best, current_iteration, feedback):
     if destination != source:
         names = set(best['metadata']['outputs']) | {'metadata.json', 'scene_bundle.json'}
         names.update(name for name in ('asset_bindings.json', 'asset_selection.json', 'review.json',
-                                      'review_provenance.json', 'library_layout.json') if (source/name).is_file())
+                                      'review_provenance.json', 'library_layout.json',
+                                      'photo_geometry_alignment.json', 'retail_landmarks.json',
+                                      'photo_layout_fit.json', 'joint_camera_layout.json') if (source/name).is_file())
         hashes = artifact_hashes(source, names)
         manifest = {'selected_iteration': source.name, 'input_sha256': hashes}
         manifest_path = destination/'repair_source.json'
@@ -611,6 +620,12 @@ def source_check(job, snapshot_guard=None):
     for source in job['sources']:
         if file_sha256(source['path']) != source['sha256']:
             raise ValueError('Source photo changed during processing')
+    survey = job.get('retail_landmarks')
+    if survey and file_sha256(survey['path']) != survey['sha256']:
+        raise ValueError('Landmark survey changed during processing')
+    survey = job.get('photo_layout_observations')
+    if survey and file_sha256(survey['path']) != survey['sha256']:
+        raise ValueError('Photo layout observations changed during processing')
     if job.get('retail_optimization'):
         from production_retail import verify_inputs
         verify_inputs(job['retail_optimization'])
@@ -663,6 +678,23 @@ def catalog_snapshot(catalog, catalog_path):
     return hashes, stats
 
 
+def _profile_catalog(args, catalog_path):
+    """Load the asset catalog, limited to the configured category profile.
+
+    The crop precedes the batch snapshot and ``_batch_catalog_sha256``, so the
+    category hints, the request enum, the candidate pool and every resume
+    fingerprint see the same reduced catalog.
+    """
+    from asset_catalog import load_catalog
+    catalog = load_catalog(catalog_path)
+    profile = getattr(args, 'asset_category_profile', None)
+    if profile is None:
+        return catalog
+    from factory_config import load_category_profile
+    # Like asset_catalog, a bare args path is relative to the working directory.
+    return catalog.restricted_to_categories(load_category_profile(Path(profile).expanduser().resolve()))
+
+
 def prepare_batch_asset_snapshot(args):
     """Pin and verify the full auto-binding library once for this batch run."""
     args._asset_snapshot_guard = AssetSnapshotGuard()
@@ -673,17 +705,25 @@ def prepare_batch_asset_snapshot(args):
     args._asset_snapshot_ref = None
     if not getattr(args, 'asset_auto_bind', False):
         if getattr(args, 'asset_catalog', None):
-            from asset_catalog import load_catalog
-            args._asset_catalog_instance = load_catalog(args.asset_catalog)
+            args._asset_catalog_instance = _profile_catalog(args, args.asset_catalog)
         return
-    from asset_catalog import load_catalog
+    from asset_catalog import AssetCatalog
     catalog_path = Path(args.asset_catalog).expanduser().resolve()
+    profile = getattr(args, 'asset_category_profile', None)
+    profile_path = Path(profile).expanduser().resolve() if profile is not None else None
+    if profile_path is not None:
+        # The profile decides the candidate pool: hash its bytes before they are read.
+        profile_digest, profile_signature = AssetCatalog.stable_file_digest(profile_path)
     # An args object may outlive a catalog version. Always reload its contents.
-    catalog = load_catalog(catalog_path)
+    catalog = _profile_catalog(args, catalog_path)
     catalog_digest = catalog.source_sha256
     input_hashes, input_stats = catalog_snapshot(catalog, catalog_path)
     if input_hashes[str(catalog_path)] != catalog_digest:
         raise ValueError('Asset library catalog changed while taking snapshot')
+    if profile_path is not None:
+        if AssetCatalog._stat_signature(profile_path) != profile_signature:
+            raise ValueError('Asset library category profile changed while taking snapshot')
+        input_hashes[str(profile_path)], input_stats[str(profile_path)] = profile_digest, profile_signature
     catalog.pin_snapshot_hashes(input_hashes, input_stats)
     args._asset_catalog_sha256 = catalog_digest
     from auto_asset_binding import _hash as canonical_catalog_hash
@@ -783,7 +823,8 @@ def run_job(group, args, hashes):
 def _run_job_scoped(group, args, hashes):
     from local_codex import session
     from runtime_controls import request_cancellation
-    with session(getattr(args, 'local_codex', False)), request_cancellation(lambda: check_interrupted(args)):
+    with session(getattr(args, 'local_codex', False), getattr(args, 'local_codex_model', None)), \
+            request_cancellation(lambda: check_interrupted(args)):
         return _run_job_implementation(group, args, hashes)
 
 
@@ -797,7 +838,10 @@ def _run_job_implementation(group, args, hashes):
     fd = None
     advisory = None
     budget_session = None
+    base_render_only = getattr(args, 'base_render_only', False)
     pipeline_options = getattr(args, 'pipeline_options', {})
+    geometry_options = pipeline_options.get('photo_geometry', {})
+    geometry_enabled = geometry_options.get('enabled', False)
     current_stage = 'initializing'
     def progress(event, **extra):
         nonlocal current_stage
@@ -806,6 +850,16 @@ def _run_job_implementation(group, args, hashes):
             extra['analysis_stage'] = extra.pop('stage')
         atomic_json(folder/'progress.json', {'stage': event, 'at': utc_now(), **extra})
         print(json.dumps({'scene_id': group['scene_id'], 'stage': event, **extra}, ensure_ascii=False), flush=True)
+
+    def commit_base_render(status, iteration, *, reason=None):
+        marker = {'scene_id': group['scene_id'], 'status': status, 'iteration': iteration.name}
+        if reason is not None:
+            result['stop_reason'] = reason
+        result.update(marker, finished_at=utc_now(), elapsed_seconds=round(time.monotonic()-started, 2))
+        progress(status, iteration=iteration.name, reason=reason)
+        (folder/BASE_RENDER_ERROR).unlink(missing_ok=True)
+        atomic_json(folder/BASE_RENDER_STATUS, marker)
+        return result
     try:
         check_interrupted(args)
         # A committed result is reusable even when no new bytes can be
@@ -858,6 +912,23 @@ def _run_job_implementation(group, args, hashes):
         job = {'version': 4, 'scene_id': group['scene_id'],
                'sources': [{'path': str(p), 'sha256': file_sha256(p), 'dimensions': list(image_size(p))} for p in group['images']],
                'pipeline': hashes, 'options': {k: getattr(args,k) for k in ('max_edge','samples','device','max_repairs','effort','vision_timeout','render_timeout','no_review')}}
+        landmark_survey = None
+        landmark_dir = getattr(args, 'retail_landmarks', None)
+        if landmark_dir is not None:
+            from retail_landmarks import load_survey
+            landmark_survey, job['retail_landmarks'] = load_survey(
+                landmark_dir / (group['scene_id'] + '.json'), group['scene_id'], job['sources'])
+        photo_observations = None
+        observation_kwargs = {}
+        photo_observation_dir = getattr(args, 'photo_observations', None)
+        if photo_observation_dir is not None:
+            if pipeline_options.get('scene_wire_format') != 'library_layout_v1':
+                raise ValueError('--photo-observations requires library_layout_v1')
+            from photo_layout_fit import load_observations
+            photo_observations, job['photo_layout_observations'] = load_observations(
+                photo_observation_dir / (group['scene_id'] + '.json'),
+                group['scene_id'], job['sources'])
+            observation_kwargs = {'photo_observations': (photo_observations, job['photo_layout_observations'])}
         asset_catalog_path = getattr(args, 'asset_catalog', None)
         asset_bindings_path = getattr(args, 'asset_bindings', None)
         auto_bind = bool(getattr(args, 'asset_auto_bind', False))
@@ -882,8 +953,7 @@ def _run_job_implementation(group, args, hashes):
                 'selection': selection_options, 'preview': bool(getattr(args, 'asset_preview', False)),
                 'input_snapshot': snapshot_reference}
         elif asset_catalog_path:
-            from asset_catalog import load_catalog
-            catalog = getattr(args, '_asset_catalog_instance', None) or load_catalog(asset_catalog_path)
+            catalog = getattr(args, '_asset_catalog_instance', None) or _profile_catalog(args, asset_catalog_path)
             bindings = read_json(asset_bindings_path)
             asset_paths = {Path(asset_catalog_path).resolve(), Path(asset_bindings_path).resolve()}
             for binding in bindings['instances']:
@@ -910,6 +980,10 @@ def _run_job_implementation(group, args, hashes):
         job['options'].update(appearance_policy=getattr(args,'appearance_policy','photo_reconstruction'),
                               tone_match=getattr(args,'tone_match','reference'))
         job['options']['pipeline'] = pipeline_options
+        if geometry_enabled:
+            import photo_geometry
+            job['photo_geometry_runtime'] = (getattr(args, '_photo_geometry_runtime', None)
+                                             or photo_geometry.runtime_identity(geometry_options))
         if getattr(args, 'retail_optimization', None):
             from production_retail import production_inputs
             job['retail_optimization'] = production_inputs(args.retail_optimization)
@@ -936,6 +1010,8 @@ def _run_job_implementation(group, args, hashes):
             previous = read_json(folder/'result.json')
             if previous['status'] in ('accepted','needs_review','generated_unreviewed'):
                 verify_hashes(folder, previous['artifacts'], cache=getattr(args, '_artifact_digest_cache', None))
+                if geometry_enabled:
+                    photo_geometry.check_analysis(folder, previous['photo_geometry'])
                 if catalog is not None:
                     # Snapshot-backed jobs were fully checked by source_check
                     # immediately above, including every selected and
@@ -974,13 +1050,37 @@ def _run_job_implementation(group, args, hashes):
             manifest = read_json(extract(source['path'], [], folder/'sources'/identifier))
             views.append({'id': identifier, 'source_image': manifest['reference_image'], 'width': manifest['dimensions'][0], 'height': manifest['dimensions'][1]})
         initial = folder/'initial_bundle.json'
+        analysis_provenance = folder/'analysis_provenance.json'
+        if (base_render_only or getattr(args, 'require_analysis', False)) and not analysis_provenance.is_file():
+            progress('analysis_checkpoint_validation')
+            raise ValueError('Committed initial analysis is required before production')
+        geometry_context, geometry_kwargs = None, {}
+        if geometry_enabled:
+            progress('photo_geometry_estimation', images=len(views))
+            reuse = getattr(args, 'reuse_analysis_from', None)
+            report, evidence_ref, cached = photo_geometry.prepare(group['scene_id'], views, job['sources'],
+                folder/'photo_geometry', geometry_options, job['photo_geometry_runtime'],
+                check_interrupted=lambda: check_interrupted(args),
+                reuse_from=(Path(reuse)/group['scene_id']/'photo_geometry') if reuse else None,
+                require_cached=((folder/'analysis_provenance.json').is_file()
+                    or (folder/'initial_bundle.codex.json').is_file()
+                    or any(folder.glob('initial_bundle*.api.json'))))
+            geometry_context = (report, evidence_ref, geometry_options)
+            geometry_kwargs = {'photo_geometry': geometry_context}
+            result['photo_geometry'] = evidence_ref
+            progress('photo_geometry_ready', status=report['status'], cached=cached,
+                     registered_views=len(report['registered_views']), input_views=len(views))
         # Provenance is written last and commits the payload. A payload without
         # provenance can be left by interruption and must be rebuilt/reassembled.
-        if (folder/'analysis_provenance.json').exists():
+        if analysis_provenance.exists():
             bundle = validate(read_json(initial))
-            prov = read_json(folder/'analysis_provenance.json')
+            prov = read_json(analysis_provenance)
             if prov['bundle_sha256'] != file_sha256(initial):
                 raise ValueError('Initial analysis artifact changed')
+            if base_render_only and (bundle['scene_id'] != group['scene_id'] or views != [
+                    {key: view[key] for key in ('id', 'source_image', 'width', 'height')}
+                    for view in bundle['views']]):
+                raise ValueError('Committed initial analysis does not match this photo group')
         else:
             check_interrupted(args)
             progress('joint_photo_analysis', images=len(views))
@@ -992,7 +1092,9 @@ def _run_job_implementation(group, args, hashes):
                 bundle = library_layout.analyze(group['scene_id'], views, initial, catalog=catalog,
                     timeout=args.vision_timeout, effort=args.effort, model_config=model_configs['analysis'],
                     max_categories=pipeline_options.get('library_max_categories', 256),
-                    raw_cache=extra.get('raw_cache'), retail_details=pipeline_options.get('photo_retail_details', False))
+                    raw_cache=extra.get('raw_cache'), retail_details=pipeline_options.get('photo_retail_details', False),
+                    camera_anchors=pipeline_options.get('camera_anchors', False), **geometry_kwargs,
+                    **observation_kwargs)
             elif pipeline_options.get('analysis_mode') == 'staged':
                 if not model_configs:
                     raise ValueError('Staged analysis requires configured model APIs')
@@ -1013,6 +1115,8 @@ def _run_job_implementation(group, args, hashes):
             if not layout_path.is_file() or provenance.get('layout_sha256') != file_sha256(layout_path):
                 raise ValueError('Library layout artifact changed or is incomplete')
             library_layout_data = read_json(layout_path)
+        if geometry_context:
+            photo_geometry.check_analysis(folder, geometry_context[1])
         # A standalone job is its own immutable-library interval. Rehash the
         # complete inventory once after analysis so an unselected candidate
         # modified while the model was working cannot be silently accepted.
@@ -1020,6 +1124,12 @@ def _run_job_implementation(group, args, hashes):
         # selected dependencies at their Blender boundaries.
         if auto_bind and getattr(args, '_asset_standalone_scope', False):
             source_check(job, AssetSnapshotGuard())
+        if getattr(args, 'analysis_only', False):
+            result.update(status='analysis_ready', finished_at=utc_now(),
+                          elapsed_seconds=round(time.monotonic()-started, 2),
+                          analysis_provenance_sha256=file_sha256(analysis_provenance))
+            progress('analysis_ready')
+            return result
         history, technical_history, attempted_bundles = [], [], []
         attempted_layouts = []
         candidate_history = []
@@ -1032,21 +1142,109 @@ def _run_job_implementation(group, args, hashes):
             attempted_iteration = iteration.name
             iteration.mkdir(exist_ok=True)
             library_selection_payloads = None
+            photo_alignment = None
+            landmark_report = None
+            photo_fit_report = None
+            joint_camera_layout = None
             if library_layout_data is not None:
+                appearance_changes = []
+                assembly_changes = []
+                selection_kwargs = {}
+                if photo_observations is not None:
+                    from library_layout import expand_beverage_case_stacks
+                    from retail_photo_details import photo_appearance_layout
+                    layout_with_appearance, appearance_changes = photo_appearance_layout(
+                        library_layout_data, photo_observations)
+                    if (any(o['category'] == 'stacked_beverage_cases' for o in layout_with_appearance['objects'])
+                            and not any(a['category'] == 'stacked_beverage_cases' for a in catalog.assets.values())):
+                        layout_with_appearance, assembly_changes = expand_beverage_case_stacks(layout_with_appearance)
+                    if appearance_changes or assembly_changes:
+                        from library_layout import expand_response
+                        from vision_multiview import normalize_response
+                        bundle, _ = normalize_response(
+                            expand_response(layout_with_appearance), views, group['scene_id'])
+                        library_layout_data = layout_with_appearance
+                    appearance = photo_observations.get('appearance', {})
+                    observed_frames = appearance.get('frame_from_photo', [])
+                    if observed_frames:
+                        selection_kwargs['observed_frames'] = observed_frames
+                    if appearance.get('fixture_styles'):
+                        selection_kwargs['fixture_styles'] = appearance['fixture_styles']
+                    if appearance.get('floor_style'):
+                        selection_kwargs['floor_style'] = appearance['floor_style']
                 attempted_layouts.append(library_layout_data)
                 layout_file = iteration/'library_layout.json'
-                if layout_file.exists() and read_json(layout_file) != library_layout_data:
-                    raise ValueError('Semantic library layout changed on resume')
-                atomic_json(layout_file, library_layout_data)
-                from library_selection import select_and_place, LibrarySelectionError
+                from library_selection import select_and_place, LibrarySelectionError, normalize_floor_axes
                 progress('automatic_asset_selection', iteration=index)
+                def select_layout(semantic):
+                    """(bundle, bindings, report, layout, landmark report) of one selection attempt."""
+                    nonlocal joint_camera_layout
+                    if landmark_survey is None:
+                        if photo_observations is None and semantic.get('camera_anchors'):
+                            from camera_alignment import fit_shared_layout
+                            from library_layout import expand_response
+                            from vision_multiview import normalize_response
+                            calibrated, joint_camera_layout = fit_shared_layout(bundle, semantic)
+                            if joint_camera_layout['status'] == 'applied':
+                                fitted, _ = normalize_response(expand_response(calibrated), views, group['scene_id'])
+                                try:
+                                    placed, bound, selection = select_and_place(
+                                        fitted, calibrated, catalog, options=selection_options, **selection_kwargs)
+                                except LibrarySelectionError as failure:
+                                    joint_camera_layout.update(status='rejected',
+                                        reason='measured_asset_placement_rejected_calibration',
+                                        selection_errors=failure.report['errors'])
+                                else:
+                                    return placed, bound, selection, calibrated, None
+                        placed, bound, selection = select_and_place(
+                            bundle, semantic, catalog, options=selection_options, **selection_kwargs)
+                        return placed, bound, selection, semantic, None
+                    from retail_landmarks import select_with_landmarks
+                    placed, bound, selection, semantic, survey = select_with_landmarks(
+                        bundle, semantic, catalog, selection_options, landmark_survey, **selection_kwargs)
+                    survey['input'] = job['retail_landmarks']
+                    return placed, bound, selection, semantic, survey
                 try:
-                    bundle, library_bindings, library_report = select_and_place(
-                        bundle, library_layout_data, catalog, options=selection_options)
+                    try:
+                        bundle, library_bindings, library_report, library_layout_data, landmark_report = select_layout(library_layout_data)
+                    except LibrarySelectionError as failure:
+                        # A fixture the model sized in world axes and then turned sticks out of the room as
+                        # given but lies inside once width and depth are exchanged. Only the fixtures the
+                        # selection as given reported outside the room or without an asset are swapped, and
+                        # only then is the selection repeated, so a layout that passes as given is never
+                        # changed. The swapped layout is the one recorded, repaired and built, so a resumed
+                        # iteration compares it with the one on disk.
+                        failed = {row.get('object_id') for row in failure.report.get('errors', [])
+                                  if row.get('code') in ('asset_outside_room', 'missing_compatible_asset')}
+                        normalized, axis_swaps = normalize_floor_axes(library_layout_data, only=failed)
+                        if not axis_swaps:
+                            raise
+                        library_layout_data = normalized
+                        attempted_layouts.append(library_layout_data)
+                        selection_kwargs['axis_swaps'] = axis_swaps
+                        bundle, library_bindings, library_report, library_layout_data, landmark_report = select_layout(library_layout_data)
                 except LibrarySelectionError as error:
+                    if joint_camera_layout is not None:
+                        atomic_json(iteration/'joint_camera_layout.json', joint_camera_layout)
+                    if layout_file.exists() and read_json(layout_file) != library_layout_data:
+                        raise ValueError('Semantic library layout changed on resume')
+                    atomic_json(layout_file, library_layout_data)
                     atomic_json(iteration/'asset_selection.json', error.report)
+                    if (base_render_only and index < args.max_repairs and model_configs
+                            and pipeline_options.get('repair_mode') == 'library_layout'):
+                        return commit_base_render('base_render_deferred', iteration, reason='library_selection')
                     if (index == args.max_repairs or not model_configs
                             or pipeline_options.get('repair_mode') != 'library_layout'):
+                        errors = error.report.get('errors', [])
+                        placement_errors = {'asset_bounds_overlap', 'asset_structure_overlap',
+                                            'asset_outside_room', 'no_verified_support_surface'}
+                        if best_candidate is not None and errors and all(
+                                row.get('code') in placement_errors for row in errors):
+                            result.update(status='needs_review', stop_reason='candidate_placement_rejected',
+                                rejected_candidate={'iteration':iteration.name,
+                                    'asset_selection':str((iteration/'asset_selection.json').relative_to(folder)),
+                                    'errors':errors})
+                            break
                         raise
                     progress('automatic_library_selection_repair', iteration=index)
                     from library_repair import repair as repair_library
@@ -1054,14 +1252,44 @@ def _run_job_implementation(group, args, hashes):
                         {'asset_selection_failure': error.report}, catalog, model_configs['repair'],
                         phase='selection', timeout=args.vision_timeout, effort=args.effort,
                         max_categories=pipeline_options.get('library_max_categories', 256),
-                        retail_details=pipeline_options.get('photo_retail_details', False))
+                        retail_details=pipeline_options.get('photo_retail_details', False), **geometry_kwargs,
+                        **observation_kwargs)
                     if any(next_layout == old for old in attempted_layouts):
                         raise RuntimeError('Library selection repair produced no new layout')
                     bundle, library_layout_data = candidate, next_layout
                     continue
+                if geometry_context is not None and (not landmark_report or landmark_report['status'] != 'applied'):
+                    from photo_geometry_alignment import align
+                    bundle, photo_alignment = align(bundle, geometry_context, library_layout_data)
+                    if photo_alignment is not None:
+                        from library_selection import digest
+                        library_report['effective_bundle_sha256'] = digest(bundle)
+                if photo_observations is not None:
+                    from photo_layout_fit import fit as fit_photo_layout
+                    bundle, photo_fit_report = fit_photo_layout(
+                        bundle, library_layout_data, photo_observations)
+                    from library_selection import digest
+                    library_report['effective_bundle_sha256'] = digest(bundle)
                 library_selection_payloads = {'asset_bindings.json': library_bindings,
                                               'asset_selection.json': library_report,
                                               'library_layout.json': library_layout_data}
+                if library_report.get('camera_alignment'):
+                    library_selection_payloads['camera_alignment.json'] = library_report['camera_alignment']
+                if joint_camera_layout is not None:
+                    library_selection_payloads['joint_camera_layout.json'] = joint_camera_layout
+                if photo_alignment is not None:
+                    library_selection_payloads['photo_geometry_alignment.json'] = photo_alignment
+                if landmark_report is not None:
+                    library_selection_payloads['retail_landmarks.json'] = landmark_report
+                if photo_fit_report is not None:
+                    library_selection_payloads['photo_layout_fit.json'] = photo_fit_report
+                if appearance_changes:
+                    library_selection_payloads['photo_appearance.json'] = {
+                        'source': job['photo_layout_observations'], 'changes': appearance_changes}
+                if assembly_changes:
+                    library_selection_payloads['assembly_expansion.json'] = {
+                        'method': 'assemble an inferred stack with individually supported catalog cartons',
+                        'changes': assembly_changes}
             spec_path = iteration/'scene_bundle.json'
             if spec_path.exists():
                 if read_json(spec_path) != bundle:
@@ -1083,8 +1311,10 @@ def _run_job_implementation(group, args, hashes):
                 iteration_bindings_path, selection_hashes = prepare_asset_selection(
                     bundle, catalog, iteration, selection_options, job['asset_library']['catalog_sha256'],
                     preview=job['asset_library']['preview'])
-            fingerprint = hashlib.sha256(canonical_bytes({'bundle':bundle,'job':job,
-                'asset_selection': selection_hashes})).hexdigest()
+            render_inputs = {'bundle': bundle, 'job': job, 'asset_selection': selection_hashes}
+            if geometry_context:
+                render_inputs['photo_geometry'] = geometry_context[1]
+            fingerprint = hashlib.sha256(canonical_bytes(render_inputs)).hexdigest()
             state_path = iteration/'render_state.json'
             def preflight_candidate(diagnostics):
                 """Consume this iteration's one shared repair opportunity."""
@@ -1100,7 +1330,8 @@ def _run_job_implementation(group, args, hashes):
                         {'blocking_preflight': diagnostics}, catalog, model_configs['repair'],
                         phase='technical', timeout=args.vision_timeout, effort=args.effort,
                         max_categories=pipeline_options.get('library_max_categories', 256),
-                        retail_details=pipeline_options.get('photo_retail_details', False))
+                        retail_details=pipeline_options.get('photo_retail_details', False), **geometry_kwargs,
+                        **observation_kwargs)
                     if any(next_layout == old for old in attempted_layouts):
                         raise RuntimeError('Technical repair produced no new semantic layout')
                     library_layout_data = next_layout
@@ -1125,6 +1356,8 @@ def _run_job_implementation(group, args, hashes):
                 diagnostics = rejected_preflight(iteration, spec_path)
                 if not diagnostics:
                     raise ValueError('Committed technical repair lacks current blocking preflight evidence')
+                if base_render_only:
+                    return commit_base_render('base_render_deferred', iteration, reason='blocking_preflight')
                 bundle = preflight_candidate(diagnostics)
                 continue
             if state_path.exists():
@@ -1135,6 +1368,14 @@ def _run_job_implementation(group, args, hashes):
                 verify_selected_asset_inputs(catalog, iteration_bindings_path)
                 metadata = validate_render(iteration,bundle)
             else:
+                base_marker = folder/BASE_RENDER_STATUS
+                if not base_render_only and base_marker.is_file() and read_json(base_marker) == {
+                        'scene_id': group['scene_id'], 'status': 'base_render_deferred',
+                        'iteration': iteration.name}:
+                    diagnostics = rejected_preflight(iteration, spec_path)
+                    if diagnostics:
+                        bundle = preflight_candidate(diagnostics)
+                        continue
                 manifest = prepare_textures(bundle, spec_path, iteration/'textures')
                 progress('queued_for_blender', iteration=index)
                 try:
@@ -1160,6 +1401,11 @@ def _run_job_implementation(group, args, hashes):
                             command.extend(['--retail-optimization', job['retail_optimization']['config']])
                             if library_layout_data is not None:
                                 command.extend(['--retail-layout', str(iteration/'library_layout.json')])
+                                if (selection_options.get('prefer_catalog_fixture_geometry')
+                                        or library_report.get('omitted_objects')
+                                        or library_report.get('photo_floor_style')
+                                        or any(row.get('photo_style') for row in library_report['objects'].values())):
+                                    command.extend(['--retail-selection', str(iteration/'asset_selection.json')])
                         check_interrupted(args)
                         run_stage(command,iteration/'blender.log',args.render_timeout)
                         verify_selected_asset_inputs(catalog, iteration_bindings_path)
@@ -1169,6 +1415,9 @@ def _run_job_implementation(group, args, hashes):
                     diagnostics = rejected_preflight(iteration, spec_path)
                     if not diagnostics:
                         raise
+                    if (base_render_only and index < args.max_repairs and model_configs
+                            and pipeline_options.get('repair_mode', 'typed') in ('typed', 'library_layout')):
+                        return commit_base_render('base_render_deferred', iteration, reason='blocking_preflight')
                     bundle = preflight_candidate(diagnostics)
                     continue
                 metadata = validate_render(iteration,bundle)
@@ -1176,6 +1425,8 @@ def _run_job_implementation(group, args, hashes):
                     metadata['outputs']+['metadata.json','scene_bundle.json']+list(selection_hashes))})
             result['iteration'] = iteration.name
             result['views'] = metadata['views']
+            if base_render_only:
+                return commit_base_render('base_render_ready', iteration)
             # A previous iteration's scores never certify newly rendered geometry.
             for key in ('gate', 'summary', 'final_review_iteration'):
                 result.pop(key, None)
@@ -1198,6 +1449,16 @@ def _run_job_implementation(group, args, hashes):
             if job.get('asset_library', {}).get('preview'):
                 gate['accepted'] = False
                 gate.setdefault('reasons', []).append('draft_asset_preview_only')
+            if photo_alignment is not None and photo_alignment['status'] != 'applied':
+                gate['accepted'] = False
+                gate.setdefault('reasons', []).append('photo_geometry:' + photo_alignment['reason'])
+            if landmark_report is not None and landmark_report['status'] != 'applied':
+                gate['accepted'] = False
+                gate.setdefault('reasons', []).append('retail_landmarks:' + landmark_report['reason'])
+            if photo_fit_report is not None and photo_fit_report['status'] != 'applied':
+                gate['accepted'] = False
+                gate.setdefault('reasons', []).append(
+                    'photo_layout_fit:' + photo_fit_report.get('reason', 'fit_incomplete'))
             photometry = final_spatial_diagnostics(bundle, iteration, metadata)
             atomic_json(iteration/'final_spatial_diagnostics.json', photometry)
             measured_metadata = {**metadata, 'final_spatial_diagnostics': photometry}
@@ -1261,13 +1522,21 @@ def _run_job_implementation(group, args, hashes):
                 check_interrupted(args)
                 progress('automatic_library_visual_repair', iteration=index)
                 repair_directory = prepare_best_repair_source(best_candidate, iteration, selection_record)
-                from library_repair import repair as repair_library
+                from library_repair import LibraryRepairRejected, repair as repair_library
                 selected_layout = read_json(best_candidate['directory']/'library_layout.json')
-                revised, next_layout = repair_library(selected_layout, best_candidate['bundle'],
-                    repair_directory, best_report, catalog, model_configs['repair'],
-                    phase='visual', timeout=args.vision_timeout, effort=args.effort,
-                    max_categories=pipeline_options.get('library_max_categories', 256),
-                    retail_details=pipeline_options.get('photo_retail_details', False))
+                try:
+                    revised, next_layout = repair_library(selected_layout, best_candidate['bundle'],
+                        repair_directory, best_report, catalog, model_configs['repair'],
+                        phase='visual', timeout=args.vision_timeout, effort=args.effort,
+                        max_categories=pipeline_options.get('library_max_categories', 256),
+                        retail_details=pipeline_options.get('photo_retail_details', False),
+                        camera_anchors=pipeline_options.get('camera_anchors', False), **geometry_kwargs,
+                        **observation_kwargs)
+                except LibraryRepairRejected as exc:
+                    result['status'] = 'needs_review'
+                    result['stop_reason'] = 'invalid_visual_repair'
+                    result['visual_repair_rejection'] = str(exc)
+                    break
                 if any(next_layout == old for old in attempted_layouts):
                     result['status'] = 'needs_review'
                     result['stop_reason'] = 'repeated_semantic_layout'
@@ -1300,6 +1569,39 @@ def _run_job_implementation(group, args, hashes):
         if catalog is not None and result.get('iteration'):
             final_bindings = (folder/result['iteration']/'asset_bindings.json') if auto_bind else asset_bindings_path
             verify_selected_asset_inputs(catalog, final_bindings)
+        if geometry_context:
+            photo_geometry.check_analysis(folder, geometry_context[1])
+            if result.get('iteration'):
+                alignment_path = folder/result['iteration']/'photo_geometry_alignment.json'
+                if alignment_path.is_file():
+                    alignment = read_json(alignment_path)
+                    result['photo_geometry_alignment'] = {key: alignment[key] for key in
+                        ('status', 'reason', 'applied_views', 'unregistered_views') if key in alignment}
+        if landmark_survey is not None and result.get('iteration'):
+            path = folder/result['iteration']/'retail_landmarks.json'
+            if path.is_file():
+                landmarks = read_json(path)
+                result['retail_landmarks'] = {key: landmarks[key] for key in
+                    ('status', 'reason', 'fit_views_applied', 'unfitted_views', 'holdout_before_px', 'holdout_selected_px')
+                    if key in landmarks}
+        if photo_observations is not None and result.get('iteration'):
+            path = folder/result['iteration']/'photo_layout_fit.json'
+            if path.is_file():
+                measured = read_json(path)
+                result['photo_layout_fit'] = {
+                    'status': measured['status'],
+                    'applied_views': sorted(
+                        view for view, record in measured.get('views', {}).items()
+                        if record.get('status') in ('applied', 'applied_at_physical_boundary')),
+                    'views': {
+                        view: {key: record[key] for key in (
+                            'status', 'reason', 'constraint_scope', 'line_count', 'fixture_count',
+                            'dropped_fixtures', 'median_train_before_px720',
+                            'median_train_candidate_px720', 'median_holdout_before_px720',
+                            'median_holdout_candidate_px720') if key in record}
+                        for view, record in measured.get('views', {}).items()
+                    },
+                }
         result['elapsed_seconds']=round(time.monotonic()-started,2)
         result['method']='automatic grouped photo analysis; shared geometry; matched multiview review'
         if job.get('retail_optimization'):
@@ -1330,6 +1632,12 @@ def _run_job_implementation(group, args, hashes):
         if isinstance(exc, JobInterrupted):
             result['status'] = 'interrupted'
             result['gate'] = {'accepted': False, 'reasons': ['batch_interrupted']}
+        if base_render_only:
+            if fd is not None:
+                (folder/BASE_RENDER_STATUS).unlink(missing_ok=True)
+                atomic_json(folder/BASE_RENDER_ERROR, result)
+            print(json.dumps(result,ensure_ascii=False),flush=True)
+            return result
         if result.get('iteration'):
             # Preserve the last complete .blend/render, but never certify a failed cycle.
             if not isinstance(exc, JobInterrupted):
@@ -1500,13 +1808,15 @@ def _coordinate(groups, args, hashes):
         raise
     from batch_guard import batch_session, current_stop
     args.stop_event = threading.Event()
+    base_render_only = getattr(args, 'base_render_only', False)
     guard = (batch_session(args._batch_ledger_root, getattr(args, 'batch_budget_policy', None),
                           resume=getattr(args, 'resume_batch', False), stop_event=args.stop_event,
                           shared=args._batch_ledger_root != args.output_dir)
-             if getattr(args, 'model_configs', None) and not getattr(args, 'local_codex', False) else nullcontext())
+             if (getattr(args, 'model_configs', None) and not getattr(args, 'local_codex', False)
+                 and not base_render_only) else nullcontext())
     from provider_limits import provider_limit_session
     models = getattr(args, 'model_configs', None)
-    active_models = [models['analysis']] if models and not getattr(args, 'local_codex', False) else []
+    active_models = [models['analysis']] if models and not getattr(args, 'local_codex', False) and not base_render_only else []
     if active_models:
         if not getattr(args, 'no_review', True):
             active_models.append(models['review'])
@@ -1727,7 +2037,8 @@ def _coordinate(groups, args, hashes):
             raise
         finally:
             pool.shutdown(wait=True, cancel_futures=True)
-        if not (disk_space_guard and disk_space_guard['stop_reason']):
+        if (not getattr(args, 'analysis_only', False) and not base_render_only
+                and not (disk_space_guard and disk_space_guard['stop_reason'])):
             try:
                 from report_multiview import report as make_report
                 make_report(args.output_dir)
@@ -1746,6 +2057,10 @@ def _coordinate(groups, args, hashes):
 
 def coordinate(groups, args, hashes):
     require_execution_budget(len(groups), args)
+    geometry_options = getattr(args, 'pipeline_options', {}).get('photo_geometry', {})
+    if geometry_options.get('enabled'):
+        from photo_geometry import runtime_identity
+        args._photo_geometry_runtime = runtime_identity(geometry_options)
     from model_api import api_concurrency_limit
     with api_concurrency_limit(getattr(args, 'api_workers', 2)), \
             render_session(getattr(args, 'render_workers', 1)):
@@ -1775,6 +2090,10 @@ def main(argv=None):
     p.add_argument('--device',choices=['AUTO','CPU'],default='AUTO')
     p.add_argument('--blender')
     p.add_argument('--reuse-analysis-from',type=Path,help='Recover unchanged raw model responses from a previous batch with identical prompts/photos; never accepts a scene seed')
+    p.add_argument('--retail-landmarks', type=Path,
+                   help='Directory of bound <scene_id>.json cross-view physical landmark surveys')
+    p.add_argument('--photo-observations', type=Path,
+                   help='Directory of source-photo-bound <scene_id>.json room-line and fixture measurements')
     p.add_argument('--no-review',action='store_true')
     p.add_argument('--review',dest='no_review',action='store_false')
     p.add_argument('--appearance-policy',choices=['photo_reconstruction','legacy'],default='photo_reconstruction')
@@ -1784,6 +2103,13 @@ def main(argv=None):
     p.add_argument('--asset-auto-bind',action='store_true', help='Automatically select catalog assets per scene; omit manual bindings')
     p.add_argument('--asset-preview',action='store_true', help='Allow draft assets for preview; never use for accepted datasets')
     p.add_argument('--dry-run',action='store_true')
+    phase = p.add_mutually_exclusive_group()
+    phase.add_argument('--analysis-only', action='store_true',
+                       help='Commit initial photo analysis JSON and stop before asset selection and rendering')
+    phase.add_argument('--require-analysis', action='store_true',
+                       help='Require committed initial analysis in the scene output before production')
+    phase.add_argument('--base-render-only', action='store_true',
+                       help='Render from committed initial analysis and defer model repairs and review')
     p.add_argument('--resume-batch', action='store_true',
                    help='Explicitly reopen a stopped provider circuit; persisted usage/limits are retained')
     peek=argparse.ArgumentParser(add_help=False)
@@ -1803,7 +2129,18 @@ def main(argv=None):
     args=p.parse_args(argv)
     args.model_configs=runtime['models'] if runtime else None
     args.local_codex = bool(runtime and runtime.get('local_codex'))
+    args.local_codex_model = runtime.get('local_codex_model') if runtime else None
     args.pipeline_options=runtime['pipeline'] if runtime else {}
+    if args.retail_landmarks is not None:
+        args.retail_landmarks = args.retail_landmarks.expanduser().resolve()
+        if (not args.retail_landmarks.is_dir()
+                or args.pipeline_options.get('scene_wire_format') != 'library_layout_v1'):
+            p.error('--retail-landmarks requires an existing directory and library_layout_v1')
+    if args.photo_observations is not None:
+        args.photo_observations = args.photo_observations.expanduser().resolve()
+        if (not args.photo_observations.is_dir()
+                or args.pipeline_options.get('scene_wire_format') != 'library_layout_v1'):
+            p.error('--photo-observations requires an existing directory and library_layout_v1')
     if args.retail_optimization is not None:
         args.retail_optimization = args.retail_optimization.expanduser().resolve()
     elif runtime and runtime['pipeline'].get('retail_optimization'):
@@ -1822,6 +2159,7 @@ def main(argv=None):
             configured_ledger = known.config.expanduser().resolve().parent / configured_ledger
         args.shared_ledger_dir = configured_ledger.resolve()
     args.asset_selection_options = {}
+    args.asset_category_profile = None
     if runtime and runtime.get('asset_library', {}).get('catalog'):
         config_directory = args.config.expanduser().resolve().parent
         def configured_asset_path(value):
@@ -1835,11 +2173,12 @@ def main(argv=None):
         args.asset_auto_bind = args.asset_auto_bind or runtime['asset_library']['auto_bind']
         args.asset_selection_options = runtime['asset_library']['selection']
         args.asset_preview = args.asset_preview or runtime['asset_library']['preview']
+        args.asset_category_profile = runtime['asset_library'].get('category_profile')
     if args.asset_auto_bind and (not args.asset_catalog or args.asset_bindings):
         p.error('--asset-auto-bind requires --asset-catalog and forbids --asset-bindings')
     if not args.asset_auto_bind and bool(args.asset_catalog) != bool(args.asset_bindings):
         p.error('--asset-catalog and --asset-bindings must be supplied together unless --asset-auto-bind is used')
-    for key,low,high in [('max_edge',64,8192),('samples',1,4096),('workers',1,8),('api_workers',1,32),('render_workers',1,8),('min_free_disk_bytes',0,10**15),('max_repairs',0,5),('vision_timeout',1,7200),('render_timeout',1,14400)]:
+    for key,low,high in [('max_edge',64,8192),('samples',1,4096),('workers',1,12),('api_workers',1,32),('render_workers',1,8),('min_free_disk_bytes',0,10**15),('max_repairs',0,5),('vision_timeout',1,7200),('render_timeout',1,14400)]:
         if not low <= getattr(args,key) <= high:
             p.error(f'{key} must be {low}..{high}')
     groups=load_groups(args.groups)
@@ -1874,7 +2213,7 @@ def main(argv=None):
     if args.local_codex:
         from local_codex import identity
         identity()
-    elif args.model_configs:
+    elif args.model_configs and not args.base_render_only:
         from model_api import preflight
         try:
             preflight(args.model_configs['analysis'])
@@ -1884,7 +2223,8 @@ def main(argv=None):
                 preflight(args.model_configs['repair'])
         except (ValueError,RuntimeError) as exc:
             p.error(str(exc))
-    args.blender=discover_blender(args.blender)
+    if not args.analysis_only:
+        args.blender=discover_blender(args.blender)
     hashes=pipeline_hashes()
     try:
         return coordinate(groups, args, hashes)

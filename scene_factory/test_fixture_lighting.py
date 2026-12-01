@@ -79,6 +79,52 @@ class FixtureLightingTests(unittest.TestCase):
             self.assertEqual(emitter['confidence'], 0)
             self.assertAlmostEqual(emitter['energy_w'], 250)
 
+    def test_retail_strip_that_crosses_wall_turns_without_adding_power(self):
+        from retail_lighting import prepare_ceiling_lights
+        from mathutils import Vector
+
+        scene = bpy.context.scene
+        lamp = self.add_light('WallStrip', [-1.76, 3, 2.88], [-1.76, 3, 1.88],
+                              100, [1, .97, .94], 1.6, 'RECTANGLE', .063)
+        lamp.rotation_euler = (0, 0, 0)
+        lamp['lighting_source'] = 'photo_interpretation_unmeasured'
+        bpy.context.view_layer.update()
+        soft = None
+        try:
+            rows = prepare_ceiling_lights(scene, {'width': 4, 'depth': 8, 'height': 3},
+                                          {'front_wall': True, 'omit_surfaces': []}, [])
+            self.assertEqual(len(rows), 1)
+            row = rows[0]
+            soft = scene.objects[row['diffuse']['object']]
+            self.assertEqual(row['rotation_about_aim_degrees'], 90)
+            self.assertFalse(row['wall_intersection_remaining'])
+            self.assertAlmostEqual(lamp.data.energy + soft.data.energy, 100, places=4)
+            self.assertAlmostEqual(soft.data.specular_factor, 0)
+            axis = lamp.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+            self.assertLess((axis - Vector((0, 0, -1))).length, 1e-6)
+            lamp.data.energy *= .5
+            bpy.context.view_layer.update()
+            self.assertAlmostEqual(lamp.data.energy + soft.data.energy, 50, places=4)
+        finally:
+            for obj in (lamp, soft):
+                if obj is not None:
+                    data = obj.data
+                    bpy.data.objects.remove(obj, do_unlink=True)
+                    bpy.data.lights.remove(data)
+
+    def test_case_meter_requires_a_narrow_line_along_the_cabinet(self):
+        import numpy as np
+        from retail_lighting import measure_case_strip
+
+        corners = [[.2, .10, 3.], [.7, .10, 3.], [.8, .90, 3.], [.3, .90, 3.]]
+        rgb = np.full((200, 200, 3), .30)
+        rgb[99:102, :, :] = .98
+        self.assertLess(measure_case_strip(rgb, corners)['support'], .15)
+        for index in range(200):
+            centre = round(86 + index*.125)
+            rgb[index, centre-2:centre+3] = .98
+        self.assertGreater(measure_case_strip(rgb, corners)['support'], .85)
+
 
 if __name__ == '__main__':
     result = unittest.TextTestRunner(verbosity=2).run(

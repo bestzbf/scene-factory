@@ -15,18 +15,25 @@ from contextvars import ContextVar
 from batch import atomic_json, canonical_bytes, file_sha256, read_json
 
 _ACTIVE = ContextVar('scene_factory_local_codex', default=False)
+_MODEL = ContextVar('scene_factory_local_codex_model', default=None)
 
 
 def active():
     return _ACTIVE.get()
 
 
+def selected_model():
+    return _MODEL.get()
+
+
 @contextmanager
-def session(enabled):
+def session(enabled, model=None):
     token = _ACTIVE.set(bool(enabled))
+    model_token = _MODEL.set(model)
     try:
         yield
     finally:
+        _MODEL.reset(model_token)
         _ACTIVE.reset(token)
 
 
@@ -36,7 +43,7 @@ def identity():
         raise RuntimeError('Codex CLI not found; configure/login locally')
     result = subprocess.run([cli, '--version'], capture_output=True, text=True, timeout=15, check=True)
     return {'provider': 'codex_cli', 'executable': str(Path(cli).resolve()),
-            'version': result.stdout.strip(), 'model': 'configured_cli_default'}
+            'version': result.stdout.strip(), 'model': selected_model() or 'configured_cli_default'}
 
 
 def call_model(prompt, images, schema, output, timeout=900, effort='high', invoke=None):

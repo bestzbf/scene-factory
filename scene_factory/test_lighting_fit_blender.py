@@ -71,6 +71,27 @@ class LightingFitBlenderTests(unittest.TestCase):
         self.assertEqual(len(result['render_sha256']['a']), 64)
         self.assertEqual(result['per_view']['a']['median_absolute_error_stops'], 0)
 
+    def test_passage_light_requires_dark_photo_regions_and_an_open_floor_column(self):
+        from lighting_fit import _passage_probe
+
+        floor, = [obj for obj in self.scene.objects if obj.type=='MESH']
+        floor.name = 'Floor'
+        bpy.ops.mesh.primitive_plane_add(size=20,location=(0,0,3.2))
+        bpy.context.object.name = 'Ceiling'
+        regions = {f'{row}_{col}':-3. for row in ('upper','middle','lower')
+                   for col in ('left','center','right')}
+        view = {'id':'a'}
+        measurement = {'per_view':{'a':{'region_error_stops':regions}}}
+        emitter,record = _passage_probe(self.scene,[view],{'a':self.camera},self.tiny_view,measurement)
+        self.assertEqual(record['status'],'tested')
+        self.assertAlmostEqual(emitter.location.z,2.96,places=3)
+        self.assertEqual(emitter.data.energy,0.)
+        self.assertGreaterEqual(record['floor_hits'],2)
+        floor.name = 'FurnitureBlockingFloor'
+        missing,record = _passage_probe(self.scene,[view],{'a':self.camera},self.tiny_view,measurement)
+        self.assertIsNone(missing)
+        self.assertEqual(record['status'],'passage_geometry_unconfirmed')
+
     def test_mid_search_exception_rolls_back_light_power_and_settings(self):
         from lighting_fit import fit_rendered_lighting
         from calibrate_reference import read_display_rgb

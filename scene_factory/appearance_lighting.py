@@ -163,7 +163,8 @@ def add_fixture_faces(scene):
         if isinstance(source, bpy.types.Object):
             existing_faces.setdefault(source, []).append(face)
     for lamp in list(scene.objects):
-        if lamp.type != 'LIGHT' or lamp.data.type != 'AREA' or lamp.get('exterior_illumination_proxy'):
+        if (lamp.type != 'LIGHT' or lamp.data.type != 'AREA' or lamp.get('exterior_illumination_proxy')
+                or lamp.get('retail_diffuse_component')):
             continue
         if lamp.data.energy <= 0 or lamp.data.shape not in {'RECTANGLE', 'SQUARE', 'DISK'}:
             continue

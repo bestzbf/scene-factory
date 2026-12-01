@@ -194,7 +194,7 @@ class GroupedBatchTests(unittest.TestCase):
             name='rgb_'+view['id']+'.png'
             Image.new('RGB',(128,64),(91,103,120)).save(out/name)
             annotation='annotations_'+view['id']+'.json'
-            atomic_json(out/annotation,{'warnings':[]})
+            atomic_json(out/annotation, {'view_id': view['id'], 'camera': view['camera'], 'warnings': []})
             outputs.extend([name,annotation])
             views.append({'id':view['id'],'render':name,'annotation':annotation,
                 'width':128,'height':64,'warning_count':0})

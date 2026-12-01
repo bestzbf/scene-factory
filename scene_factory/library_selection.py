@@ -215,12 +215,62 @@ def _is_large(dims):
     return footprint >= LARGE_FOOTPRINT_M2 or (dims[2] >= LARGE_TALL_HEIGHT_M and footprint >= LARGE_TALL_FOOTPRINT_M2)
 
 
-def _settle(requests, dims, supports, room, max_shift, step=.02, protected=frozenset()):
+def _in_room(corners, room):
+    return all(-room['width']/2-1e-6 <= p[0] <= room['width']/2+1e-6 and -1e-6 <= p[1] <= room['depth']+1e-6
+               for p in corners)
+
+
+def normalize_floor_axes(layout, only=None):
+    """Swap width and depth of floor objects the model sized in world axes and then turned by 90 or 270 degrees.
+
+    Such an object sticks out of the room as given but lies wholly inside once width and depth are
+    exchanged. The yaw is never changed and no other value moves. Returns (layout, notes), a note
+    being {object_id, given_dimensions_m, used_dimensions_m} in layout order. The layout is the same
+    object when nothing is swapped and a copy otherwise. only names the objects that may be swapped:
+    the batch passes the ones a selection of the layout as given reported outside the room or
+    without an asset, so a scene that passes as given (a smaller asset, a settle shift) is never
+    touched. select_and_place itself never edits the layout it is given.
+    """
+    room, given = layout['room'], {}
+    for entry in layout['objects']:
+        if (entry['support_id'] != 'floor' or abs((entry['rotation_z_deg'] % 180) - 90) > 1e-6
+                or (only is not None and entry['id'] not in only)):
+            continue
+        width, depth, height = entry['target_dimensions_m']
+        turned = [depth, width, height]
+        if (not _in_room(_corners(entry['xy']+[0], [width, depth, height], entry['rotation_z_deg']), room)
+                and _in_room(_corners(entry['xy']+[0], turned, entry['rotation_z_deg']), room)):
+            given[entry['id']] = [width, depth, height]
+    if not given:
+        return layout, []
+    result, notes = copy.deepcopy(layout), []
+    for entry in result['objects']:
+        if entry['id'] in given:
+            width, depth, height = given[entry['id']]
+            entry['target_dimensions_m'] = [depth, width, height]
+            notes.append({'object_id': entry['id'], 'given_dimensions_m': [width, depth, height],
+                          'used_dimensions_m': [depth, width, height]})
+    return result, notes
+
+
+def _refusal(errors, unsupported):
+    """Message of the first failing layer: missing assets, then support surfaces, then geometry."""
+    if any(error['code'] == 'missing_compatible_asset' for error in errors):
+        return 'Library has no compatible assets for some requested objects'
+    if unsupported:
+        return 'Object footprint does not fit a verified support surface: ' + unsupported[0]
+    return 'Selected asset placement violates geometry constraints'
+
+
+def _settle(requests, dims, supports, room, max_shift, step=.02, protected=frozenset(), structures=(),
+            fixed_floor_z=None):
     """Find each object the nearest free spot within max_shift metres of the model's position.
 
     supports maps an object id to its measured support polygons in local metres
     and the height of the highest one. Protected (large) floor objects are placed
-    first and may move up to LARGE_SHIFT_FACTOR * max_shift, then the rest. Within each group, objects standing against a wall
+    first and may move up to LARGE_SHIFT_FACTOR * max_shift, then the rest.
+    Fixed architectural infill is placed before either group and never moved.
+    Within each group, objects standing against a wall
     (shelves, coolers) go first, tallest first, then free-standing ones, larger
     footprints first; each keeps the model's position when free. Supported
     objects follow, parent before child, protected and larger ones first. A spot
@@ -228,23 +278,30 @@ def _settle(requests, dims, supports, room, max_shift, step=.02, protected=froze
     inside the room (floor) or rests on a measured support polygon (fully, or
     with its centre on it and SUPPORT_COVERAGE of its footprint supported), and
     clear of every already placed object whose height range it shares, except
-    its own ancestors. An object whose top would reach above the ceiling has no
+    its own ancestors. Statically observed walls and columns are also occupied.
+    An object whose top would reach above the ceiling has no
     free spot. Moving a parent carries its descendants. Returns
     ({object_id: [dx, dy]}, {object_id: [x, y]}, [object ids with no free spot]).
     """
+    fixed_floor_z = fixed_floor_z or {}
     origin = {k: list(r['xy']) for k, r in requests.items()}
     xy = {k: list(r['xy']) for k, r in requests.items()}
     children = {}
     for key, req in requests.items():
         children.setdefault(req['support_id'], []).append(key)
     radius = {k: math.hypot(dims[k][0], dims[k][1])/2 for k in requests}
-    def offsets_within(limit):
-        n = int(limit/step+1e-9)
-        return sorted(((i*step, j*step) for i in range(-n, n+1) for j in range(-n, n+1)
-                       if math.hypot(i*step, j*step) <= limit+1e-9),
+    def offsets_within(limit, grid=step):
+        n = int(limit/grid+1e-9)
+        return sorted(((i*grid, j*grid) for i in range(-n, n+1) for j in range(-n, n+1)
+                       if math.hypot(i*grid, j*grid) <= limit+1e-9),
                       key=lambda o: (round(math.hypot(*o), 9), o))
     offsets = offsets_within(max_shift)
     large_offsets = offsets_within(max_shift*LARGE_SHIFT_FACTOR) if protected else offsets
+    fine_front_offsets = (offsets_within(max_shift, .01)
+                          if any(z > 0 for z in fixed_floor_z.values()) and step > .01 else None)
+    structural_bounds = [(_corners(s['center_m'],s['size_m'],s['rotation_z_deg']),
+                          s['center_m'][2]-s['size_m'][2]/2, s['center_m'][2]+s['size_m'][2]/2)
+                         for s in structures]
 
     def ancestors(key):
         found = []
@@ -254,9 +311,9 @@ def _settle(requests, dims, supports, room, max_shift, step=.02, protected=froze
 
     def z_range(key):
         chain = ancestors(key)[::-1] + [key]
-        bottom = 0.
+        bottom = fixed_floor_z.get(chain[0], 0.)
         for below, above in zip(chain, chain[1:]):
-            bottom += supports.get(below, ([], dims[below][2]))[1]
+            bottom += supports.get(below, ([], dims[below][2]))[1] + requests[above].get('clearance_m', 0)
         return bottom, bottom+dims[key][2]
 
     def corners_at(key, point):
@@ -281,6 +338,9 @@ def _settle(requests, dims, supports, room, max_shift, step=.02, protected=froze
 
     def clear(key, point, corners):
         low, high = z_range(key)
+        if any(min(high,z1)-max(low,z0) > .02 and _overlap_xy(corners, footprint, tolerance=.02)
+               for footprint, z0, z1 in structural_bounds):
+            return False
         skip = set(ancestors(key))
         for other, other_corners, other_low, other_high in placed:
             if other in skip or min(high, other_high)-max(low, other_low) <= .002:
@@ -306,7 +366,8 @@ def _settle(requests, dims, supports, room, max_shift, step=.02, protected=froze
     # wins, so a slightly taller small display cannot push a long counter aside.
     def floor_key(k):
         against_wall = wall_distance(k) <= WALL_ANCHOR_M
-        return (k not in protected, not against_wall, -round(dims[k][2], 2) if against_wall else 0.,
+        return (k not in fixed_floor_z, k not in protected, not against_wall,
+                -round(dims[k][2], 2) if against_wall else 0.,
                 -dims[k][0]*dims[k][1], k)
     order = sorted(floor, key=floor_key)
     depth_of = {k: len(ancestors(k)) for k in requests}
@@ -322,8 +383,15 @@ def _settle(requests, dims, supports, room, max_shift, step=.02, protected=froze
             # Would reach through the ceiling even on its support's highest surface.
             unplaced.append(key); continue
         chosen = None
+        allowed_offsets = (((0., 0.),) if key in fixed_floor_z else
+                           large_offsets if key in protected else offsets)
+        if (fine_front_offsets and support == 'floor' and key not in protected
+                and min(p[1] for p in corners_at(key, origin[key])) <= .25):
+            # A rigid sill can leave only a few centimetres between it and the
+            # first fixture. Search that strip more finely within the same budget.
+            allowed_offsets = fine_front_offsets
         for wanted in (('any',) if support == 'floor' else ('full', 'partial')):
-            for dx, dy in (large_offsets if key in protected else offsets):
+            for dx, dy in allowed_offsets:
                 point = [round(origin[key][0]+dx, 6), round(origin[key][1]+dy, 6)]
                 corners = corners_at(key, point)
                 # A supported object may overhang its support, but never the room.
@@ -350,11 +418,16 @@ def _settle(requests, dims, supports, room, max_shift, step=.02, protected=froze
             moves[key] = [round(dx, 6), round(dy, 6)]
     return moves, xy, unplaced
 
-def select_and_place(bundle, layout, catalog, options=None):
+def select_and_place(bundle, layout, catalog, options=None, *, observed_frames=(),
+                     fixture_styles=None, floor_style=None, axis_swaps=()):
     """Return effective canonical bundle, v1 bindings, and an auditable report.
 
     All declared objects must bind. Failed candidates are quarantined at scene
     level by the batch coordinator; a generic box is never silently rendered.
+    A blocked scene reports every failing layer at once: the objects without an
+    asset, the footprints without a support surface and the geometry violations
+    of the objects that could be placed. axis_swaps carries the notes of
+    normalize_floor_axes, recorded next to the objects they describe.
     """
     validate(bundle)
     validate_layout(layout, scene_id=bundle['scene_id'])
@@ -371,7 +444,13 @@ def select_and_place(bundle, layout, catalog, options=None):
               'appearance_match_verified':False,'visual_acceptance':False,
               'collision_method':'conservative oriented bounding boxes; parent/descendant pairs exempt'}
     selected, used = {},Counter()
-    from retail_photo_details import parametric_fixture_dimensions
+    fixture_styles = fixture_styles or {}
+    observed_frames = set(observed_frames) | set(fixture_styles)
+    stocked_shelves = {row['object_id']: row for row in layout.get('retail_details', {}).get('fixtures', [])
+                       if row['mode'] == 'shelf'}
+    swapped = {note['object_id']:note for note in axis_swaps or ()}
+    from retail_photo_details import (DOUBLE_SIDED_PEG_SHELF, ENTRANCE_CATEGORY_ALIASES, FRONT_GLAZING_ID,
+                                      GLAZING_CATEGORIES, entrance_infill, parametric_fixture_dimensions)
     index = _category_index(catalog)
     # Readiness re-hashes the model and re-validates the intake receipt. Every
     # object of one category walks the same candidate list, so one scene would
@@ -396,14 +475,20 @@ def select_and_place(bundle, layout, catalog, options=None):
     settling = options.get('settle_max_shift_m', 0.) > 0
     for identifier,req in requests.items():
         intended = 'floor' if req['support_id']=='floor' else 'table'
-        parametric_dims = parametric_fixture_dimensions(layout,identifier)
+        # An entrance frontage the model named in its own words takes the glazing path of its library name.
+        category = ENTRANCE_CATEGORY_ALIASES.get(req['category'],req['category'])
+        photo_style = fixture_styles.get(identifier)
+        parametric_dims = parametric_fixture_dimensions(layout, identifier, photo_style=photo_style)
         candidates, rejected = [],Counter()
         pool=index.get(req['category'],())
-        from retail_photo_details import GLAZING_CATEGORIES
-        if parametric_dims is not None and req['category'] in GLAZING_CATEGORIES:
+        donor_category = None
+        if parametric_dims is not None and category in GLAZING_CATEGORIES:
             # The donor is only a verified import root. The physical frontage
             # builder replaces all donor geometry before any view is rendered.
             pool=[asset for category in ('glass_display_cabinet','cabinet') for asset in index.get(category,())]
+        elif parametric_dims is not None and req['category'] == DOUBLE_SIDED_PEG_SHELF and not pool:
+            donor_category = 'shelf'
+            pool = index.get(donor_category, ())
         for asset in pool:
             if any(child['support_id']==identifier for child in requests.values()) and not asset.get('support_surfaces'):
                 rejected['no_verified_support_surfaces']+=1;continue
@@ -438,6 +523,10 @@ def select_and_place(bundle, layout, catalog, options=None):
         obj_report = {'category':req['category'],'support_id':req['support_id'],
                       'candidates_examined':len(pool),
                       'rejection_counts':dict(rejected)}
+        if category != req['category']:
+            obj_report['category_mapping'] = {'from':req['category'],'to':category}
+        if identifier in swapped and req['target_dimensions_m'] == swapped[identifier]['used_dimensions_m']:
+            obj_report['axis_normalized'] = {key:value for key,value in swapped[identifier].items() if key != 'object_id'}
         report['objects'][identifier]=obj_report
         if not candidates:
             report['errors'].append({'code':'missing_compatible_asset','object_id':identifier,
@@ -473,55 +562,138 @@ def select_and_place(bundle, layout, catalog, options=None):
                 return False
             target=req['target_dimensions_m']
             return dims[0]>target[0]*(1+FOOTPRINT_SLACK) or dims[1]>target[1]*(1+FOOTPRINT_SLACK)
+        needs_stock = identifier in stocked_shelves
+        def verified_shelf(c):
+            tiers = c[0].get('shelf_tiers_m', ())
+            return len(tiers) >= 2
+        tier_evidence_available = any(verified_shelf(c) for c in candidates)
         def rank(c):
             asset,material,scale,dims,error=c
             pair=asset['geometry_variant_id'],material
             tie=digest([options['seed'],bundle['scene_id'],identifier,*pair])
             return (capacity_short(asset,scale),footprint_overshoot(dims),
+                    needs_stock and not verified_shelf(c),
                     bool(used[pair]) if options['diversity'] else False,round(error,12),tie)
-        candidate=min(candidates,key=rank)
+        force_observed_frame = identifier in observed_frames and parametric_dims is not None
+        direct = []
+        if (parametric_dims is not None and options.get('prefer_catalog_fixture_geometry')
+                and category not in GLAZING_CATEGORIES and donor_category is None
+                and not force_observed_frame):
+            direct = [c for c in candidates if c[4] <= options['dimension_tolerance']+1e-12]
+            if needs_stock and tier_evidence_available:
+                # A good bounding box alone says nothing about usable decks.
+                # Where a safe photo-driven builder is available, reserve a
+                # native frame for geometry with measured stocking tiers.
+                direct = [c for c in direct if verified_shelf(c) and not footprint_overshoot(c[3])]
+        candidate=min(direct or candidates,key=rank)
         asset,material_id,scale,dims,error=candidate
         seed_dimensions=list(dims)
-        if parametric_dims is not None:
+        if direct:
+            obj_report.update(dimension_policy='catalog_fixture_preserved',
+                              geometry_source='external_catalog_glb')
+        elif parametric_dims is not None:
             dims=parametric_dims
             candidate=(asset,material_id,scale,dims,error)
             obj_report.update(dimension_policy='parametric_photo_detail',
                 geometry_source='shared_parametric_builder',catalog_seed_dimensions_m=seed_dimensions,
                 catalog_seed_category=asset['category'],
                 requested_dimensions_m=parametric_dims)
+            if donor_category is not None:
+                obj_report['native_asset_gap'] = req['category']
+            if needs_stock and tier_evidence_available and not force_observed_frame:
+                obj_report['geometry_selection_reason'] = 'compatible_native_shelf_tiers_unverified'
+            if force_observed_frame:
+                obj_report['geometry_selection_reason'] = 'photo_observed_frame'
+                if photo_style:
+                    obj_report['photo_style'] = photo_style
         used[(asset['geometry_variant_id'],material_id)]+=1
         selected[identifier]=candidate
         obj_report.update(asset_id=asset['asset_id'],material_variant_id=material_id,
                           uniform_scale=scale,dimensions_m=dims,relative_size_error=error,
                           scale_source=asset.get('scale_source'),status='selected')
+        if needs_stock and obj_report.get('geometry_source') != 'shared_parametric_builder':
+            obj_report['verified_shelf_tiers_m'] = [round(z*scale*asset['meters_per_unit'], 6)
+                                                  for z in asset.get('shelf_tiers_m', ())]
         if obj_report.get('dimension_policy') == 'parametric_photo_detail':
             obj_report['requested_dimensions_m']=req['target_dimensions_m']
         if intended != 'floor' and asset.get('placement') == 'floor':
             obj_report['placement_policy'] = 'portable_floor_prop_on_measured_support'
-    if report['errors']:
-        report['status']='blocked'
-        raise LibrarySelectionError('Library has no compatible assets for some requested objects',report)
+    # An object without an asset no longer ends the check here: everything that can be placed is
+    # placed, measured and tested, so one report lists missing assets, unsupported footprints and
+    # geometry violations together.
+    fixed_floor_z = {}
+    glazing = requests.get(FRONT_GLAZING_ID)
+    if (glazing and glazing['category'] == 'storefront_glazing'
+            and glazing['support_id'] == 'floor' and glazing['rotation_z_deg'] == 0
+            and FRONT_GLAZING_ID in selected
+            and report['objects'][FRONT_GLAZING_ID].get('geometry_source') == 'shared_parametric_builder'):
+        slot = entrance_infill(layout)
+        if (slot and glazing['xy'] == slot['position_m'][:2]
+                and selected[FRONT_GLAZING_ID][3] == slot['dimensions_m']):
+            fixed_floor_z[FRONT_GLAZING_ID] = slot['position_m'][2]
+            report['objects'][FRONT_GLAZING_ID]['fixed_frame_infill'] = slot
     shift = options.get('settle_max_shift_m', 0.)
+    fraction = options.get('settle_max_omitted_fraction', 0.)
+    total, backed, dropped = len(requests), set(), []
+    def placeable(key):
+        # Only an object that and whose every ancestor has an asset can be placed.
+        if key not in selected:return False
+        if key not in backed:
+            support = requests[key]['support_id']
+            if support != 'floor' and not placeable(support):return False
+            backed.add(key)
+        return True
+    if settling and fraction > 0:
+        # A small floor object without any compatible asset may be left out together with what
+        # stands on it, as long as both stay within the omitted share of the scene.
+        family = {key for key, req in requests.items() if key not in selected and req['support_id'] == 'floor'
+                  and key not in fixed_floor_z and key not in stocked_shelves
+                  and not _is_large(req['target_dimensions_m'])}
+        grew = True
+        while grew:
+            grew = False
+            for key, req in requests.items():
+                if key not in family and req['support_id'] in family:
+                    family.add(key);grew = True
+        if family and not family.intersection(stocked_shelves) and len(family) <= fraction*total+1e-9:
+            def origin(key):
+                while requests[key]['support_id'] in family:key = requests[key]['support_id']
+                return key
+            dropped = sorted(family)
+            roots = {key: origin(key) for key in dropped}
+            # Left out is not missing: their entries go, and so does the error that would have named them.
+            report['errors'] = [error for error in report['errors'] if error.get('object_id') not in family]
+            base = result['shared_scene']['base_scene']
+            base['objects'] = [entry for entry in base['objects'] if entry['id'] not in family]
+            for key in dropped:
+                requests.pop(key);entries.pop(key);selected.pop(key,None)
+                report['objects'][key].update(status='omitted', omission_reason=
+                    'no compatible asset for a small floor object; left out under settle_max_omitted_fraction'
+                    if key == roots[key] else
+                    'stands on '+roots[key]+', which was left out because it has no compatible asset')
+    active = [key for key in requests if placeable(key)]
     if settling:
         # Model layouts are estimates; selected assets can be a few cm larger
         # than the estimate. Settle with the actual selected dimensions, move
         # nothing further than the configured budget, and record every move.
-        dims = {key: selected[key][3] for key in requests}
+        dims = {key: selected[key][3] for key in active}
         # Large by the model's requested size or by the selected asset's size: an asset
-        # chosen a few cm smaller than requested must not turn a counter into an
+        # chosen a few cm smaller than requested must not turn a counter into a
         # omittable small object.
-        protected = frozenset(key for key in requests if requests[key]['support_id'] == 'floor'
+        protected = frozenset(fixed_floor_z) | frozenset(key for key in active if requests[key]['support_id'] == 'floor'
                               and (_is_large(dims[key]) or _is_large(requests[key]['target_dimensions_m'])))
         supports = {}
-        for key, (asset, _, scale, _, _) in selected.items():
+        for key in active:
+            asset, _, scale, _, _ = selected[key]
             units = asset['meters_per_unit']*scale
             surfaces = asset.get('support_surfaces', [])
             supports[key] = ([[[v*units for v in point] for point in surface['polygon_xy']] for surface in surfaces],
                              max([surface['z']*units for surface in surfaces] or [dims[key][2]]))
-        moves, settled, unplaced = _settle(requests, dims, supports, result['shared_scene']['base_scene']['room'], shift,
-                                           protected=protected)
-        requests = {key: {**req, 'xy': [round(settled[key][0], 6), round(settled[key][1], 6)]}
-                    for key, req in requests.items()}
+        moves, settled, unplaced = _settle({key: requests[key] for key in active}, dims, supports,
+            result['shared_scene']['base_scene']['room'], shift, protected=protected,
+            structures=layout.get('retail_details', {}).get('structures', []), fixed_floor_z=fixed_floor_z)
+        for key in active:
+            requests[key] = {**requests[key], 'xy': [round(settled[key][0], 6), round(settled[key][1], 6)]}
         omitted = []
         large_unplaced = sorted(key for key in unplaced if key in protected)
         # Only large objects may move past the normal budget; their descendants ride along.
@@ -530,8 +702,11 @@ def select_and_place(bundle, layout, catalog, options=None):
             # Never silently dropped: the normal checks below report its overlap or
             # bounds problem and block the scene.
             report['objects'][key]['omission_refused'] = 'large_object'
-        if (unplaced and not large_unplaced
-                and len(unplaced) <= options.get('settle_max_omitted_fraction', 0.)*len(requests)+1e-9):
+        stocked_unplaced = set(unplaced).intersection(stocked_shelves)
+        for key in stocked_unplaced:
+            report['objects'][key]['omission_refused'] = 'photo_evidenced_stocked_shelf'
+        if (unplaced and not large_unplaced and not stocked_unplaced
+                and len(unplaced)+len(dropped) <= fraction*total+1e-9):
             # Every descendant of an unplaced object is itself unplaced, so the
             # remaining support graph stays closed.
             omitted = sorted(unplaced)
@@ -542,28 +717,35 @@ def select_and_place(bundle, layout, catalog, options=None):
                 report['objects'][key].update(status='omitted',
                     omission_reason='no position free of overlaps on a measured support within the settle budget')
             moves = {key: value for key, value in moves.items() if key not in unplaced}
+            active = [key for key in active if key not in unplaced]
         report['settling'] = {'max_shift_m': shift, 'moved_objects': len(moves), 'moves_m': moves,
-                              'unresolved_objects': unplaced, 'omitted_objects': omitted,
+                              'unresolved_objects': unplaced, 'omitted_objects': sorted(omitted + dropped),
                               'large_objects': sorted(protected), 'large_objects_unplaced': large_unplaced,
                               'large_object_max_shift_m': shift*LARGE_SHIFT_FACTOR,
                               'large_objects_moved_beyond_budget': [key for key in far if key in moves],
-                              'max_omitted_fraction': options.get('settle_max_omitted_fraction', 0.),
+                              'max_omitted_fraction': fraction,
                               'support_coverage_min': SUPPORT_COVERAGE,
                               'method': 'nearest free spot per object within the budget; large floor objects first and '
                                         'never omitted; children rest on measured support surfaces; categories, sizes '
                                         'and yaw unchanged'}
-    resolved,visiting={},set()
+    resolved,visiting,failed={},set(),set()
+    unsupported=[]
     def resolve(identifier):
         if identifier in resolved:return resolved[identifier]
+        if identifier in failed:return None
         if identifier in visiting:raise ValueError('Library support graph has a cycle')
         if identifier not in requests:raise ValueError('Unknown support instance '+identifier)
         visiting.add(identifier)
         req=requests[identifier]
         asset,material_id,scale,dims,error=selected[identifier]
-        z=0.
+        z=fixed_floor_z.get(identifier, 0.)
         if req['support_id']!='floor':
             parent_id=req['support_id']
             parent=resolve(parent_id)
+            if parent is None:
+                # Nothing can stand on an object that could not be placed.
+                failed.add(identifier);visiting.remove(identifier)
+                return None
             parent_asset,_,parent_scale,_,_=selected[parent_id]
             parent_req=requests[parent_id]
             child_corners=_corners(req['xy']+[0],dims,req['rotation_z_deg'])
@@ -584,9 +766,11 @@ def select_and_place(bundle, layout, catalog, options=None):
                 surfaces=[surface]
                 report['objects'][identifier]['support_coverage']=round(coverage,4)
             if not surfaces:
+                # Recorded and left unplaced; the rest of the scene is still placed and checked.
                 report['errors'].append({'code':'no_verified_support_surface','object_id':identifier,
                                          'support_id':parent_id})
-                raise ValueError('Object footprint does not fit a verified support surface: '+identifier)
+                unsupported.append(identifier);failed.add(identifier);visiting.remove(identifier)
+                return None
             surface=max(surfaces,key=lambda s:s['z'])
             z=parent[2]+surface['z']*units
             report['objects'][identifier]['surface_id']=surface['id']
@@ -600,14 +784,16 @@ def select_and_place(bundle, layout, catalog, options=None):
         visiting.remove(identifier)
         return position
     try:
-        for identifier in requests:resolve(identifier)
+        for identifier in active:resolve(identifier)
     except (ValueError,KeyError,TypeError) as exc:
         report['status']='blocked'
         if not report['errors']:report['errors'].append({'code':'invalid_support_graph','message':str(exc)})
         raise LibrarySelectionError(str(exc),report) from None
     room=result['shared_scene']['base_scene']['room']
     footprints={}
-    for identifier,entry in entries.items():
+    placed=[identifier for identifier in entries if identifier in resolved]
+    for identifier in placed:
+        entry=entries[identifier]
         corners=_corners(entry['position'],entry['dimensions'],entry['rotation_z_deg'])
         footprints[identifier]=corners
         if (any(p[0]<-room['width']/2-1e-6 or p[0]>room['width']/2+1e-6
@@ -619,7 +805,7 @@ def select_and_place(bundle, layout, catalog, options=None):
         while requests[identifier]['support_id']!='floor':
             identifier=requests[identifier]['support_id'];values.add(identifier)
         return values
-    keys=sorted(entries)
+    keys=sorted(resolved)
     for i,left in enumerate(keys):
         for right in keys[i+1:]:
             if left in ancestors(right) or right in ancestors(left):continue
@@ -631,14 +817,15 @@ def select_and_place(bundle, layout, catalog, options=None):
         center=structure['center_m'];size=structure['size_m']
         corners=_corners(center,size,structure['rotation_z_deg'])
         bottom,top=center[2]-size[2]/2,center[2]+size[2]/2
-        for identifier,entry in entries.items():
+        for identifier in placed:
+            entry=entries[identifier]
             overlap=min(top,entry['position'][2]+entry['dimensions'][2])-max(bottom,entry['position'][2])
             if overlap>.02 and _overlap_xy(corners,footprints[identifier],tolerance=.02):
                 report['errors'].append({'code':'asset_structure_overlap','object_id':identifier,
                                          'structure_id':structure['id']})
     if report['errors']:
         report['status']='blocked'
-        raise LibrarySelectionError('Selected asset placement violates geometry constraints',report)
+        raise LibrarySelectionError(_refusal(report['errors'],unsupported),report)
     bindings={'schema_version':1,'instances':[]}
     for identifier,(asset,material_id,scale,_,_) in selected.items():
         bindings['instances'].append({'object_id':identifier,'asset_id':asset['asset_id'],
@@ -651,5 +838,27 @@ def select_and_place(bundle, layout, catalog, options=None):
     report.update(status='passed',bound_objects=len(selected),fallback_objects=0,
                   omitted_objects=len(report.get('settling',{}).get('omitted_objects',[])),
                   effective_bundle_sha256=digest(result),options=options)
+    if floor_style:
+        report['photo_floor_style'] = floor_style
     return result,bindings,report
+
+
+def preserved_fixtures(report, bundle, layout, bindings):
+    """Check that the selection decision belongs to these renderer inputs."""
+    if (report.get('status') != 'passed' or report.get('scene_id') != bundle['scene_id'] or
+            report.get('layout_sha256') != digest(layout) or
+            report.get('effective_bundle_sha256') != digest(bundle)):
+        raise ValueError('Retail fixture selection does not match the scene bundle or layout')
+    bound = {b['object_id']: b['asset_id'] for b in bindings['instances']}
+    eligible = {s['object_id'] for s in layout.get('retail_details', {}).get('fixtures', [])
+                if s['mode'] in ('shelf', 'fridge')}
+    result = set()
+    for identifier, item in report['objects'].items():
+        if item.get('dimension_policy') != 'catalog_fixture_preserved' or item.get('status') != 'selected':
+            continue
+        if (identifier not in eligible or identifier not in bound or bound[identifier] != item['asset_id']
+                or not report.get('options', {}).get('prefer_catalog_fixture_geometry')):
+            raise ValueError('Cannot preserve unverified catalog fixture: '+identifier)
+        result.add(identifier)
+    return result
 

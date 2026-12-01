@@ -101,6 +101,8 @@ class RealPreflightRecoveryTests(unittest.TestCase):
                     cameras = [copy.deepcopy(v['camera']) for v in bundle['views']]
                     cameras[0]['position'][0] = bundle['shared_scene']['base_scene']['room']['width'] / 2
                     bundle['views'] = [{**view, 'camera': camera} for view, camera in zip(views, cameras)]
+                    bundle['shared_scene']['base_scene']['camera'] = {
+                        key: copy.deepcopy(cameras[0][key]) for key in ('position', 'target', 'lens_mm')}
                     bundle['shared_scene']['image'] = {'width': views[0]['width'], 'height': views[0]['height'], 'source_id': views[0]['id']}
                     atomic_json(output, bundle)
                     atomic_json(output.parent / 'analysis_provenance.json', {'manual_scene_seed': False,
@@ -135,8 +137,15 @@ class RealPreflightRecoveryTests(unittest.TestCase):
                 self.assertGreater(compaction['encoded_arrays'], 0)
                 self.assertEqual(bundle['shared_scene']['custom_objects'],
                                  native_bundle['shared_scene']['custom_objects'])
-                self.assertEqual(records[1]['images'], [digest for v, original in zip(bundle['views'], originals)
-                                                       for digest in (original, file_sha256(last / ('rgb_' + v['id'] + '.png')))])
+                review_inputs = read_json(last / 'review_provenance.json')['model_image_inputs']
+                self.assertEqual([item['view_id'] for item in review_inputs], [v['id'] for v in bundle['views']])
+                for item in review_inputs:
+                    render = last / f'rgb_{item["view_id"]}.png'
+                    self.assertEqual(item['render_sha256'], file_sha256(render))
+                    self.assertEqual(item['model_input_dimensions_px'], [64, 48])
+                    self.assertEqual(item['model_input_sha256'], file_sha256(item['model_input_path']))
+                self.assertEqual(records[1]['images'], [digest for item, original in zip(review_inputs, originals)
+                                                       for digest in (original, item['model_input_sha256'])])
                 self.assertEqual(records[1]['model'], 'fixture-review')
                 self.assertTrue((last / 'review_provenance.json').is_file())
                 self.assertEqual([h['iteration'] for h in result['history']], [1])

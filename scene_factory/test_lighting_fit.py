@@ -161,6 +161,25 @@ class LightingFitTests(unittest.TestCase):
         candidate['measurement']['per_view']['b']['loss'] = 1.
         self.assertEqual(select_feasible_lighting_candidate([candidate], original), 0)
 
+    def test_boundary_fallback_can_retain_a_different_exposure_at_the_same_power(self):
+        def measured(ev, left, right, severe=()):
+            return {'multipliers': {'interior': 1.}, 'correction_ev': ev,
+                    'measurement': {'loss': (left+right)/2, 'per_view': {
+                        'left': {'loss': left, 'severe_residual_region_ids': list(severe)},
+                        'right': {'loss': right}}}}
+
+        original = measured(0., 2., 1.)
+        saturated = measured(1.5, .35, 1.15, ['lower_left'])
+        dark_area_improved = measured(.75, .65, .95)
+        brighter_with_regression = measured(1.25, .40, 1.1)
+        baseline = {**saturated, '_initial_exposure_variant': original,
+                    '_exposure_variants': [saturated, original, dark_area_improved,
+                                           brighter_with_regression]}
+        index, reason = select_lighting_candidate_fail_closed([baseline])
+        self.assertEqual(index, 0)
+        self.assertEqual(reason['fallback_selection']['exposure_correction_ev'], .75)
+        self.assertEqual(reason['fallback_selection']['selected_loss'], .8)
+
     def test_fallback_requires_two_percent_improvement_and_complete_finite_measurement(self):
         original = {'measurement': {'loss': 1., 'per_view': {'front': {'loss': 1.}}}}
         candidate = {'multipliers': {'interior': 1.}, 'correction_ev': .5,

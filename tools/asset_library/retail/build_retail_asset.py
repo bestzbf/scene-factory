@@ -54,6 +54,11 @@ PALETTE = {
     'green_accent': ((0.1, 0.45, 0.2), 0.0, 0.45), 'yellow_accent': ((0.9, 0.7, 0.08), 0.0, 0.45),
     'water_plastic': ((0.55, 0.72, 0.85), 0.0, 0.15), 'cap_blue': ((0.1, 0.3, 0.75), 0.0, 0.4),
     'cooler_interior': ((0.9, 0.92, 0.94), 0.0, 0.3), 'fire_red': ((0.75, 0.05, 0.04), 0.1, 0.3),
+    'pack_amber': ((0.76, 0.32, 0.11), 0.0, 0.31),
+    'pack_lilac': ((0.45, 0.31, 0.48), 0.0, 0.32),
+    'pack_sand': ((0.67, 0.58, 0.44), 0.0, 0.32),
+    'pack_teal': ((0.21, 0.39, 0.42), 0.0, 0.32),
+    'cap_green': ((0.05, 0.35, 0.17), 0.0, 0.34),
 }
 
 
@@ -339,6 +344,27 @@ def shelving(bay_dividers):
 
 
 def wall_shelf():
+    if P.get('single_sided'):
+        frame = P.get('frame', 'dark_metal')
+        board = P.get('board', 'shelf_board')
+        trim = P.get('trim', frame)
+        upright = min(0.032, W * 0.07, D * 0.09)
+        plinth = min(0.085, H * 0.16)
+        box(-W / 2, -D / 2, 0, W / 2, D / 2, plinth, frame)
+        box(-W / 2, D / 2 - upright, plinth, W / 2, D / 2, H, frame)
+        half = W / 2
+        edges = np.linspace(-half, half, max(1, round(W / 0.95)) + 1)
+        levels = max(2, min(7, round(H / 0.34)))
+        ceiling = H - min(0.024, H * 0.06)
+        for a, b in zip(edges[:-1], edges[1:]):
+            box(a, D / 2 - upright * 2, plinth, a + upright, D / 2, H, frame)
+            stocked_bay(a + upright, b, -D / 2, D - upright, plinth, ceiling,
+                        levels, board, stocked=P.get('stocked', True))
+        box(half - upright, D / 2 - upright * 2, plinth, half, D / 2, H, frame)
+        for z in np.linspace(plinth, ceiling, levels + 1)[:-1]:
+            box(-half, -D / 2, z, half, -D / 2 + upright, z + min(0.018, H * 0.04), trim)
+        box(-half, -D / 2, ceiling, half, D / 2, H, board)
+        return
     shelving(bay_dividers=True)
 
 
@@ -469,6 +495,16 @@ def stacked_cartons():
         box(-W / 2, -D / 2, 0, W / 2, D / 2, H, 'cardboard', tile=(0.0, 0.0, 1.0, 0.4), top_uv=(0.0, 0.0, 1.0, 1.0))
     else:
         box(-W / 2, -D / 2, 0, W / 2, D / 2, H, 'products', atlas_tile())
+    if P.get('shipping_label'):
+        # Recess the print into a thin label on the carton side, away from its load surface.
+        x0, x1 = -W * 0.32, -W * 0.02
+        z0, z1 = H * 0.47, H * 0.69
+        y = -D / 2
+        box(x0, y - 0.0006, z0, x1, y, z1, 'white_plastic')
+        for i in (0, 1, 3, 4, 7, 9, 10, 13):
+            x = x0 + (x1 - x0) * (0.12 + 0.05 * i)
+            box(x, y - 0.0011, z0 + (z1 - z0) * 0.20, x + (x1 - x0) * 0.023,
+                y - 0.0006, z0 + (z1 - z0) * 0.66, 'black_plastic')
 
 
 def flat_top(x0, y0, x1, y1, z, mat):
@@ -491,6 +527,30 @@ def bottle_multipack():
             cylinder(cx, cy, 0.01, r, H - 0.04, 'water_plastic', 12)
             cylinder(cx, cy, H - 0.035, r * 0.35, 0.03, 'cap_blue', 8)
     box(-W / 2, -D / 2, H - 0.004, W / 2, D / 2, H, 'water_plastic')          # shrink-wrap top
+
+
+def stacked_drink_cases():
+    """Trayed packs with separate bottle bodies, necks, labels and caps."""
+    cols, rows = int(P.get('cols', 4)), int(P.get('rows', 3))
+    layers = int(P.get('layers', 1))
+    cell_w, cell_d, cell_h = W / cols, D / rows, H / layers
+    radius = min(cell_w, cell_d) * 0.45
+    tray = min(0.024, cell_h * 0.12)
+    cap = P.get('cap', 'cap_blue')
+    body = P.get('body', 'water_plastic')
+    for level in range(layers):
+        z = level * cell_h
+        box(-W / 2, -D / 2, z, W / 2, D / 2, z + tray, 'cardboard')
+        for row in range(rows):
+            y = -D / 2 + (row + 0.5) * cell_d
+            for col in range(cols):
+                x = -W / 2 + (col + 0.5) * cell_w
+                cylinder(x, y, z + tray, radius * 0.92, cell_h * 0.26 - tray, body, 16)
+                cylinder(x, y, z + cell_h * 0.25, radius, cell_h * 0.26, 'products', 16, atlas_tile(col % 3))
+                cylinder(x, y, z + cell_h * 0.50, radius * 0.92, cell_h * 0.24, body, 16)
+                cylinder(x, y, z + cell_h * 0.73, radius * 0.67, cell_h * 0.12, body, 16)
+                cylinder(x, y, z + cell_h * 0.84, radius * 0.36, cell_h * 0.10, body, 12)
+                cylinder(x, y, z + cell_h * 0.93, radius * 0.41, cell_h * 0.07, cap, 12)
 
 
 def bottle():
@@ -605,6 +665,81 @@ def wire_rack():
     stocked_bay(-W / 2 + 0.02, W / 2 - 0.02, -D / 2, D, 0.12, H - 0.02, tiers, 'chrome', -1, True)
 
 
+def wire_tray_rack():
+    """Open wire trays with separate rods, uprights and low retaining rails."""
+    frame = P.get('frame', 'dark_metal')
+    bar = min(0.017, W * 0.065, D * 0.065)
+    rod = min(0.006, bar * 0.50)
+    for x in (-W / 2, W / 2 - bar):
+        for y in (-D / 2, D / 2 - bar):
+            box(x, y, 0, x + bar, y + bar, H, frame)
+    levels = max(2, min(6, round(H / 0.25)))
+    base = min(0.10, H * 0.15)
+    gap = (H - base) / levels
+    for index in range(levels):
+        z = base + index * gap
+        for y in (-D / 2, D / 2 - bar):
+            box(-W / 2, y, z, W / 2, y + bar, z + bar, frame)
+        for x in np.linspace(-W / 2 + bar, W / 2 - bar, max(2, math.ceil(W / 0.025))):
+            box(x - rod / 2, -D / 2 + bar, z + bar - rod, x + rod / 2, D / 2 - bar, z + bar, frame)
+        front = -D / 2 + bar
+        if P.get('stocked', True):
+            stock_level(-W / 2 + bar, W / 2 - bar, front, D / 2 - bar,
+                        z + bar, gap - bar - 0.015, front_gap=0.006)
+    if P.get('top_deck'):
+        box(-W / 2, -D / 2, H - bar, W / 2, D / 2, H, P.get('board', 'shelf_board'))
+
+
+def merchandise_rack():
+    """Open decks with space above each tier for scene-specific merchandise."""
+    style = P['style']
+    frame = P['frame']
+    bar = min(.021, D*.095)
+    depth = D/2
+    width = W/2
+    for x in (-width, width-bar):
+        for y in (-depth, depth-bar):
+            box(x, y, 0, x+bar, y+bar, H, frame)
+    if style == 'wall':
+        box(-width+bar, depth-bar, .025, width-bar, depth, H, P.get('board', frame))
+    levels = max(2, min(P['levels'], math.floor((H-.035)/.168)))
+    bottom = max(.035, min(.115, H*.11))
+    pitch = (H-bottom-.022)/levels
+    for index in range(levels):
+        z = bottom + index*pitch
+        inset = min(depth*.28, index*.013) if style == 'stepped' else 0
+        front = -depth+bar+inset
+        box(-width+bar, front, z-.011, width-bar, depth-bar, z, P.get('board', frame))
+        box(-width+bar, front-.008, z-.014, width-bar, front, z+.009, frame)
+        if style == 'wire':
+            for x in (-width+bar, width-bar-.006):
+                box(x, front, z, x+.006, depth-bar, z+.040, frame)
+            for x in np.linspace(-width+2*bar, width-2*bar, max(2, math.ceil(W/.060))):
+                box(x-.002, front-.007, z, x+.002, front-.003, z+.033, frame)
+            box(-width+bar, front-.008, z+.030, width-bar, front-.003, z+.035, frame)
+
+
+def cardboard_display():
+    """Die-cut countertop or floor display with shallow product trays."""
+    wall = min(0.018, W * 0.08, D * 0.08, H * 0.04)
+    ink = P.get('print', 'red_accent')
+    levels = max(2, min(5, round(H / 0.28)))
+    box(-W / 2, -D / 2, 0, W / 2, D / 2, H * 0.12, 'cardboard')
+    box(-W / 2, D / 2 - wall, 0, W / 2, D / 2, H, ink)
+    for x in (-W / 2, W / 2 - wall):
+        box(x, -D / 2, 0, x + wall, D / 2 - wall, H * 0.63, ink)
+        box(x, D / 2 - D * 0.27, H * 0.63, x + wall, D / 2 - wall, H * 0.92, ink)
+    gap = H * 0.80 / levels
+    for index in range(levels):
+        z = H * 0.10 + index * gap
+        front = -D / 2 + index * D * 0.10
+        box(-W / 2 + wall, front, z, W / 2 - wall, D / 2 - wall, z + wall, 'cardboard')
+        stock_level(-W / 2 + wall, W / 2 - wall, front + wall, D / 2 - wall,
+                    z + wall, gap - wall)
+        box(-W / 2 + wall, front, z + wall, W / 2 - wall, front + wall,
+            z + wall + min(0.065, gap * 0.26), 'products', atlas_tile(index))
+
+
 def countertop_display():
     """Stepped merchandise display: side panels, back panel and stocked steps (counter or floor)."""
     steps = int(P.get('steps', 3 if H < 0.8 else 4))
@@ -669,6 +804,35 @@ def sink():
     box(W / 2 - basin_w - 0.02, -D / 2, H - 0.04, W / 2 - 0.02, -D / 2 + 0.04, H, 'chrome')
     box(W / 2 - basin_w - 0.02, D / 2 - 0.04, H - 0.04, W / 2 - 0.02, D / 2, H, 'chrome')
     box(W / 2 - basin_w - 0.02, -D / 2 + 0.04, H - 0.2, W / 2 - 0.02, D / 2 - 0.04, H - 0.18, 'grey_metal')
+
+
+def single_basin_cabinet():
+    """Compact store sink with a recessed basin and a separate countertop."""
+    front, back = -D/2, D/2
+    rim = H-.105
+    bottom = rim-.155
+    left, right = -W*.24, W*.34
+    near, far = front+.053, back-.102
+    top = 'chrome'
+    body = P.get('body', 'shelf_board')
+    box(-W/2+.019,front+.032,0,W/2-.019,back,.092,'dark_metal')
+    box(-W/2,front+.022,.088,W/2,back,bottom-.012,body)
+    for x0, x1, y0, y1 in (
+        (-W/2,left,front,back), (right,W/2,front,back),
+        (left,right,front,near), (left,right,far,back),
+    ):
+        box(x0,y0,bottom-.012,x1,y1,rim-.023,body)
+        box(x0,y0,rim-.023,x1,y1,rim,top)
+    box(left,near,bottom-.012,right,far,bottom,top)
+    for x0,x1 in ((-W/2+.011,-.004),(.004,W/2-.011)):
+        box(x0,front+.001,.102,x1,front+.023,rim-.038,body)
+        x = x1-.045
+        box(x-.007,front, rim-.224,x+.007,front+.006,rim-.128,'dark_metal')
+    cx = (left+right)/2
+    cylinder(cx,(near+far)/2,bottom,.016,.003,'dark_metal')
+    tap_y = back-.058
+    cylinder(cx,tap_y,rim,.016,H-rim,top)
+    box(cx-.011,tap_y-.091,H-.025,cx+.011,tap_y,H-.005,top)
 
 
 def tub():
@@ -745,19 +909,64 @@ def cushion():
     box(-W / 2, -D / 2, 0, W / 2, D / 2, H, P.get('colour', 'blue_accent'))
 
 
+def padded_pack(z, height, colour):
+    """Folded merchandise in a pouch with bevelled corners and a printed band."""
+    rings = []
+    index = material(colour)
+    for level, width, depth in ((0, .92, .88), (.18, .99, .98), (.42, 1, 1),
+                                 (.69, 1, 1), (.88, .98, .96), (1, .91, .87)):
+        x, y = W * width / 2, D * depth / 2
+        radius = min(x, y) * .22
+        points = ((-x + radius, -y), (x - radius, -y), (x, -y + radius), (x, y - radius),
+                  (x - radius, y), (-x + radius, y), (-x, y - radius), (-x, -y + radius))
+        rings.append([MESH.verts.new((px, py, z + height * level)) for px, py in points])
+    for lower, upper in zip(rings, rings[1:]):
+        for i in range(8):
+            j = (i + 1) % 8
+            face = MESH.faces.new((lower[i], lower[j], upper[j], upper[i]))
+            face.material_index = index
+    for ends in (rings[0][::-1], rings[-1]):
+        MESH.faces.new(ends).material_index = index
+    seam_depth = min(0.005, D * .055)
+    box(-W * .37, -D / 2 - seam_depth, z + height * .45, W * .37, -D / 2,
+        z + height * .65, 'products', atlas_tile())
+
+
+def padded_pack_stack():
+    count = int(P.get('layers', 2))
+    choices = P.get('colours', ['pack_amber', 'pack_sand', 'pack_lilac'])
+    for layer in range(count):
+        padded_pack(H * layer / count, H / count, choices[layer % len(choices)])
+
+
+def door_mat():
+    border = min(0.041, W * 0.10, D * 0.10)
+    box(-W / 2, -D / 2, 0, W / 2, D / 2, H * 0.72, 'rubber')
+    body = P.get('body', 'dark_metal')
+    box(-W / 2 + border, -D / 2 + border, H * 0.72, W / 2 - border, D / 2 - border, H * 0.91, body)
+    for x in np.linspace(-W / 2 + 2 * border, W / 2 - 2 * border, max(3, round(W / 0.045))):
+        strip = min(0.008, border * 0.44)
+        box(x - strip / 2, -D / 2 + border, H * 0.91, x + strip / 2, D / 2 - border, H, 'rubber')
+
+
 ARCHETYPES = {
     'wall_shelf': wall_shelf, 'gondola': gondola, 'glass_door_cooler': glass_door_cooler,
     'open_cooler': open_cooler, 'chest_freezer': chest_freezer, 'checkout_counter': checkout_counter,
     'display_counter': display_counter, 'tobacco_cabinet': tobacco_cabinet, 'storage_cabinet': storage_cabinet,
-    'carton': stacked_cartons, 'bottle_multipack': bottle_multipack, 'bottle': bottle, 'can': can,
+    'carton': stacked_cartons, 'bottle_multipack': bottle_multipack, 'drink_cases': stacked_drink_cases,
+    'bottle': bottle, 'can': can,
     'cup_noodle': cup_noodle, 'snack_bag': snack_bag, 'water_jug': water_jug, 'pos_terminal': pos_terminal,
     'payment_terminal': payment_terminal, 'barcode_scanner': barcode_scanner, 'monitor': monitor,
     'scale': scale, 'basket': basket, 'basket_stack': basket_stack, 'plastic_crate': plastic_crate,
-    'wire_rack': wire_rack, 'countertop_display': countertop_display, 'produce_display': produce_display,
+    'merchandise_rack': merchandise_rack,
+    'wire_rack': wire_rack, 'wire_tray_rack': wire_tray_rack, 'cardboard_display': cardboard_display,
+    'countertop_display': countertop_display, 'produce_display': produce_display,
     'water_dispenser': water_dispenser, 'fire_extinguisher': fire_extinguisher, 'bin': bin_, 'kiosk': kiosk,
     'appliance': lambda: appliance_box(P.get('colour', 'white_plastic'), P.get('window', True)),
-    'sink': sink, 'tub': tub, 'sack': sack, 'plant': plant, 'flask': flask, 'fan': fan, 'mop': mop,
+    'sink': sink, 'single_basin_cabinet': single_basin_cabinet,
+    'tub': tub, 'sack': sack, 'plant': plant, 'flask': flask, 'fan': fan, 'mop': mop,
     'ladder': ladder, 'desk': desk, 'cushion': cushion, 'cooler_box': cooler_box,
+    'padded_pack': padded_pack_stack, 'door_mat': door_mat,
 }
 
 ARCHETYPES[SPEC['archetype']]()

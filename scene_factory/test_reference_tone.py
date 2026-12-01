@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from reference_tone import choose_shared_exposure, compute_stats, compare_spatial_stats
+from reference_tone import choose_retail_display, choose_shared_exposure, compute_stats, compare_spatial_stats
 
 
 def stats(values):
@@ -93,6 +93,20 @@ class ReferenceToneTests(unittest.TestCase):
         reference['a']['pixel_count'] = 10000000
         reference['b']['pixel_count'] = 100
         self.assertEqual(choose_shared_exposure(candidates, reference)['correction_ev'], 0)
+
+    def test_retail_look_meters_tails_and_rejects_major_view_regression(self):
+        def tonal(shadow, highlight):
+            return {**stats([.24, .37, .52]), 'tail_quantiles': {'p10': shadow, 'p95': highlight}}
+
+        originals = {'a': tonal(.085, .74), 'b': tonal(.085, .74)}
+        high = {'ev': 0, 'views': {'a': tonal(.029, .96), 'b': tonal(.060, .81)}}
+        flat = {'ev': 0, 'views': {'a': tonal(.078, .75), 'b': tonal(.18, .70)}}
+        neutral = {'ev': 0, 'views': {'a': tonal(.071, .76), 'b': tonal(.079, .76)}}
+        look, report, detail = choose_retail_display(
+            {'high': [high], 'flat': [flat], 'neutral': [neutral]}, originals)
+        self.assertEqual(look, 'neutral')
+        self.assertEqual(report['correction_ev'], 0)
+        self.assertEqual(detail['presets'][1]['regressed_views'], ['b'])
 
     def test_window_highlight_and_black_tail_do_not_dominate(self):
         reference = np.full((10, 10, 3), 128, dtype=np.uint8)

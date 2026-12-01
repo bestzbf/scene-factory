@@ -1,5 +1,11 @@
 # One photo group → one shared Blender scene
 
+## Camera and layout evidence
+
+`pipeline.camera_anchors` is off by default, including in the retail production profile. With it enabled, the initial analysis and visual repair can request correspondences between visible corners in the photographs and shared object geometry. After asset selection, the bounded solver checks reprojection against all retained high-confidence observations for that view. It updates the camera only when the fit improves the residual and clears the absolute error and bounds checks. A skipped or rejected fit keeps the input camera. The batch writes the decision and any trial residuals to `camera_alignment.json`. These residuals are measured against model-estimated points. Independent photo review is still required.
+
+A replay of a saved layout or `.blend` uses the original scene's geometry and camera evidence. Report it separately from a fresh analysis of the photographs.
+
 ## Automatic grouped batch entry point
 
 `batch_multiview.py` accepts original photos grouped by physical scene. It does not accept manual scene seeds. Camera directions, metric estimates, furniture placement, crops and lights are inferred automatically. The caller only groups images that belong to the same scene; automatic scene clustering is not implemented.

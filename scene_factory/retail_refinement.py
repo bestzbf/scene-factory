@@ -182,7 +182,8 @@ def _materials(atlas_path):
     return print_mat, [material('RetailRefine_Body_'+str(i), c, .4, 0) for i,c in enumerate(colors)], material('RetailRefine_Cap',(.85,.81,.69),.3,.25)
 
 
-def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_top_origin=False):
+def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_top_origin=False, *,
+          max_facings=4, item=None, allow_yaw=True):
     """Every replacement stays in the original unit's bounding box."""
     printed, bodies, cap = mats
     w,d,h = [hi[i]-lo[i] for i in range(3)]
@@ -190,51 +191,73 @@ def _unit(builder, lo, hi, kind, rng, mats, facing=-1, tile_indices=None, atlas_
     x,y,z = (lo[0]+hi[0])/2, (lo[1]+hi[1])/2, lo[2]
     # Narrow facings remain separate products; wider catalog blocks become
     # multiple facings, with bounded, deterministic variation in height.
-    count = max(1, min(4, round(w / (.075 if kind == 'beverage' else .11))))
+    count = max(1, min(max_facings, round(w / (.075 if kind == 'beverage' else .11))))
     for i in range(count):
         a = lo[0]+(i+.5)*w/count; uw=w/count*.90; uh=h*rng.uniform(.90,1)
-        body = rng.choice(bodies); face_start=len(builder.faces); vertex_start=len(builder.vertices)
+        body = bodies[item.body] if item is not None else rng.choice(bodies)
+        face_start, vertex_start = len(builder.faces),len(builder.vertices)
+        package_depth = d
+        angle = math.radians(item.yaw) if item is not None and allow_yaw else 0.
+        if angle:
+            # Shrink the unrotated rectangle so the finished product stays
+            # inside the slot measured by the native deck support check.
+            cos_yaw, sin_yaw = abs(math.cos(angle)),abs(math.sin(angle))
+            factor = min(uw/(uw*cos_yaw+d*sin_yaw), d/(uw*sin_yaw+d*cos_yaw))
+            uw, package_depth = uw*factor,d*factor
         if kind == 'cup':
-            builder.cup(a,y,z,min(uw,d*.85)/2,uh,body,printed)
+            builder.cup(a,y,z,min(uw,package_depth*.85)/2,uh,body,printed)
+        elif kind == 'can' and item is not None:
+            builder.can(a,y,z,min(uw,package_depth*.85)/2,uh,printed,cap,cap)
         elif kind in ('beverage','can') or (kind in ('mixed','household') and rng.random()<.35):
-            r=min(uw,d*.85)/2
+            r=min(uw,package_depth*.85)/2
             builder.bottle(a,y,z,r,uh,body,printed,cap,jar=kind=='can' or uh<r*3.5)
         elif kind == 'snack' or (kind=='mixed' and rng.random()<.55):
-            builder.pouch(a,y-d*.0798,z,uw,d*.84,uh,body,printed,'-Y')
+            builder.pouch(a,y-package_depth*.0798,z,uw,package_depth*.84,uh,body,printed,'-Y')
             # Both package faces carry print, including reverse aisle views.
             builder.indices[face_start+1]=builder.materials.index(printed)
             builder.uvs[face_start+1]=[(0,.55),(.06,1),(.94,1),(1,.55),(.94,0),(.06,0)]
         else:
-            builder.box((a,y,z+uh/2),(uw,d*.88,uh),body,printed,('-Y','+Y','-X','+X'))
+            builder.box((a,y,z+uh/2),(uw,package_depth*.88,uh),body,printed,('-Y','+Y','-X','+X'),
+                        print_top=bool(item and item.print_top))
             builder.products+=1
         if facing>0:
+            angle += math.pi
+        if angle:
+            c,s=math.cos(angle),math.sin(angle)
             for j in range(vertex_start,len(builder.vertices)):
-                vx,vy,vz=builder.vertices[j];builder.vertices[j]=(2*a-vx,2*y-vy,vz)
-        tile = rng.choice(tile_indices) if tile_indices else rng.randrange(64)
+                vx,vy,vz=builder.vertices[j]
+                dx,dy=vx-a,vy-y
+                builder.vertices[j]=(a+c*dx-s*dy,y+s*dx+c*dy,vz)
+        tile = item.tile if item is not None else rng.choice(tile_indices) if tile_indices else rng.randrange(64)
         tx,ty=tile%8,tile//8
-        if atlas_top_origin:ty=7-ty
+        if atlas_top_origin or item is not None:ty=7-ty
         for j in range(face_start,len(builder.faces)):
             if builder.materials[builder.indices[j]] == printed:
                 builder.uvs[j]=[((tx+.025+u*.95)/8,(ty+.025+v*.95)/8) for u,v in builder.uvs[j]]
     return True
 
 
-def _top_stock(root, builder, kind, rng, mats, occupied):
-    """Fill reviewed exposed top boards, rejecting existing merchandise bounds."""
-    from mathutils import Vector
+def _stock_surfaces(root, *, min_area=.035, flatness=.002, min_upward=0.):
     surfaces=[]
     inv=root.matrix_world.inverted_safe()
     for obj in root.children_recursive:
         if obj.type!='MESH' or obj.name.startswith('RetailRefined_'):continue
         transform=inv @ obj.matrix_world
+        vertices = [transform @ vertex.co for vertex in obj.data.vertices]
         for poly in obj.data.polygons:
             if poly.material_index<len(obj.material_slots) and stock_material(obj.material_slots[poly.material_index].material):continue
-            pts=[transform @ obj.data.vertices[i].co for i in poly.vertices]
-            if len(pts)<3 or max(p.z for p in pts)-min(p.z for p in pts)>.002:continue
+            pts=[vertices[i] for i in poly.vertices]
+            if len(pts)<3 or max(p.z for p in pts)-min(p.z for p in pts)>flatness:continue
             normal=(pts[1]-pts[0]).cross(pts[2]-pts[0])
-            if normal.z<=0:continue
+            if normal.z<=min_upward*normal.length:continue
             lo=[min(p[i] for p in pts) for i in range(3)];hi=[max(p[i] for p in pts) for i in range(3)]
-            if (hi[0]-lo[0])*(hi[1]-lo[1])>.035:surfaces.append((lo,hi))
+            if (hi[0]-lo[0])*(hi[1]-lo[1])>min_area:surfaces.append((lo,hi))
+    return surfaces
+
+
+def _top_stock(root, builder, kind, rng, mats, occupied):
+    """Fill reviewed exposed top boards, rejecting existing merchandise bounds."""
+    surfaces = _stock_surfaces(root)
     if not surfaces:return 0
     z=max(hi[2] for lo,hi in surfaces)
     top=[(lo,hi) for lo,hi in surfaces if abs(hi[2]-z)<.005]
@@ -254,6 +277,264 @@ def _top_stock(root, builder, kind, rng, mats, occupied):
             _unit(builder,lo,hi,kind,rng,mats,1 if y>0 else -1)
             occupied.append((lo,hi))
     return builder.products-before
+
+
+def _fragmented_shelf_levels(root, low, high, scale):
+    """Find tiers whose small upward faces span the interior of a shelf."""
+    faces = _stock_surfaces(root, min_area=1e-7, flatness=.003/scale.z, min_upward=.78)
+    bands = []
+    for lo, hi in sorted(faces, key=lambda face: face[1][2], reverse=True):
+        z = hi[2]
+        if not bands or (bands[-1][0]-z)*scale.z > .038:
+            bands.append((z, []))
+        bands[-1][1].append((lo, hi))
+
+    def cell(point, axis, count):
+        fraction = (point[axis]-low[axis])/(high[axis]-low[axis])
+        return min(count-1, max(0, int(fraction*count)))
+
+    levels = {}
+    previous = None
+    for z, band in bands:
+        # Measure the spatial spread at coarse resolution. Counting faces or
+        # using only the bounding box would also find hollow perimeter rails.
+        cells = {(x, y) for lo, hi in band
+                 for x in range(cell(lo, 0, 8), cell(hi, 0, 8)+1)
+                 for y in range(cell(lo, 1, 5), cell(hi, 1, 5)+1)}
+        interior = sum(1 for x, y in cells if 0 < x < 7 and 0 < y < 4)
+        if len(cells) < 24 or interior < 10:
+            continue
+        if previous is None or (previous-z)*scale.z > .075:
+            previous = z
+            levels[z] = []
+        levels[previous].extend(band)
+    return levels
+
+
+def _grate_contact_height(sample, x, y, width, depth, scale, kind):
+    """Require contact around the load centre on one measured height band."""
+    radius_x, radius_y = .43*width, .43*depth
+    round_foot = kind in ('can', 'beverage', 'cup', 'mixed', 'household')
+    if round_foot:
+        # Check inside the narrower base of a tapered bottle or cup.
+        base_ratio = .72 if kind == 'cup' else .84
+        radius_x = radius_y = min(.45*width, .425*depth)*base_ratio
+    elif kind == 'snack':
+        radius_x, radius_y = .39*width, .41*depth
+        y += .0462*depth
+    nx = max(2, math.ceil(radius_x*scale.x/.005))
+    ny = max(2, math.ceil(radius_y*scale.y/.005))
+    contacts = []
+    for i in range(-nx, nx+1):
+        u = i/nx
+        for j in range(-ny, ny+1):
+            v = j/ny
+            if round_foot and u*u+v*v > 1.:
+                continue
+            height, clear = sample(x+radius_x*u, y+radius_y*v)
+            if not clear:
+                return None
+            if height is not None:
+                contacts.append((u, v, height))
+    if not contacts:
+        return None
+    highest = max(height for _, _, height in contacts)
+    quarters = {(u>0, v>0) for u, v, height in contacts
+                if abs(u)>=.15 and abs(v)>=.15 and (highest-height)*scale.z<=.006}
+    return highest if len(quarters)==4 else None
+
+
+def _stock_catalog_shelf(root, spec, builder, rng, mats, supported_bounds, stock_tiers):
+    """Place stock on native shelf decks with measured support and clear vertical space."""
+    import bpy
+    from mathutils import Vector
+    from retail_merchandising import plan_shelf_stock
+
+    meshes = [obj for obj in root.children_recursive if obj.type == 'MESH']
+    if not meshes:
+        return []
+    transform = root.matrix_world
+    inverse = transform.inverted_safe()
+    scale = transform.to_scale()
+    bounds = [inverse @ obj.matrix_world @ Vector(p) for obj in meshes for p in obj.bound_box]
+    low = [min(p[i] for p in bounds) for i in range(3)]
+    high = [max(p[i] for p in bounds) for i in range(3)]
+    width, depth = (high[i]-low[i] for i in (0, 1))
+    top = high[2]
+    if width * scale.x < .28 or depth * scale.y < .145:
+        return []
+
+    levels = {}
+    for lo, hi in _stock_surfaces(root):
+        # Broad decks qualify. Trim, posts and the tops of individual cartons do not.
+        if hi[0]-lo[0] >= .43*width and hi[1]-lo[1] >= .43*depth:
+            levels.setdefault(round(hi[2], 3), []).append((lo, hi))
+    fragmented_levels = {
+        z: faces for z, faces in _fragmented_shelf_levels(root, low, high, scale).items()
+        if not any(abs(solid-z)*scale.z <= .075 for solid in levels)
+    }
+    levels.update(fragmented_levels)
+
+    scene = bpy.context.scene
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    down = (transform.to_3x3() @ Vector((0, 0, -1))).normalized()
+    tolerance = .005 / scale.z
+    mesh_names = {obj.name for obj in meshes}
+    occupied = [*supported_bounds,
+                *(pair for obj in meshes for pair in stock_components(obj, root)[0])]
+    heights = sorted(levels)
+    decks = []
+    for index, z in enumerate(heights):
+        roof = heights[index+1] if index+1 < len(heights) else top
+        if index+1 < len(heights) and roof in fragmented_levels:
+            roof = min(lo[2] for lo, _ in levels[roof])
+        clearance = (roof-z) * scale.z
+        if clearance >= .125:
+            decks.append((z, clearance))
+    matched_heights = heights if len(heights) == spec['levels'] else [z for z, _ in decks]
+    tier_by_height = {z: i for i, z in enumerate(matched_heights)} if len(matched_heights) == spec['levels'] else {}
+    counts = []
+    for z, clearance in decks:
+        fragmented = z in fragmented_levels
+        tier = tier_by_height.get(z)
+        observation = stock_tiers.get(tier)
+        faces = levels[z]
+        lower_z = min(lo[2] for lo, _ in faces)
+        x_min, y_min = [min(lo[i] for lo, _ in faces) for i in (0, 1)]
+        x_max, y_max = [max(hi[i] for _, hi in faces) for i in (0, 1)]
+        items = plan_shelf_stock(x_min*scale.x,x_max*scale.x,y_min*scale.y,y_max*scale.y,
+                                 0.,clearance-.023,spec['stock_cell_m'],spec['kind'],rng,
+                                 max_rows=8 if observation and observation['depth_rows'] > 0 else 2,
+                                 observation=observation)
+        before = builder.products
+        facings = 0
+        for item in items:
+            a,b = item.low, item.high
+            x,y = (a[0]+b[0])/(2*scale.x),(a[1]+b[1])/(2*scale.y)
+            w,d,h = ((b[i]-a[i])/scale[i] for i in range(3))
+            # Cast from above the proposed package so a tall existing
+            # object cannot be mistaken for a free slot beneath it.
+            cast_height = max(h+tolerance, (clearance-.07)/scale.z)
+            support = z
+            if fragmented:
+                def sample(px, py):
+                    origin = transform @ Vector((px, py, z+cast_height))
+                    hit, point, normal, _, obj, _ = scene.ray_cast(
+                        depsgraph, origin, down,
+                        distance=(z+cast_height-lower_z+tolerance)*scale.z)
+                    if not hit:
+                        return None, True
+                    measured = (inverse @ point).z
+                    if measured < lower_z-tolerance:
+                        return None, True
+                    if obj.name not in mesh_names or measured > z+tolerance:
+                        return None, False
+                    return (measured if normal.dot(down)<=-.78 else None), True
+
+                support = _grate_contact_height(sample, x, y, w, d, scale, item.kind)
+                if support is None:
+                    continue
+
+            bottom = support + .0015/scale.z
+            lo = [x-w/2, y-d/2, bottom]
+            hi = [x+w/2, y+d/2, bottom+h]
+            if any(all(min(hi[k], b[k]) > max(lo[k], a[k]) for k in range(3))
+                   for a, b in occupied):
+                continue
+            if fragmented:
+                if _unit(builder,lo,hi,item.kind,rng,mats,max_facings=1,item=item,allow_yaw=False):
+                    facings += item.depth_row == 0
+                continue
+            footprint = [(x,y),*((x+sx*w*.5,y+sy*d*.5)
+                                 for sx,sy in ((-1,-1),(-1,1),(1,-1),(1,1)))]
+            for px, py in footprint:
+                origin = transform @ Vector((px,py,z+cast_height))
+                hit, point, normal, _, obj, _ = scene.ray_cast(
+                    depsgraph,origin,down,distance=(cast_height+tolerance)*scale.z)
+                if (not hit or obj.name not in mesh_names or normal.dot(down)>-.8
+                        or abs((inverse @ point).z-z)>tolerance):
+                    break
+            else:
+                if _unit(builder,lo,hi,item.kind,rng,mats,max_facings=1,item=item):
+                    facings += item.depth_row == 0
+        counts.append({'tier':tier, 'deck_height_m':round(z*scale.z,4), 'observation':observation,
+                       'facings_per_side':[facings], 'stock_units':builder.products-before})
+    return counts
+
+
+def _supported_mesh_bounds(root, group):
+    import bpy
+    from mathutils import Vector
+
+    inverse = root.matrix_world.inverted_safe()
+    bounds = []
+    for identifier in group:
+        if identifier == root.name:
+            continue
+        child = bpy.data.objects.get(identifier)
+        if child is None:
+            continue
+        points = [inverse @ obj.matrix_world @ Vector(corner)
+                  for obj in (child, *child.children_recursive)
+                  if obj.type == 'MESH' for corner in obj.bound_box]
+        if points:
+            bounds.append(([min(p[i] for p in points) for i in range(3)],
+                           [max(p[i] for p in points) for i in range(3)]))
+    return bounds
+
+
+def stock_visibility(scene, views, cameras, refinement, set_view):
+    """Distinguish stocked native shelves outside the framing from visible stock."""
+    import bpy
+    from bpy_extras.object_utils import world_to_camera_view
+
+    shelves = [row for row in refinement['fixtures'] if row.get('stock_units')
+               and (row.get('mode')=='shelf' or row.get('geometry_source')=='native_shelf_decks')]
+    if not shelves:
+        return {'checked_shelves':0,'hidden_shelves':[]}
+    samples = {}
+    for row in shelves:
+        obj = bpy.data.objects.get(row.get('mesh') or 'ReviewedShelf_'+row['id'])
+        if obj is None or not obj.data.polygons:
+            continue
+        polygons = obj.data.polygons
+        if row.get('mode')=='shelf':
+            materials = obj.data.materials
+            polygons = [face for face in polygons
+                        if materials[face.material_index].name.startswith('RetailRefine_')]
+        if not polygons:
+            continue
+        stride = max(1, math.ceil(len(polygons)/64))
+        samples[row['id']] = (obj, [obj.matrix_world @ polygons[i].center
+                                    for i in range(0,len(polygons),stride)])
+    saved = scene.camera, scene.render.resolution_x, scene.render.resolution_y
+    states = {key:{} for key in samples}
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    try:
+        for view in views:
+            view_id = view['id']
+            camera = cameras[view_id]
+            set_view(scene,camera,view,256)
+            start = camera.matrix_world.translation
+            for identifier,(obj,points) in samples.items():
+                status = 'outside_frame'
+                for world in points:
+                    uv = world_to_camera_view(scene,camera,world)
+                    if uv.z<=0 or not (0<uv.x<1 and 0<uv.y<1):
+                        continue
+                    status = 'occluded'
+                    delta = world-start
+                    hit,_,_,_,first,_ = scene.ray_cast(
+                        depsgraph,start,delta.normalized(),distance=delta.length+.002)
+                    if hit and first.name==obj.name:
+                        status='stock_visible'
+                        break
+                states[identifier][view_id]=status
+    finally:
+        scene.camera, scene.render.resolution_x, scene.render.resolution_y = saved
+    return {'checked_shelves':len(samples), 'hidden_shelves':[
+        {'object_id':identifier,'views':by_view}
+        for identifier,by_view in states.items() if 'stock_visible' not in by_view.values()]}
 
 
 def _fixture_bounds(semantic):
@@ -289,7 +570,7 @@ def _move_audit(before,after,moved,room):
             'scope':'New AABB fixture overlaps and increased room-boundary violations only. Existing overlaps, support contacts and full mesh collisions are not certified.'}
 
 
-def apply_refinement(bundle, config, layout=None):
+def apply_refinement(bundle, config, layout=None, *, preserved_fixtures=(), photo_styles=None):
     """Apply once before all views. Also callable by generate_multiview.py."""
     import bpy
     from mathutils import Vector
@@ -298,8 +579,8 @@ def apply_refinement(bundle, config, layout=None):
     if not config.get('atlas') or not Path(config['atlas']).is_file():
         raise ValueError('Retail refinement requires a packaging atlas; the batch runner can create it automatically')
     scene=bpy.context.scene; sid=str(bundle['scene_id']); settings=settings_for(config,sid)
-    from retail_photo_details import inferred_settings, build_fixtures
-    settings=inferred_settings(layout,settings)
+    from retail_photo_details import inferred_settings, build_fixtures, stock_tiers_by_fixture
+    settings=inferred_settings(layout,settings,floor_style=(photo_styles or {}).get('floor_style'))
     signature=hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()
     if scene.get('retail_refinement_applied'):
         raise ValueError('Scene already refined; use the unmodified source to prevent duplicate geometry')
@@ -378,9 +659,15 @@ def apply_refinement(bundle, config, layout=None):
     bpy.context.view_layer.update()
     move_audit=_move_audit(before_bounds,_fixture_bounds(semantic),moved_ids|resized_ids,bundle['shared_scene']['base_scene']['room'])
     if move_audit['status']!='passed':raise ValueError('Reviewed moves failed clearance guard: '+json.dumps(move_audit['issues']))
-    rebuilt, skipped = build_fixtures(bundle,layout,config['atlas'],groups)
+    rebuilt, skipped = build_fixtures(bundle,layout,config['atlas'],groups,
+                                     preserved_fixtures=preserved_fixtures,
+                                     fixture_styles=(photo_styles or {}).get('fixture_styles'))
     rebuilt_ids={r['id'] for r in rebuilt}
     mats=_materials(config.get('atlas')); records=list(rebuilt)
+    photo_shelves = {row['object_id']: row for row in
+                     (layout or {}).get('retail_details', {}).get('fixtures', ())
+                     if row['mode'] == 'shelf'}
+    stock_readings = stock_tiers_by_fixture(layout)
     for oid,entry in entries.items():
         if oid in rebuilt_ids:continue
         root=bpy.data.objects.get(oid)
@@ -390,11 +677,34 @@ def apply_refinement(bundle, config, layout=None):
         opts={**settings.get('fixture_defaults',{}), **settings['fixtures'].get(oid,{})}
         if opts.get('enabled', True) is False: continue
         category=semantic.get(oid,{}).get('category','')
-        if not is_stock_fixture(oid,category): continue
+        spec = photo_shelves.get(oid)
+        if not spec and not is_stock_fixture(oid,category): continue
         kind=opts.get('kind',classify(oid,category))
         if kind=='preserve':continue
         rng=random.Random(stable_seed(sid,oid,config.get('seed',17)))
         builder=Mesh('RetailRefined_'+oid); replaced=0; removed=0; unsupported=0; occupied=[]
+        if spec:
+            # Both catalog policy and an explicit supported child can keep
+            # the original shelf. In either case its verified free decks
+            # remain available for the stock observed in the photos.
+            supported = _supported_mesh_bounds(root, groups.get(oid, ()))
+            observed = stock_readings.get(oid, {})
+            counts = _stock_catalog_shelf(root, spec, builder, rng, mats, supported, observed)
+            if builder.products or observed:
+                mesh_name = None
+                if builder.products:
+                    mesh = builder.finish(root, bevel=0)
+                    mesh['representation'] = 'physical_stock_on_native_shelf'
+                    mesh['fixture_id'] = oid
+                    mesh_name = mesh.name
+                unseen = sorted(observed.keys()-{deck['tier'] for deck in counts})
+                records.append({'id': oid, 'kind': spec['kind'], 'stock_units': builder.products,
+                                'geometry_source': 'native_shelf_decks', 'mesh': mesh_name,
+                                'stock_by_tier':counts, 'unmatched_observed_tiers':unseen})
+                continue
+            skipped.append({'id': oid, 'reason': 'no free stock slots on verified native shelf decks'})
+        if oid in preserved_fixtures:
+            continue
         for obj in list(root.children_recursive):
             if obj.type!='MESH':continue
             boxes,indices=stock_components(obj,root)
@@ -410,12 +720,7 @@ def apply_refinement(bundle, config, layout=None):
             _delete_faces(obj,indices);replaced+=len(boxes);removed+=len(indices)
         added=0
         if opts.get('top_stock',False):
-            for child_id in groups.get(oid,[]):
-                if child_id==oid:continue
-                child=bpy.data.objects.get(child_id)
-                if child:
-                    pts=[root.matrix_world.inverted_safe() @ ob.matrix_world @ Vector(c) for ob in [child,*child.children_recursive] if ob.type=='MESH' for c in ob.bound_box]
-                    if pts:occupied.append(([min(p[j] for p in pts) for j in range(3)],[max(p[j] for p in pts) for j in range(3)]))
+            occupied.extend(_supported_mesh_bounds(root, groups.get(oid, ())))
             added=_top_stock(root,builder,kind,rng,mats,occupied)
         if replaced or added:
             mesh=builder.finish(root,bevel=0)
@@ -430,6 +735,7 @@ def apply_refinement(bundle, config, layout=None):
     return {'schema_version':VERSION,'scene_id':sid,'config_sha256':signature,'geometry_build_count':1,
             'representation':'physical_meshes_with_fixed_object_uv','camera_dependent_geometry':False,
             'visual_detail':visual_detail,'fixtures':records,'skipped':skipped,'fixture_dimensions':resized,'moves':moved,'layout_clearance':move_audit,
+            'preserved_catalog_fixtures':sorted(preserved_fixtures),
             'photo_inferred_detail':bool((layout or {}).get('retail_details')),
             'stock_units':sum(r['stock_units'] for r in records),
             'limitations':['Heuristic product categories and generic packaging; not recovered SKU identity.',

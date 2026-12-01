@@ -1,11 +1,12 @@
 """Create a deterministic, brand-free 8x8 packaging atlas for existing retail UVs.
 
-Uses Pillow drawing or explicitly supplied photo ROIs; no API or generated photos.
+Uses Pillow drawing, supplied photo ROIs or already generated print sheets.
 Example: python make_packaging_atlas.py atlas.png --seed 17
 Optional --photo-rois JSON: [{image: path, box: [x0,y0,x1,y1]}], in pixels.
 Photo crops are appearance references, never evidence of recovered product identity.
 """
 import argparse
+from hashlib import sha256
 import json
 import random
 from pathlib import Path
@@ -109,10 +110,44 @@ def make_atlas(out, seed=17, tile_size=256, rois=None):
             tile=printed_tile(index,seed,tile_size)
         atlas.paste(tile,((index%8)*tile_size,(index//8)*tile_size))
     atlas.save(out)
-    record={'mode':'reference_crops' if rois else 'procedural_brand_free_print',
+    mode='reference_crops' if rois else 'procedural_brand_free_print'
+    record={'mode':mode,
             'seed':seed,'tiles':64,'tile_size':tile_size,'source_rois':sources,
             'limitations':'UV-compatible appearance detail. Not SKU recovery or geometric reconstruction.'}
     out.with_suffix('.json').write_text(json.dumps(record,ensure_ascii=False,indent=2))
+    return record
+
+
+def make_generated_atlas(out, sheets, tile_size):
+    """Pack existing 4×4 sheets A–D into the 8×8 retail material UV grid."""
+    if len(sheets) != 4:
+        raise ValueError('Expected four print sheets in A, B, C, D order')
+    atlas = Image.new('RGB', (8 * tile_size, 8 * tile_size))
+    sources = []
+    for index, path in enumerate(sheets):
+        with Image.open(path) as image:
+            if image.width != image.height or image.width < 128:
+                raise ValueError(f'Expected a square 4×4 print sheet of at least 128 px: {path}')
+            image = image.convert('RGB')
+        row_offset = 4 * (index % 2)
+        column_offset = 4 * (index // 2)
+        gutter = max(1, round(image.width * .0045))
+        edges = [round(step * image.width / 4) for step in range(5)]
+        tiles = []
+        for row in range(4):
+            for column in range(4):
+                box = (edges[column] + gutter, edges[row] + gutter,
+                       edges[column + 1] - gutter, edges[row + 1] - gutter)
+                y, x = row_offset + row, column_offset + column
+                tile = image.crop(box).resize((tile_size, tile_size), Image.Resampling.LANCZOS)
+                atlas.paste(tile, (x * tile_size, y * tile_size))
+                tiles.append({'index': y * 8 + x, 'box': box})
+        sources.append({'sheet': chr(ord('A') + index), 'name': path.name,
+                        'sha256': sha256(path.read_bytes()).hexdigest(), 'tiles': tiles})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    atlas.save(out)
+    record = {'mode': 'generated_print_sheets', 'tiles': 64, 'tile_size': tile_size, 'sources': sources}
+    out.with_suffix('.json').write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
     return record
 
 
@@ -156,10 +191,18 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('out',type=Path);p.add_argument('--seed',type=int,default=17)
     p.add_argument('--tile-size',type=int,default=256)
-    p.add_argument('--photo-rois',type=Path)
-    p.add_argument('--carton-faces',action='store_true',help='Write five generic kraft carton faces to output directory')
+    source=p.add_mutually_exclusive_group()
+    source.add_argument('--photo-rois',type=Path)
+    source.add_argument('--generated-sheets',type=Path,nargs=4,metavar=('A','B','C','D'),
+                        help='Pack four existing 4×4 packaging print sheets')
+    source.add_argument('--carton-faces',action='store_true',help='Write five generic kraft carton faces to output directory')
     a=p.parse_args()
     if a.tile_size < 32: p.error('tile-size must be >= 32')
-    result=make_carton_faces(a.out,a.seed) if a.carton_faces else make_atlas(a.out,a.seed,a.tile_size,
-          json.loads(a.photo_rois.read_text()) if a.photo_rois else None)
+    if a.generated_sheets:
+        result=make_generated_atlas(a.out,a.generated_sheets,a.tile_size)
+    elif a.carton_faces:
+        result=make_carton_faces(a.out,a.seed)
+    else:
+        result=make_atlas(a.out,a.seed,a.tile_size,
+                          json.loads(a.photo_rois.read_text()) if a.photo_rois else None)
     print(json.dumps(result,ensure_ascii=False))

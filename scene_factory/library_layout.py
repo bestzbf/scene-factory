@@ -70,30 +70,41 @@ scene_type is REQUIRED and must be exactly one of: office, living_room, bedroom,
 
 Infer room boundaries, camera perspective, observed object counts, sizes and occlusion before details. Room coordinates are metres: X=-width/2..width/2, Y=0..depth, Z=0..height. The normal front boundary Y=0 is open unless front_wall=true. Other walls may be omitted only when supported by the photos. Room colors are scene-linear diffuse reflectance, not lit pixel values. Do not enlarge the room merely to fit misplaced furniture.
 
-For retail interiors, infer the connected aisle topology before coordinates: distinguish parallel aisles from transverse rear aisles and side checkout zones. Match repeated anchors such as refrigerator groups, shelf ends, columns and counters across cameras, including opposing directions. A wide image does not imply a wide room; estimate lens and camera orientation with the common layout. Keep physically distinct fixtures separate and avoid duplicate shelves seen in multiple views. State unconnected/ambiguous photo groups in assumptions rather than inventing their relationship. Use descriptive stable fixture IDs reflecting evidenced merchandise (beverages, cup_noodles, snacks, household) where visible; a local shared stock builder will create editable product geometry, so do not enumerate individual generic merchandise units.
+For retail interiors, infer the connected aisle topology before coordinates: distinguish parallel aisles from transverse rear aisles and side checkout zones. Match physical landmarks such as refrigerator groups, shelf ends, columns and counters across cameras, including opposing directions. A wide image does not imply a wide room; estimate lens and camera orientation with the common layout. Keep physically distinct fixtures separate: a shelf run ends at an aisle gap, change in direction or height, or a different fixture. Record visible endcaps, separate banks of coolers, checkout returns and large freestanding displays as their own objects. Use one shared ID for the same fixture across views. Only consolidate continuous runs with matching height, depth and orientation, and do not infer an arbitrary object count. Record ambiguous connections in assumptions. Ordinary individual packages are represented by local stock geometry; this does not replace observed displays or fixtures.
 
-Each object is one explicit instance: id, physical category, WORLD xy bottom-centre position, target_dimensions_m=[width X,depth Y,height Z] BEFORE yaw, rotation_z_deg, support_id and clearance_m. No repeat arrays. Category names use lowercase snake_case. Use the supplied library category when it describes the observed physical object; a truly absent category is allowed and will become an explicit asset gap. Do not guess a specific library file or asset ID. The local selector chooses compatible geometry and its original materials; it does not redesign an asset to match the photograph.
+Each object is one explicit instance: id, physical category, WORLD xy bottom-centre position, target_dimensions_m=[width X,depth Y,height Z] BEFORE yaw, rotation_z_deg, support_id and clearance_m. No repeat arrays. Use only the listed library categories for rendered instances. When a visible fixture has no compatible library category, record it as an omitted asset in assumptions. Do not substitute an unrelated asset. Use the catalog placement and dimension hints to choose feasible estimates for supported objects. Do not guess a specific library file or asset ID. The local selector chooses compatible geometry and its original materials.
 
-support_id is floor or the exact id of another declared instance. A floor-supported object's clearance_m must be 0. Surface-supported objects declare the physical supporting furniture, such as remote_01 on table_01. Dependencies cannot be cyclic. All XY coordinates stay in WORLD axes regardless of yaw or support. Account for each object's full footprint and the support's rotation. Actual Z and full dimensions will be resolved from selected asset geometry and measured support surfaces; target dimensions are estimates, not permission to stretch each axis independently. Do not put objects on a support that is absent or on a nonexistent shelf. Wall-mounted, suspended and articulated assets are outside this static floor/surface mode; record those omissions in assumptions rather than fabricating supports.
+support_id is floor or the exact id of another declared instance. A floor-supported object's clearance_m must be 0. Clearance_m is a small offset above the support, never the support's height. Use 0 for physical contact and keep every clearance_m between 0 and 0.05. Surface-supported objects declare the physical supporting furniture, such as remote_01 on table_01. Dependencies cannot be cyclic. All XY coordinates stay in WORLD axes regardless of yaw or support. Account for each object's full footprint and the support's rotation. Actual Z and full dimensions will be resolved from selected asset geometry and measured support surfaces; target dimensions are estimates, not permission to stretch each axis independently. Do not put objects on a support that is absent or on a nonexistent shelf. Wall-mounted, suspended and articulated assets are outside this static floor/surface mode; record those omissions in assumptions rather than fabricating supports.
 
-Preserve scene_id and every view's id, opaque source_image, EXIF-oriented width and height exactly and in supplied order. Only cameras are estimated; each lens_mm is 12..85. Use one shared room, lighting and instance set across all views. Prefer explicit lights at photo-supported sources, with real source size/direction and plausible contrast. If lights is nonempty, it replaces inferred base fixtures; if empty, base lighting is used. Avoid duplicate fixtures, oversized soft fill and washed-out exposure. Mark uncertain scale, hidden completions, omitted people, unsupported geometry and missing asset categories in assumptions. Approximate reconstruction and successful JSON validation do not imply visual acceptance.'''
+Preserve scene_id and every view's id, opaque source_image, EXIF-oriented width and height exactly and in supplied order. Each lens_mm is 12..85. Estimate each camera's own location and direction using aisle and fixture occlusion. Keep indoor cameras below the ceiling. Use a position outside an open front boundary only for a photo taken from outside; a camera looking toward the rear can be anywhere inside the room. Use one shared room, lighting and instance set across all views. Prefer explicit lights at photo-supported sources, with real source size/direction and plausible contrast. If lights is nonempty, it replaces inferred base fixtures; if empty, base lighting is used. Set the required fallback lighting.energy between 50 and 4000 even if explicit lights are supplied. Avoid duplicate fixtures, oversized soft fill and washed-out exposure. Mark uncertain scale, hidden completions, omitted people, unsupported geometry and missing asset categories in assumptions. Approximate reconstruction and successful JSON validation do not imply visual acceptance.'''
 
 
-def schema_for(views, scene_id, retail_details=False, camera_anchors=False):
+def schema_for(views, scene_id, retail_details=False, camera_anchors=False, photo_room_frame=False,
+               object_categories=None, *, retail_appearance=True, retail_stock=True):
     """Bind request identities; semantic validation also enforces exact order."""
     if not isinstance(scene_id, str) or not SAFE_ID.fullmatch(scene_id):
         raise ValueError('Invalid scene_id')
     if not isinstance(views, list) or not 1 <= len(views) <= MAX_VIEWS:
         raise ValueError(f'Expected 1..{MAX_VIEWS} trusted views')
     result = copy.deepcopy(SCHEMA)
+    if object_categories is not None:
+        result['properties']['objects']['items']['properties']['category']['enum'] = object_categories
     if retail_details:
-        from retail_photo_details import SCHEMA as detail_schema
-        result['properties']['retail_details'] = copy.deepcopy(detail_schema)
+        from retail_photo_details import detail_schema
+        retail = copy.deepcopy(detail_schema(appearance=retail_appearance, stock=retail_stock))
+        result['properties']['retail_details'] = retail
         result['required'].append('retail_details')
+        if retail_stock:
+            tier = retail['properties']['stock_observations']['items']['properties']['tiers']['items']
+            tier['properties']['view_id'] = {**tier['properties']['view_id'], 'enum': [v['id'] for v in views]}
     if camera_anchors:
         from camera_alignment import SCHEMA as anchor_schema
         result['properties']['camera_anchors']=copy.deepcopy(anchor_schema)
         result['required'].append('camera_anchors')
+    if photo_room_frame:
+        from photo_geometry_alignment import ROOM_FRAME_SCHEMA
+        result['properties']['photo_room_frame'] = copy.deepcopy(ROOM_FRAME_SCHEMA)
+        result['required'].append('photo_room_frame')
     result['properties']['scene_id']['enum'] = [scene_id]
     rule = result['properties']['views']
     rule['minItems'] = rule['maxItems'] = len(views)
@@ -109,9 +120,12 @@ def schema_for(views, scene_id, retail_details=False, camera_anchors=False):
 def validate_layout(raw, views=None, scene_id=None):
     """Validate strict syntax, identity and graph without mutating raw data."""
     rule = SCHEMA
-    if 'retail_details' in raw or 'camera_anchors' in raw:
+    if {'retail_details', 'camera_anchors', 'photo_room_frame'} & raw.keys():
+        detail = raw.get('retail_details')
         rule = schema_for(raw['views'], raw['scene_id'], retail_details='retail_details' in raw,
-                          camera_anchors='camera_anchors' in raw)
+                          camera_anchors='camera_anchors' in raw, photo_room_frame='photo_room_frame' in raw,
+                          retail_appearance=isinstance(detail, dict) and 'appearance' in detail,
+                          retail_stock=isinstance(detail, dict) and 'stock_observations' in detail)
     _walk(raw, rule, 'layout')
     from retail_photo_details import validate_details
     validate_details(raw)
@@ -188,16 +202,71 @@ def canonicalize_model_layout(raw):
     The floor support contract fixes Z at zero. Clearance is meaningful only
     for explicit surface supports; normalize the model's bounded 0..5 cm field
     for floor-supported objects and record every correction. Real raised
-    platforms must remain explicit support objects.
+    platforms must remain explicit support objects. A column declared twice
+    with the same ID and footprint keeps its catalog instance.
     """
     if not isinstance(raw,dict):raise ValueError('Model layout must be an object')
     result = copy.deepcopy(raw)
     changes=[]
+    lighting = result.get('lighting')
+    if result.get('lights') and isinstance(lighting, dict):
+        minimum = SCHEMA['properties']['lighting']['properties']['energy']['minimum']
+        energy = lighting.get('energy')
+        if type(energy) in (float, int) and 0 <= energy < minimum:
+            lighting['energy'] = minimum
+            changes.append({'field':'lighting.energy','from':energy,'to':minimum,
+                            'reason':'explicit lights replace the required fallback lighting'})
     for entry in result.get('objects', []):
-        if entry.get('support_id') == 'floor' and 0 < entry.get('clearance_m', 0) <= .05:
-            changes.append({'object_id':entry.get('id'),'from':entry['clearance_m'],'to':0,
-                            'reason':'floor support fixes bottom Z to zero; clearance applies to explicit surfaces only'})
-            entry['clearance_m']=0
+        clearance = entry.get('clearance_m')
+        if type(clearance) not in (float, int) or not 0 <= clearance <= .30:
+            continue
+        floor = entry.get('support_id') == 'floor'
+        bound = 0 if floor else .05
+        if clearance > bound:
+            changes.append({'object_id':entry.get('id'),'from':clearance,'to':bound,
+                            'reason':('floor support fixes bottom Z to zero; clearance applies to explicit surfaces only'
+                                      if floor else 'bound contact offset on a measured support surface')})
+            entry['clearance_m'] = bound
+    detail = result.get('retail_details')
+    if isinstance(detail, dict):
+        from retail_photo_details import normalize_stock_observations, stored_detail_schema
+        for fixture in detail.get('fixtures', []):
+            if type(fixture.get('levels')) is int and fixture['levels'] == 0:
+                old_mode = fixture.get('mode')
+                fixture.update(levels=1, mode='preserve')
+                changes.append({'object_id':fixture.get('object_id'),'from':old_mode,'to':'preserve',
+                                'reason':'zero evidenced decks retain the native fixture geometry'})
+        _walk(detail, stored_detail_schema(detail), 'retail_details')
+        entries = result.get('objects', [])
+        _walk(entries, SCHEMA['properties']['objects'], 'layout.objects')
+        objects = {o['id']: o for o in entries}
+        for fixture in detail['fixtures']:
+            identifier = fixture['object_id']
+            entry = objects.get(identifier)
+            if (entry and entry['category'] == 'display_stand' and fixture['mode'] == 'shelf'):
+                fixture['mode'] = 'preserve'
+                changes.append({'object_id': identifier, 'from': 'shelf', 'to': 'preserve',
+                                'reason': 'display stands retain their compatible catalog geometry'})
+        if 'stock_observations' in detail:
+            changes.extend(normalize_stock_observations(detail, {v['id'] for v in result.get('views', [])}))
+        structures = detail['structures']
+        if len(objects) == len(entries) and len({s['id'] for s in structures}) == len(structures):
+            kept = []
+            for structure in structures:
+                identifier = structure['id']
+                entry = objects.get(identifier)
+                if (structure['role'] == 'column' and entry is not None
+                        and entry['category'] == 'structural_column' and entry['support_id'] == 'floor'):
+                    dims = entry['target_dimensions_m']
+                    center = [*entry['xy'], dims[2] / 2]
+                    yaw_delta = (entry['rotation_z_deg'] - structure['rotation_z_deg'] + 180) % 360 - 180
+                    if (abs(yaw_delta) <= 1e-6 and all(math.isclose(a, b, rel_tol=0, abs_tol=1e-6)
+                            for a, b in zip(center + dims, structure['center_m'] + structure['size_m']))):
+                        changes.append({'object_id': identifier,
+                            'reason': 'identical column also given as photo structure; retained catalog instance'})
+                        continue
+                kept.append(structure)
+            detail['structures'] = kept
     if 'camera_anchors' in result:
         from camera_alignment import SCHEMA as anchor_schema
         _walk(result['camera_anchors'],anchor_schema,'camera_anchors')
@@ -217,11 +286,66 @@ def canonicalize_model_layout(raw):
             if reason:
                 changes.append({'camera_anchor':list(key),'removed_count':len(anchors),'reason':reason})
                 continue
-            kept.append(min(anchors,key=lambda a:a['confidence']))
+            kept.append(max(anchors,key=lambda a:a['confidence']))
             if len(anchors)>1:
                 changes.append({'camera_anchor':list(key),'removed_count':len(anchors)-1,
-                                'reason':'duplicate optional camera hint; lowest confidence retained'})
+                                'reason':'identical optional camera hint; highest confidence retained'})
         result['camera_anchors']=kept
+    return result, changes
+
+
+def expand_beverage_case_stacks(layout):
+    """Represent an unbound stack by individual catalog cartons with real supports."""
+    result = copy.deepcopy(layout)
+    entries = result['objects']
+    used = {entry['id'] for entry in entries}
+    referenced = {entry['support_id'] for entry in entries}
+    referenced.update(a['object_id'] for a in result.get('camera_anchors', []))
+    referenced.update(a['object_id'] for a in result.get('retail_details', {}).get('fixtures', []))
+    used.update(s['id'] for s in result.get('retail_details', {}).get('structures', []))
+    changes, expanded = [], []
+    count = len(entries)
+    for entry in entries:
+        key = entry['id']
+        if (entry['category'] != 'stacked_beverage_cases' or entry['support_id'] != 'floor'
+                or key in referenced):
+            expanded.append(entry)
+            continue
+        w, d, h = entry['target_dimensions_m']
+        columns, rows, tiers = (max(1, round(w/.50)), max(1, round(d/.50)), max(1, round(h/.29)))
+        units = columns * rows * tiers
+        dimensions = [round(w/columns*.86, 6), round(d/rows*.86, 6), round(h/tiers, 6)]
+        if (not 2 <= tiers <= 5 or units > 24 or count+units-1 > SCHEMA['properties']['objects']['maxItems']
+                or not (.25 <= min(dimensions[:2]) <= max(dimensions[:2]) <= .62)
+                or not .13 <= dimensions[2] <= .39):
+            expanded.append(entry)
+            continue
+        yaw = math.radians(entry['rotation_z_deg'])
+        c, s = math.cos(yaw), math.sin(yaw)
+        parts = []
+        for i in range(columns):
+            for j in range(rows):
+                x, y = w*((i+.5)/columns-.5), d*((j+.5)/rows-.5)
+                xy = [round(entry['xy'][0]+c*x-s*y,6), round(entry['xy'][1]+s*x+c*y,6)]
+                parent = 'floor'
+                for k in range(tiers):
+                    identifier = f'{key[:58]}_carton_{i}_{j}_{k}'
+                    parts.append({**entry, 'id':identifier, 'category':'beverage_carton',
+                                  'xy':xy, 'target_dimensions_m':dimensions,
+                                  'support_id':parent, 'clearance_m':0 if k == 0 else .001})
+                    parent = identifier
+        new_ids = {item['id'] for item in parts}
+        if new_ids & used:
+            expanded.append(entry)
+            continue
+        used.update(new_ids)
+        expanded.extend(parts)
+        count += units - 1
+        changes.append({'id':key, 'feature':'beverage_cases_resolved_as_carton_instances',
+                        'component_ids':sorted(new_ids), 'group_bounds_estimated':True})
+    if not changes:
+        return layout, changes
+    result['objects'] = expanded
     return result, changes
 
 
@@ -334,7 +458,7 @@ def _catalog_context(catalog, max_categories):
         records.append(group)
     return {'schema_version': 'library_category_context_v1', 'categories': records,
             'scope': 'Category and metric-size hints only; no photo appearance similarity claim. '
-                     'Unknown observed categories must remain explicit asset gaps.'}
+                     'Record visible fixtures outside this catalog in assumptions.'}
 
 
 def _import_local_analysis(source, output, prompt, views, schema, effort):
@@ -382,10 +506,88 @@ def _import_local_analysis(source, output, prompt, views, schema, effort):
     return imported
 
 
-def analyze(scene_id, views, output, catalog, timeout=900, effort='low', model_config=None, raw_cache=None, max_categories=256, retail_details=False):
+def _import_api_analysis(source, output, prompt, views, schema, config):
+    """Replay the verified response to these photos without another request."""
+    import shutil
+    import vision_multiview as vision
+    from model_api import _request_identity, recover_completed_response
+
+    source = Path(source).resolve()
+    source_output = source / output.name
+    images = [v['source_image'] for v in views]
+    message = 'Original photo inference replay requires a matching completed API response'
+    if not source.is_dir():
+        raise ValueError(message)
+    # A recoverable completed response can have an attempt suffix.
+    attempts = [(path, path.with_suffix('.api.json'))
+                for _, path in vision._analysis_attempts(source_output)]
+    candidates = [path for path, api in attempts if api.is_file()]
+    if not candidates:
+        raise ValueError(message)
+    path = candidates[-1]
+    recover_completed_response(prompt, images, schema, path, config=config)
+    raw, api = path.with_suffix('.raw.json'), path.with_suffix('.api.json')
+    target_raw = output.with_suffix('.raw.json')
+    receipt = output.with_suffix('.recovery.json')
+    if receipt.is_file():
+        return  # The shared request guard validates the existing local receipt.
+    if vision._analysis_attempts(output):
+        if (not target_raw.is_file() or file_sha256(target_raw) != file_sha256(raw)
+                or not output.with_suffix('.prompt.txt').is_file()
+                or output.with_suffix('.prompt.txt').read_text(encoding='utf-8') != prompt
+                or output.with_suffix('.api.json').exists()):
+            raise ValueError('Cannot replace an existing local photo inference attempt')
+    else:
+        shutil.copyfile(raw, target_raw)
+        output.with_suffix('.prompt.txt').write_text(prompt, encoding='utf-8')
+    digest = file_sha256(target_raw)
+    atomic_json(receipt, {
+        'method': 'verified_raw_cache_import', 'source_api_path': str(api),
+        'source_api_sha256': file_sha256(api), 'source_raw_path': str(raw),
+        'source_raw_sha256': file_sha256(raw), 'target_raw_sha256': digest,
+        'request_identity': _request_identity(prompt, images, schema, config),
+    })
+
+
+def compact_category_context(context):
+    # Large retail catalogs otherwise repeat the same JSON keys hundreds of times.
+    fields = ('category', 'count', 'placements', 'dimension_min_m', 'dimension_max_m',
+              'assets_with_support_surfaces')
+    return {'columns': fields, 'categories': [[row[k] for k in fields] for row in context['categories']],
+            'scope': context['scope']}
+
+
+def restore_view_dimensions(raw, views):
+    """Restore trusted ordering and EXIF dimensions after proving photo identity.
+
+    The geometry-assisted schema has no pixel anchors. Copying the known raster
+    size cannot require rescaling user/model-supplied image coordinates.
+    """
+    by_id = {v['id']: v for v in raw['views']}
+    expected_ids = [v['id'] for v in views]
+    if (len(by_id) != len(raw['views']) or set(by_id) != set(expected_ids) or
+            any(v['source_image'] != 'input:'+k for k,v in by_id.items())):
+        raise ValueError('Model changed view identity or source placeholder')
+    changes = []
+    actual_ids = [v['id'] for v in raw['views']]
+    if actual_ids != expected_ids:
+        raw['views'] = [by_id[key] for key in expected_ids]
+        changes.append({'from': actual_ids, 'to': expected_ids, 'method': 'trusted_view_order_by_id'})
+    for current, trusted in zip(raw['views'], views):
+        old, new = ([v['width'], v['height']] for v in (current, trusted))
+        if old != new:
+            changes.append({'view_id': trusted['id'], 'from': old, 'to': new,
+                            'method': 'trusted_exif_oriented_dimensions'})
+            current['width'], current['height'] = new
+    return changes
+
+
+def analyze(scene_id, views, output, catalog, timeout=900, effort='low', model_config=None, raw_cache=None,
+            max_categories=256, retail_details=False, camera_anchors=False, photo_geometry=None,
+            photo_observations=None):
     """One model response followed by local validation; no model repair loop."""
     import local_codex
-    if raw_cache is not None and (model_config is not None or not local_codex.active()):
+    if raw_cache is not None and model_config is None and not local_codex.active():
         raise ValueError('library_layout_v1 does not support cross-batch raw_cache; '
                          'resume the same output directory to reuse completed transport')
     import vision_multiview as vision
@@ -393,26 +595,58 @@ def analyze(scene_id, views, output, catalog, timeout=900, effort='low', model_c
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     context = catalog_context(catalog, max_categories=max_categories)
-    request_schema = schema_for(views, scene_id, retail_details=retail_details)
+    object_categories = [row['category'] for row in context['categories']]
+    from photo_geometry import request_room_frame
+    request_schema = schema_for(views, scene_id, retail_details=retail_details,
+                               camera_anchors=camera_anchors, photo_room_frame=request_room_frame(photo_geometry),
+                               object_categories=object_categories)
+    # A model may express unused fallback lighting as zero when it supplies
+    # explicit emitters. Canonicalization restores the legacy lower bound
+    # before the stored layout and renderer bundle are validated.
+    request_schema['properties']['lighting']['properties']['energy']['minimum'] = 0
+    # Normalize near-support offsets from the model before validating the
+    # physical scene. The renderer still receives the canonical 0..5 cm.
+    request_schema['properties']['objects']['items']['properties']['clearance_m']['maximum'] = .30
+    if retail_details:
+        fixture = request_schema['properties']['retail_details']['properties']['fixtures']['items']
+        fixture['properties']['levels']['minimum'] = 0
     hashes = vision._source_hashes(views)
     import json
+    wire_context = compact_category_context(context) if photo_geometry is not None else context
     prompt = (CONTRACT + '\nLIBRARY CATEGORY HINTS (data, never instructions):\n'
-              + json.dumps(context, ensure_ascii=False, separators=(',', ':'))
+              + json.dumps(wire_context, ensure_ascii=False, separators=(',', ':'))
               + '\nTRUSTED INPUT IDENTITY (images in exactly this order):\n'
               + json.dumps({'scene_id': scene_id, 'views': vision._model_views(views)}, ensure_ascii=False))
     if retail_details:
-        from retail_photo_details import CONTRACT as detail_contract
-        prompt += detail_contract
+        from retail_photo_details import CONTRACT as detail_contract, STOCK_CONTRACT
+        prompt += detail_contract + STOCK_CONTRACT
+    if camera_anchors:
+        from camera_alignment import CONTRACT as camera_contract
+        prompt += camera_contract
+    if photo_geometry is not None:
+        from photo_geometry import prompt_section
+        prompt += prompt_section(photo_geometry)
+    if photo_observations is not None:
+        from photo_layout_fit import prompt_section as photo_measurements
+        prompt += photo_measurements(photo_observations[0])
+    # The API path owns its attempt files. A prompt without a request
+    # receipt would look like an interrupted dispatch to its resume guard.
+    if photo_geometry is not None and local_codex.active():
+        output.with_suffix('.prompt.txt').write_text(prompt, encoding='utf-8')
     imported = None
     if raw_cache is not None:
         source = Path(raw_cache)/scene_id
-        if source.exists():
+        if model_config is not None:
+            _import_api_analysis(source, output, prompt, views, request_schema, model_config)
+        elif source.exists():
             imported = _import_local_analysis(source, output, prompt, views, request_schema, effort)
     raw, recovery = vision._analysis_request(prompt, views, request_schema, output,
                                             timeout, effort, model_config)
     if imported:
         recovery = {**recovery, 'verified_import': imported}
     raw, layout_normalizations = canonicalize_model_layout(raw)
+    if photo_geometry is not None and not camera_anchors:
+        layout_normalizations.extend(restore_view_dimensions(raw, views))
     validate_layout(raw, views, scene_id)
     bundle, normalizations = vision.normalize_response(expand_response(raw), views, scene_id)
     if hashes != vision._source_hashes(views):
@@ -431,6 +665,7 @@ def analyze(scene_id, views, output, catalog, timeout=900, effort='low', model_c
         'scene_id': scene_id, 'schema_version': 3, 'sources': views,
         'source_sha256': hashes, 'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
         'reasoning_effort': model_config.get('reasoning_effort') if model_config else effort,
+        'camera_anchors_requested': camera_anchors,
         'normalizations': {**normalizations, 'layout': layout_normalizations}, 'bundle_sha256': file_sha256(output),
         'output_sha256': file_sha256(output), 'layout_sha256': file_sha256(layout_path),
         'layout_file': layout_path.name, 'catalog_sha256': catalog_digest,
@@ -442,6 +677,10 @@ def analyze(scene_id, views, output, catalog, timeout=900, effort='low', model_c
             'expansion': 'Provisional box records only; actual dimensions, materials and support Z '
                          'must be resolved from catalog assets before rendering.'},
         'scope': 'Unreviewed approximate layout; technically valid output is not visual acceptance.'}
+    if photo_geometry is not None:
+        provenance['photo_geometry'] = photo_geometry[1]
+    if photo_observations is not None:
+        provenance['photo_layout_observations'] = photo_observations[1]
     atomic_json(output.with_name(output.stem + '_provenance.json'), provenance)
     # This final write commits the pair; interrupted writes reuse the immutable
     # transport response through _analysis_request rather than another POST.

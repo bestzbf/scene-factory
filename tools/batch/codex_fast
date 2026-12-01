@@ -1,0 +1,10 @@
+#!/bin/sh
+# Select the Fast service tier for this queue's Codex model calls.
+set -eu
+
+codex_binary=${SCENE_FACTORY_CODEX_BIN:-codex}
+if [ "${1:-}" = "exec" ]; then
+    shift
+    exec "$codex_binary" exec -c 'service_tier="priority"' "$@"
+fi
+exec "$codex_binary" "$@"

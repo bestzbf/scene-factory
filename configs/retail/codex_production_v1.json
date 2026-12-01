@@ -4,7 +4,7 @@
   "models": {},
   "batch": {
     "workers": 3, "api_workers": 2, "render_workers": 1,
-    "max_repairs": 3, "no_review": false,
+    "max_repairs": 2, "no_review": false,
     "vision_timeout": 1800, "render_timeout": 7200,
     "min_free_disk_bytes": 30000000000
   },
@@ -13,8 +13,9 @@
   "pipeline": {"analysis_mode": "monolithic", "scene_wire_format": "library_layout_v1",
     "repair_mode": "library_layout", "validation_retries": 0,
     "repair_stagnation_patience": 2, "retail_optimization": "production_defaults_v2.json",
-    "library_max_categories": 1024, "photo_retail_details": true},
-  "budget": {"max_requests": 8, "max_output_tokens": 0, "max_reported_tokens": 0},
+    "library_max_categories": 1024, "photo_retail_details": true,
+    "camera_anchors": false},
+  "budget": {"max_requests": 6, "max_output_tokens": 0, "max_reported_tokens": 0},
   "asset_library": {"catalog": "../../assets/production_library_20261032/library/asset_catalog.json",
     "auto_bind": true, "preview": false,
     "selection": {"dimension_tolerance": 0.25, "seed": 17,

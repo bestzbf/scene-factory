@@ -60,9 +60,10 @@ def compute_stats(rgb):
     """
     linear = _linear_rgb(rgb)
     luminance = linear @ np.array([.2126, .7152, .0722])
-    values = np.quantile(luminance, [.50, .65, .80])
+    p10, p50, p65, p80, p95 = np.quantile(luminance, [.10, .50, .65, .80, .95])
     return {
-        'quantiles': {key: float(value) for key, value in zip(QUANTILES, values)},
+        'quantiles': {key: float(value) for key, value in zip(QUANTILES, (p50, p65, p80))},
+        'tail_quantiles': {'p10': float(p10), 'p95': float(p95)},
         'pixel_count': int(luminance.size),
         'width': int(linear.shape[1]), 'height': int(linear.shape[0]),
         'mean_luminance': float(luminance.mean()),
@@ -171,12 +172,19 @@ def compare_spatial_stats(reference, rendered, *, at_correction_bound=False):
             'limitations': 'Diagnostic only: grid regions are not semantic object masks or aligned geometry; framing/material differences can cause warnings. No pixel edits, lighting changes or visual acceptance are performed.'}
 
 
-def _quantiles(stats, label):
+def _quantiles(stats, label, match_tails=False):
     if not isinstance(stats, Mapping) or not isinstance(stats.get('quantiles'), Mapping):
         raise ValueError(f'{label}: missing quantiles mapping')
+    values, keys = stats['quantiles'], QUANTILES
+    if match_tails:
+        tails = stats.get('tail_quantiles')
+        if not isinstance(tails, Mapping):
+            raise ValueError(f'{label}: missing shadow/highlight quantiles')
+        values = {**values, **tails}
+        keys = ('p10', *QUANTILES, 'p95')
     result = {}
-    for key in QUANTILES:
-        value = stats['quantiles'].get(key)
+    for key in keys:
+        value = values.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1:
             raise ValueError(f'{label}: {key} must be a finite luminance in [0, 1]')
         result[key] = float(value)
@@ -190,12 +198,13 @@ def _huber(error):
     return .5 * magnitude * magnitude if magnitude <= _HUBER_DELTA else _HUBER_DELTA * (magnitude - .5 * _HUBER_DELTA)
 
 
-def choose_shared_exposure(candidates, reference_stats, max_correction_ev=MAX_CORRECTION_EV):
+def choose_shared_exposure(candidates, reference_stats, max_correction_ev=MAX_CORRECTION_EV, *, match_tails=False):
     """Choose one bounded exposure correction with equal weighting per view.
 
     Score the p50/p65/p80 reference and candidate quantiles in log2 luminance,
     using Huber loss (delta .5 EV) so one mismatched region has limited influence.
-    Reference quantiles near black or clipped white are excluded. A candidate's
+    The retail display fit can also meter p10 and p95. Reference quantiles
+    near black or clipped white are excluded. A candidate's
     black/white values are still penalized, never removed to improve its score.
     A reference view with no informative quantiles results in no correction.
 
@@ -212,8 +221,8 @@ def choose_shared_exposure(candidates, reference_stats, max_correction_ev=MAX_CO
     if not all(isinstance(key, str) and key for key in reference_stats):
         raise ValueError('Reference view IDs must be non-empty strings')
     view_ids = sorted(reference_stats)
-    reference = {view: _quantiles(reference_stats[view], 'Reference ' + view) for view in view_ids}
-    usable = {view: [key for key in QUANTILES if _LOW < reference[view][key] < _HIGH] for view in view_ids}
+    reference = {view: _quantiles(reference_stats[view], 'Reference ' + view, match_tails) for view in view_ids}
+    usable = {view: [key for key, value in reference[view].items() if _LOW < value < _HIGH] for view in view_ids}
     rows, seen, zero_index = [], set(), None
     for index, candidate in enumerate(candidates):
         if not isinstance(candidate, Mapping):
@@ -229,7 +238,7 @@ def choose_shared_exposure(candidates, reference_stats, max_correction_ev=MAX_CO
             zero_index = index
         if not isinstance(candidate.get('views'), Mapping) or set(candidate['views']) != set(view_ids):
             raise ValueError('Each candidate must contain exactly the reference view IDs')
-        values = {view: _quantiles(candidate['views'][view], f'Candidate {ev} {view}') for view in view_ids}
+        values = {view: _quantiles(candidate['views'][view], f'Candidate {ev} {view}', match_tails) for view in view_ids}
         per_view = {}
         for view in view_ids:
             errors = [math.log2(max(values[view][key], _LOW) / reference[view][key]) for key in usable[view]]
@@ -253,15 +262,42 @@ def choose_shared_exposure(candidates, reference_stats, max_correction_ev=MAX_CO
         status = 'unchanged' if selected['ev'] == 0 else 'selected'
     else:
         selected, status = baseline, 'insufficient_information'
+    metered = 'p10/p50/p65/p80/p95' if match_tails else 'p50/p65/p80'
     return {
         'correction_ev': selected['ev'],
         'selected_index': selected['candidate_index'],
         'status': status,
         'shared_across_views': view_ids,
         'max_correction_ev': float(max_correction_ev),
-        'method': 'equal-view mean Huber loss of log2 p50/p65/p80 linear luminance; delta=0.5 stops',
+        'method': f'equal-view mean Huber loss of log2 {metered} linear luminance; delta=0.5 stops',
         'baseline_robust_loss': baseline['robust_loss'],
         'selected_robust_loss': selected['robust_loss'],
         'candidates': rows,
         'limitations': LIMITATIONS[:],
     }
+
+
+def choose_retail_display(looks, reference_stats):
+    """Choose one previewed AgX curve and exposure using all source views."""
+    reports = {look: choose_shared_exposure(candidates, reference_stats, match_tails=True)
+               for look, candidates in looks.items()}
+    baseline = selected = next(iter(reports))
+    original = reports[baseline]['candidates'][reports[baseline]['selected_index']]
+    base_loss = original['robust_loss']
+    best_loss = base_loss
+    records = []
+    for look, report in reports.items():
+        row = report['candidates'][report['selected_index']]
+        loss = row['robust_loss']
+        regressed = [
+            view_id for view_id, view in row['per_view'].items()
+            if view['robust_loss'] is not None and original['per_view'][view_id]['robust_loss'] is not None
+            and view['robust_loss'] > original['per_view'][view_id]['robust_loss'] * 1.12 + .025
+        ]
+        records.append({'look': look, 'loss': loss, 'correction_ev': row['ev'],
+                        'regressed_views': regressed})
+        if (base_loss is not None and loss is not None and not regressed
+                and loss < base_loss - max(.002, base_loss * .03) and loss < best_loss):
+            best_loss, selected = loss, look
+    return selected, reports[selected], {'baseline_look': baseline, 'selected_look': selected,
+        'metered_quantiles': ['p10', *QUANTILES, 'p95'], 'presets': records}

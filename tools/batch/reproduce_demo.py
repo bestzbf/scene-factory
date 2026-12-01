@@ -53,6 +53,7 @@ def main():
     config = REPO/manifest['config']
     sys.path.insert(0, str(REPO/'scene_factory'))
     from retail_refinement import read_config
+    from optimize_demo_batch import REFINEMENT_FILES
     try:
         parsed = read_config(config)
     except (ValueError, OSError) as e:
@@ -69,9 +70,8 @@ def main():
                'input_files_verified': len(manifest['inputs']),
                'atlas_sha256': sha(Path(parsed['atlas'])),
                'code_sha256': {str(f.relative_to(REPO)): sha(f) for f in [
-                   Path(__file__), REPO/'tools/batch/optimize_demo_batch.py', REPO/'tools/batch/optimize_retail_scene.py',
-                   REPO/'scene_factory/retail_refinement.py', REPO/'scene_factory/retail_visual_detail.py',
-                   REPO/'scene_factory/retail_stock_geometry.py', REPO/'scene_factory/generate_multiview.py']}}
+                   Path(__file__), REPO/'tools/batch/optimize_demo_batch.py',
+                   *REFINEMENT_FILES, REPO/'scene_factory/generate_multiview.py']}}
     print(json.dumps(receipt, ensure_ascii=False, indent=2), flush=True)
     if a.check_only:
         return 0

@@ -173,6 +173,10 @@ def build_scene(bundle, texture_manifest=None, appearance_policy='photo_reconstr
     if appearance_policy == 'photo_reconstruction':
         from appearance_lighting import add_fixture_faces
         lighting['visible_fixture_faces'] = add_fixture_faces(scene)
+        if spec['scene_type'] == 'shop':
+            from retail_lighting import prepare_ceiling_lights
+            lighting['retail_transport'] = prepare_ceiling_lights(
+                scene, base['room'], bundle['architecture'], lighting['visible_fixture_faces'])
     scene['appearance_policy'] = appearance_policy
     scene.world = bpy.data.worlds.new('SharedInteriorWorld')
     scene.world.use_nodes = True
@@ -440,8 +444,11 @@ def geometry_preflight(bundle, handles):
         corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
         shell.append((obj, [min(p[i] for p in corners) for i in range(3)],
                       [max(p[i] for p in corners) for i in range(3)]))
+    depsgraph = bpy.context.evaluated_depsgraph_get()
     for view in bundle['views']:
-        position = list(handles['cameras'][view['id']].matrix_world.translation)
+        camera = handles['cameras'][view['id']]
+        origin = camera.matrix_world.translation
+        position = list(origin)
         nearby = []
         for obj, wall_low, wall_high in shell:
             distance = math.sqrt(sum(max(wall_low[i] - position[i], 0,
@@ -449,12 +456,28 @@ def geometry_preflight(bundle, handles):
             if distance <= clearance:
                 nearby.append({'surface': obj['surface_id'], 'object': obj.name,
                                'distance_m': round(distance, 6)})
-        camera_checks.append({'view_id': view['id'], 'position_m': position,
-                              'minimum_required_clearance_m': clearance, 'nearby_shell': nearby})
+        check = {'view_id': view['id'], 'position_m': position,
+                 'minimum_required_clearance_m': clearance, 'nearby_shell': nearby}
+        camera_checks.append(check)
         if nearby:
             errors.append({'code': 'camera_room_shell_collision', 'view_id': view['id'],
                            'position_m': position, 'surfaces': nearby,
                            'action': 'Move the camera clear of the preserved room shell. Check the X origin: room interior is [-width/2,+width/2], not [0,width]. Fix geometry before increasing lighting.'})
+            continue
+        exterior = {surface for surface, axis, sign, limit in boundaries
+                    if sign * (position[axis] - limit) > clearance}
+        target = view['camera']['target']
+        aims_inside = all(lo < p < hi for p, lo, hi in zip(target, low, high))
+        if exterior and aims_inside:
+            direction = camera.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+            hit, point, _, _, blocker, _ = handles['scene'].ray_cast(depsgraph, origin, direction)
+            if hit and blocker.parent == handles['room'] and blocker.get('surface_id') in exterior:
+                check['center_ray_shell_blocker'] = {'surface': blocker['surface_id'],
+                                                     'object': blocker.name,
+                                                     'distance_m': round((point-origin).length, 6)}
+                errors.append({'code': 'camera_view_blocked_by_room_shell', 'view_id': view['id'],
+                               'position_m': position, **check['center_ray_shell_blocker'],
+                               'action': 'Re-estimate this view from its photograph. The centre ray from outside the room hits a retained surface before reaching the interior.'})
     wall_categories = {'window', 'door', 'curtain', 'column', 'beam', 'pendant_light', 'linear_light'}
     entries = [(entry, root, False) for entry, root in zip(handles['base']['objects'], handles['roots'])]
     entries += [(entry, root, True) for entry, root in zip(bundle['shared_scene']['custom_objects'], handles['custom_roots'])]
@@ -490,6 +513,11 @@ def geometry_preflight(bundle, handles):
     daylight = daylight_preflight(bundle, handles)
     errors.extend(daylight['errors'])
     warnings.extend(daylight['warnings'])
+    retail_camera_clearance = handles.get('retail_camera_clearance', [])
+    for row in retail_camera_clearance:
+        if row['status'] == 'unresolved':
+            errors.append({'code':'camera_inside_photo_structure', **row,
+                           'action':'Locate the viewpoint just past the photographed partition or jamb while preserving the observed camera direction.'})
     material_binding = handles.get('material_binding', {'status': 'passed', 'errors': []})
     errors.extend(material_binding['errors'])
     exterior_context = handles.get('exterior_context', {'status': 'passed', 'errors': []})
@@ -497,9 +525,10 @@ def geometry_preflight(bundle, handles):
     return {'schema_version': 1, 'status': 'rejected' if errors else 'passed',
             'room_interior_aabb_m': {'min': low, 'max': high},
             'errors': errors, 'warnings': warnings, 'camera_checks': camera_checks, 'objects': objects,
+            'retail_camera_clearance': retail_camera_clearance,
             'daylight_checks': daylight, 'material_binding': material_binding,
             'exterior_context': exterior_context,
-            'scope': 'Evaluated asset bounds against preserved room surfaces and camera clearance from actual shell boxes. Open boundaries, lights and thin structural groups are exempt from furniture bounds. No full mesh collision or photo fidelity guarantee.'}
+            'scope': 'Evaluated asset bounds against preserved surfaces, camera clearance from shell boxes and centre-ray blockage from outside the shell. Open boundaries, lights and thin structural groups are exempt from furniture bounds. No full mesh collision or photo fidelity guarantee.'}
 
 
 def enforce_geometry_preflight(bundle, handles, output, *, spec_sha256):
@@ -511,7 +540,7 @@ def enforce_geometry_preflight(bundle, handles, output, *, spec_sha256):
     report['spec_sha256'] = spec_sha256
     write_json(Path(output) / 'geometry_preflight.json', report)
     if report['status'] != 'passed':
-        raise ValueError('Geometry preflight rejected the scene before rendering; fix camera/shell collisions, out-of-room objects and daylight aperture blockers using geometry_preflight.json')
+        raise ValueError('Geometry preflight rejected the scene before rendering; see geometry_preflight.json for camera blockage, room bounds and daylight aperture diagnostics')
     return report
 
 
@@ -536,6 +565,7 @@ def main():
     parser.add_argument('--device', choices=['CPU', 'AUTO'], default='AUTO')
     parser.add_argument('--retail-optimization', type=Path, help='Optional shared 3D retail refinement configuration')
     parser.add_argument('--retail-layout', type=Path, help='Semantic layout with support graph for reviewed fixture moves')
+    parser.add_argument('--retail-selection', type=Path, help='Verified library selection for retaining fitted fixture geometry')
     parser.add_argument('--no-render', action='store_true')
     parser.add_argument('--appearance-policy', choices=['photo_reconstruction', 'legacy'], default='photo_reconstruction')
     parser.add_argument('--tone-match', choices=['reference', 'off'], default='reference')
@@ -544,6 +574,8 @@ def main():
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     if bool(args.asset_catalog) != bool(args.asset_bindings):
         parser.error('--asset-catalog and --asset-bindings are required together')
+    if args.retail_selection and not (args.retail_layout and args.retail_optimization and args.asset_bindings):
+        parser.error('--retail-selection requires a retail layout, profile and asset bindings')
     if not 1 <= args.samples <= 4096:
         parser.error('samples must be 1..4096')
     started = time.monotonic()
@@ -583,7 +615,30 @@ def main():
     if args.retail_optimization:
         from retail_refinement import apply_refinement, read_config
         retail_layout = json.loads(args.retail_layout.read_text()) if args.retail_layout else None
-        retail_report = apply_refinement(bundle, read_config(args.retail_optimization), retail_layout)
+        preserve = set()
+        photo_styles = {}
+        if args.retail_selection:
+            from library_selection import preserved_fixtures
+            retail_selection = json.loads(args.retail_selection.read_text())
+            preserve = preserved_fixtures(retail_selection, bundle, retail_layout, bindings)
+            omitted = set(retail_selection.get('settling', {}).get('omitted_objects', ()))
+            omitted.difference_update(entry['id'] for entry in base['objects'])
+            if omitted:
+                # The original layout is digest-checked above. Refine only the objects
+                # that selection actually retained, including synthesized glazing.
+                retail_layout['objects'] = [row for row in retail_layout['objects']
+                                            if row['id'] not in omitted]
+                for field, section in (('camera_anchors', retail_layout),
+                                       ('fixtures', retail_layout.get('retail_details', {}))):
+                    if field in section:
+                        section[field] = [row for row in section[field] if row['object_id'] not in omitted]
+            photo_styles = {
+                'fixture_styles': {identifier: row['photo_style'] for identifier, row in
+                                   retail_selection['objects'].items() if 'photo_style' in row},
+                'floor_style': retail_selection.get('photo_floor_style'),
+            }
+        retail_report = apply_refinement(bundle, read_config(args.retail_optimization), retail_layout,
+                                         preserved_fixtures=preserve, photo_styles=photo_styles)
         # Geometry refinement mutates the bundle; synchronize the annotation copy.
         refined_entries = {o['id']: o for o in bundle['shared_scene']['base_scene']['objects']}
         for entry in base['objects']:
@@ -591,6 +646,20 @@ def main():
             if refined:
                 for field in ('position', 'dimensions', 'rotation_z_deg'):
                     if field in refined: entry[field] = copy.deepcopy(refined[field])
+        if (args.appearance_policy == 'photo_reconstruction' and retail_layout
+                and 'appearance' in retail_layout.get('retail_details', {})):
+            from retail_surface_appearance import apply_photo_appearance
+            retail_report['photo_appearance'] = apply_photo_appearance(
+                retail_layout, handles, use_metal_floor=not photo_styles.get('floor_style'))
+        if args.appearance_policy == 'photo_reconstruction' and spec['scene_type'] == 'shop' and retail_layout:
+            from retail_camera_clearance import correct_camera_clearance
+            from retail_lighting import add_case_lighting
+            handles['retail_camera_clearance'] = correct_camera_clearance(bundle, handles)
+            handles['lighting']['refrigerated_cases'] = add_case_lighting(
+                retail_layout, handles, bundle['views'], sources, set_view)
+            from retail_refinement import stock_visibility
+            retail_report['stock_visibility'] = stock_visibility(
+                scene,bundle['views'],handles['cameras'],retail_report,set_view)
         write_json(out/'retail_refinement.json', retail_report)
         write_json(out/'optimized_bundle.json', bundle)
         if retail_layout:
@@ -602,7 +671,12 @@ def main():
     tone = {'status': 'disabled', 'mode': args.tone_match}
     if args.tone_match == 'reference' and not args.no_render:
         from calibrate_reference import calibrate
-        tone = calibrate(scene, bundle['views'], handles['cameras'], sources, set_view)
+        adapt_contrast = (spec['scene_type'] == 'shop' and args.appearance_policy == 'photo_reconstruction'
+                          and scene.view_settings.view_transform == 'AgX' and args.agx_look is None)
+        tone = calibrate(scene, bundle['views'], handles['cameras'], sources, set_view,
+                         adapt_contrast=adapt_contrast,
+                         retail_passage=(spec['scene_type']=='shop' and args.retail_layout is not None
+                                         and args.appearance_policy=='photo_reconstruction'))
         handles['lighting']['applied_after_reference_fit'] = tone.get('lighting_fit', {}).get('applied_settings', {})
     elif args.tone_match == 'reference':
         tone = {'status': 'skipped_no_render', 'mode': args.tone_match}
@@ -725,6 +799,10 @@ def main():
         'provenance': provenance, 'quality_status': 'needs_visual_review',
         'elapsed_seconds': round(time.monotonic()-started, 3), 'outputs': outputs,
         'output_sha256': {name: file_sha256(out/name) for name in outputs}}
+    if retail_report and 'photo_appearance' in retail_report:
+        metadata['photo_appearance'] = retail_report['photo_appearance']
+    if retail_report and 'stock_visibility' in retail_report:
+        metadata['stock_visibility'] = retail_report['stock_visibility']
     write_json(out/'metadata.json', metadata)
     print('MULTIVIEW_COMPLETED ' + str(out), flush=True)
 

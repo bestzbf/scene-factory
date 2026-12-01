@@ -12,7 +12,7 @@ class Mesh:
         if material not in self.materials:self.materials.append(material)
         self.indices.append(self.materials.index(material))
         self.uvs.append(uv or [(0,0),(1,0),(1,1),(0,1)])
-    def box(self,center,size,mat,face_mat=None,face_axes=()):
+    def box(self,center,size,mat,face_mat=None,face_axes=(),*,print_top=False):
         x,y,z=center;w,d,h=[v/2 for v in size]
         corners=[(x-w,y-d,z-h),(x+w,y-d,z-h),(x+w,y+d,z-h),(x-w,y+d,z-h),
                  (x-w,y-d,z+h),(x+w,y-d,z+h),(x+w,y+d,z+h),(x-w,y+d,z+h)]
@@ -20,7 +20,7 @@ class Mesh:
         axes=[None,None,'-Y','+Y','-X','+X']
         for i,order in enumerate(orders):
             points=[corners[k] for k in order]
-            textured=face_mat and i>1 and (not face_axes or axes[i] in face_axes)
+            textured=face_mat and ((i==1 and print_top) or (i>1 and (not face_axes or axes[i] in face_axes)))
             # Cover the physical face without distorting the texture's aspect ratio.
             uv=None
             if textured and face_mat.get('aspect'):
@@ -49,6 +49,26 @@ class Mesh:
         radius=profile[-1][1]*r
         self.face([(x+radius*math.cos(j*2*math.pi/n),y+radius*math.sin(j*2*math.pi/n),z+h) for j in range(n)],cap,[(.5+.5*math.cos(j*2*math.pi/n),.5+.5*math.sin(j*2*math.pi/n)) for j in range(n)])
         self.products+=1
+    def can(self, x, y, z, radius, height, label, metal, tab):
+        """A slim can with a recessed metal lid, rolled rim and pull tab."""
+        segments = 16
+        def ring(level, scale):
+            return [(x+radius*scale*math.cos(i*math.tau/segments),
+                     y+radius*scale*math.sin(i*math.tau/segments), z+level*height)
+                    for i in range(segments)]
+        rings = [ring(level, scale) for level, scale in (
+            (0., .82), (.055, 1.), (.88, 1.), (.96, .87), (1., .88), (1., .735), (.963, .73))]
+        for band, (inner, outer) in enumerate(zip(rings, rings[1:])):
+            for i in range(segments):
+                j = (i+1) % segments
+                uv = [(i/segments, 0), ((i+1)/segments, 0),
+                      ((i+1)/segments, 1), (i/segments, 1)]
+                self.face([inner[i], inner[j], outer[j], outer[i]], label if band == 1 else metal, uv)
+        self.face(rings[0][::-1], metal)
+        self.face(rings[-1], metal)
+        self.box((x, y+radius*.17, z+height*.975),
+                 (radius*.40, radius*.72, height*.025), tab)
+        self.products += 1
     def cup(self,x,y,z,r,h,body,printed):
         """Tapered food cup with a sealed lid, within radius r and height h."""
         n=20

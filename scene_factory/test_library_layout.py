@@ -10,9 +10,11 @@ from types import SimpleNamespace
 
 from batch import file_sha256, read_json
 import library_layout as layout
+import library_repair
 import model_api
 from multiview_spec import validate
 from test_model_api import FixtureServer, Handler, PNG, chat
+import vision_multiview as vision
 
 
 def fixture():
@@ -47,7 +49,248 @@ def catalog_fixture(count=1):
                        for i in range(count)]}
 
 
+class RetailAppearanceContractTests(unittest.TestCase):
+    def test_photo_shelf_accepts_cup_display_rack_but_not_counters_or_pegboards(self):
+        from retail_photo_details import parametric_fixture_dimensions
+
+        raw = fixture()
+        rack = raw['objects'][1]
+        rack.update(id='cup_display', category='cup_display_rack',
+                    target_dimensions_m=[.61, .27, 1.29])
+        raw['objects'] = [rack]
+        tier = {'tier': 2, 'view_id': 'view_01', 'facings': 3, 'coverage_pct': 78, 'depth_rows': -1}
+        raw['retail_details'] = {
+            'structures': [], 'floor_tiles': [],
+            'fixtures': [{'object_id': rack['id'], 'mode': 'shelf', 'kind': 'cup', 'levels': 4,
+                          'frame_color': [.1, .25, .39], 'rail_color': [.3, .43, .2],
+                          'back_panel': True, 'endcaps': False, 'stock_cell_m': .12,
+                          'top_height_m': .12}],
+            'stock_observations': [{'object_id': rack['id'], 'tiers': [tier]}],
+        }
+        normalized, changes = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(normalized)
+        self.assertEqual(changes, [])
+        self.assertEqual(normalized, raw)
+        self.assertEqual(parametric_fixture_dimensions(normalized, rack['id']), [.61, .27, 1.29])
+
+        for category in ('checkout_counter', 'display_counter', 'table', 'merchandise_pegboard_display'):
+            with self.subTest(category=category):
+                rack['category'] = category
+                normalized, _ = layout.canonicalize_model_layout(raw)
+                with self.assertRaisesRegex(ValueError, 'Photo shelf replacement requires a shelf category'):
+                    layout.validate_layout(normalized)
+
+        rack['category'] = 'merchandise_pegboard_display'
+        raw['retail_details']['fixtures'][0]['mode'] = 'preserve'
+        normalized, _ = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(normalized)
+        self.assertEqual(normalized['objects'], raw['objects'])
+        self.assertEqual(normalized['retail_details']['stock_observations'], [])
+        self.assertIsNone(parametric_fixture_dimensions(normalized, rack['id']))
+
+    def test_analysis_and_visual_repair_share_the_shelf_category_contract(self):
+        import automatic_repair
+        from retail_photo_details import SHELF_REPLACEMENT_CATEGORIES
+
+        prefix = 'Allowed categories for mode=shelf: '
+        expected = prefix + ', '.join(sorted(SHELF_REPLACEMENT_CATEGORIES)) + '.'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            photo = root / 'photo.png'
+            photo.write_bytes(PNG)
+            raw = fixture()
+            raw['retail_details'] = {
+                'structures': [], 'fixtures': [], 'floor_tiles': [], 'stock_observations': [],
+                'appearance': {'visible_strip_lights': [], 'glass_lid_freezers': [], 'metal_floor': []},
+            }
+            views = [{**raw['views'][0], 'source_image': str(photo)}]
+            catalog = response_catalog_fixture()
+            with patch.object(vision, '_analysis_request', return_value=(raw, {})) as infer, \
+                    patch.object(automatic_repair, '_input_images', return_value=([photo], [], {}, [])):
+                bundle = layout.analyze('room', views, root / 'initial_bundle.json', catalog, retail_details=True)
+                library_repair.repair(raw, bundle, root / 'repair', {'revised_bundle': bundle}, catalog, None,
+                                      phase='visual', retail_details=True)
+
+            self.assertEqual(infer.call_count, 2)
+            for request in infer.call_args_list:
+                prompt = request.args[0]
+                self.assertEqual(next(line for line in prompt.splitlines() if line.startswith(prefix)), expected)
+                self.assertIn('hanging-only fixtures (such as merchandise_pegboard_display)', prompt)
+                self.assertIn('Rows of hooked products are not decks.', prompt)
+
+    def test_glass_display_refrigerator_accepts_fridge_detail(self):
+        from library_layout import validate_layout
+        from retail_photo_details import parametric_fixture_dimensions
+
+        raw = fixture()
+        cabinet = raw['objects'][1]
+        cabinet.update(id='display_fridge', category='glass_display_refrigerator',
+                       target_dimensions_m=[.9, .65, 1.8])
+        raw['objects'] = [cabinet]
+        fixture_detail = {
+            'object_id': 'display_fridge', 'mode': 'fridge', 'kind': 'beverage', 'levels': 4,
+            'frame_color': [.4, .4, .4], 'rail_color': [.2, .2, .2], 'back_panel': True,
+            'endcaps': False, 'stock_cell_m': .1, 'top_height_m': 0,
+        }
+        raw['retail_details'] = {'structures': [], 'fixtures': [fixture_detail], 'floor_tiles': []}
+        validate_layout(raw)
+        self.assertEqual(parametric_fixture_dimensions(raw, 'display_fridge'), [.9, .65, 1.8])
+        cabinet['category'] = 'chest_freezer'
+        with self.assertRaisesRegex(ValueError, 'requires a refrigerator category'):
+            validate_layout(raw)
+
+    def test_request_requires_appearance_and_legacy_layout_still_validates(self):
+        from library_layout import canonicalize_model_layout, schema_for, validate_layout
+
+        raw = fixture()
+        raw['retail_details'] = {'structures': [], 'fixtures': [], 'floor_tiles': []}
+        validate_layout(raw)
+        schema = schema_for(raw['views'], raw['scene_id'], retail_details=True)
+        retail = schema['properties']['retail_details']
+        self.assertIn('appearance', retail['required'])
+        self.assertIn('stock_observations', retail['required'])
+        raw['retail_details']['appearance'] = {
+            'visible_strip_lights': [], 'glass_lid_freezers': [],
+            'metal_floor': [{'finish': 'tread_plate', 'base_color': [.23, .24, .25], 'roughness': .3}],
+        }
+        normalized, _ = canonicalize_model_layout(raw)
+        self.assertEqual(normalized, raw)
+        validate_layout(normalized)
+        raw['retail_details']['appearance']['metal_floor'][0]['roughness'] = .01
+        with self.assertRaisesRegex(ValueError, 'roughness'):
+            validate_layout(raw)
+
+    def test_stock_readings_only_bind_to_visible_decks_of_known_fixtures(self):
+        raw = fixture()
+        shelf = raw['objects'][0]
+        shelf.update(id='snacks', category='shelf', target_dimensions_m=[1.5,.6,1.8],
+                     support_id='floor', clearance_m=0)
+        raw['objects'] = [shelf]
+        view_id = raw['views'][0]['id']
+        fixture_detail = dict(object_id='snacks',mode='shelf',kind='snack',levels=4,
+                              frame_color=[.4,.4,.4],rail_color=[.2,.2,.2],back_panel=True,
+                              endcaps=False,stock_cell_m=.1,top_height_m=0)
+        observed = dict(tier=1,view_id=view_id,facings=18,coverage_pct=92,depth_rows=-1)
+        empty = dict(observed,tier=3,facings=0,coverage_pct=0,depth_rows=-1)
+        raw['retail_details'] = {
+            'structures': [], 'fixtures': [fixture_detail], 'floor_tiles': [],
+            'stock_observations': [
+                {'object_id':'snacks','tiers':[observed,empty,dict(observed,tier=4),
+                    dict(observed,tier=2,view_id='missing'),dict(observed,tier=0,facings=0)]},
+                {'object_id':'unknown','tiers':[observed]},
+            ],
+        }
+        normalized, changes = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(normalized)
+        self.assertEqual(normalized['retail_details']['stock_observations'],
+                         [{'object_id':'snacks','tiers':[observed,empty]}])
+        self.assertEqual(len(changes),4)
+
+    def test_low_unused_fallback_energy_is_normalized_only_with_explicit_lights(self):
+        raw = fixture()
+        raw['lighting']['energy'] = 0
+        without_lights, _ = layout.canonicalize_model_layout(raw)
+        with self.assertRaisesRegex(ValueError, 'energy'):
+            layout.validate_layout(without_lights)
+        raw['lights'] = [dict(id='ceiling_strip', type='AREA', position=[0,3,2.9],
+                              target=[0,3,0], color=[1,1,1], energy=180,
+                              size=1.2,size_y=.12,shape='RECTANGLE',spread_degrees=110)]
+        normalized, changes = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(normalized)
+        self.assertEqual(normalized['lighting']['energy'],50)
+        self.assertEqual(normalized['lights'],raw['lights'])
+        self.assertEqual(changes[0]['field'],'lighting.energy')
+
+    def test_near_support_offsets_are_bounded_before_physical_validation(self):
+        raw = fixture()
+        raw['objects'][0]['clearance_m'] = .12
+        raw['objects'][1]['clearance_m'] = .20
+        layout_data, changes = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(layout_data)
+        self.assertEqual([o['clearance_m'] for o in layout_data['objects']],[.05,0])
+        self.assertEqual(len(changes),2)
+        raw['objects'][0]['clearance_m'] = .40
+        invalid, _ = layout.canonicalize_model_layout(raw)
+        with self.assertRaisesRegex(ValueError, 'clearance_m'):
+            layout.validate_layout(invalid)
+
+
+def response_catalog_fixture():
+    """The request schema admits library categories only; this library admits all of fixture()."""
+    catalog = catalog_fixture()
+    catalog['assets'].append({'asset_id': 'secret_asset_remote', 'category': 'remote_control',
+                              'status': 'approved', 'placement': 'table',
+                              'dimensions_import_units': [.05, .18, .02], 'meters_per_unit': 1,
+                              'model_file': 'private/model_remote.glb', 'support_surfaces': []})
+    return catalog
+
+
 class LibraryLayoutTests(unittest.TestCase):
+    def test_unbound_case_stack_resolves_to_stable_catalog_carton_supports(self):
+        raw = fixture()
+        raw['objects'][0].update(support_id='floor', clearance_m=0)
+        raw['objects'][1].update(id='cases', category='stacked_beverage_cases',
+                                 target_dimensions_m=[.52,.96,.87])
+        expanded, changes = layout.expand_beverage_case_stacks(raw)
+        layout.validate_layout(expanded)
+        cartons = {x['id']: x for x in expanded['objects'] if x['category'] == 'beverage_carton'}
+        self.assertEqual(len(cartons), 6)
+        self.assertEqual(len([x for x in cartons.values() if x['support_id'] == 'floor']), 2)
+        for carton in cartons.values():
+            if carton['support_id'] != 'floor':
+                self.assertEqual(cartons[carton['support_id']]['xy'], carton['xy'])
+        self.assertEqual(changes[0]['id'], 'cases')
+        self.assertEqual(raw['objects'][1]['category'], 'stacked_beverage_cases')
+        raw['objects'][0]['support_id'] = 'cases'
+        self.assertEqual(layout.expand_beverage_case_stacks(raw), (raw, []))
+
+    def test_identical_photo_column_keeps_the_asset_but_conflicting_positions_fail(self):
+        raw = fixture()
+        raw['objects'].append({'id': 'pillar', 'category': 'structural_column', 'xy': [-1, 3],
+            'target_dimensions_m': [.4, .3, 3], 'rotation_z_deg': 0, 'support_id': 'floor', 'clearance_m': 0})
+        pillar = {'id': 'pillar', 'role': 'column', 'center_m': [-1, 3, 1.5],
+            'size_m': [.4, .3, 3], 'rotation_z_deg': 0, 'color': [.8, .8, .8]}
+        raw['retail_details'] = {'structures': [pillar], 'fixtures': [], 'floor_tiles': []}
+        normalized, changes = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(normalized)
+        self.assertEqual(normalized['objects'], raw['objects'])
+        self.assertEqual(normalized['retail_details']['structures'], [])
+        self.assertEqual(raw['retail_details']['structures'], [pillar])
+        self.assertEqual([change['object_id'] for change in changes], ['pillar'])
+        pillar['center_m'][0] = -.9
+        normalized, changes = layout.canonicalize_model_layout(raw)
+        self.assertEqual(changes, [])
+        with self.assertRaisesRegex(ValueError, 'Duplicate photo structure: pillar'):
+            layout.validate_layout(normalized)
+
+    def test_model_evidence_is_not_changed_to_clear_a_camera_or_exposure_guess(self):
+        from make_v2_examples import area
+        raw=fixture()
+        raw['scene_type']='shop'
+        raw['exposure']=.8
+        raw['lights']=[area('main',[0,3,2.8],[0,3,0],900)]
+        raw['views'][0]['camera']['position']=[0,-1.8,5.6]
+        raw['views'][0]['camera']['target']=[0,3,1]
+        layout.validate_layout(raw)
+        normalized,changes=layout.canonicalize_model_layout(raw)
+        self.assertEqual(normalized,raw)
+        self.assertEqual(changes,[])
+
+    def test_display_stand_uses_its_native_geometry_when_given_shelf_detail(self):
+        raw = fixture()
+        stand = raw['objects'][1]
+        stand['category'] = 'display_stand'
+        detail = {'object_id': stand['id'], 'mode': 'shelf', 'kind': 'gift', 'levels': 3,
+                  'frame_color': [.7,.7,.7], 'rail_color': [.5,.5,.5],
+                  'back_panel': False, 'endcaps': False, 'stock_cell_m': .12, 'top_height_m': .10}
+        raw['retail_details'] = {'structures': [], 'fixtures': [detail], 'floor_tiles': []}
+        normalized, changes = layout.canonicalize_model_layout(raw)
+        layout.validate_layout(normalized)
+        self.assertEqual(normalized['objects'], raw['objects'])
+        self.assertEqual(normalized['retail_details']['fixtures'][0]['mode'], 'preserve')
+        self.assertEqual(raw['retail_details']['fixtures'][0]['mode'], 'shelf')
+        self.assertEqual([row['object_id'] for row in changes], [stand['id']])
+
     def test_expand_is_immutable_and_resolves_out_of_order_graph_provisionally(self):
         raw = fixture()
         before = copy.deepcopy(raw)
@@ -181,7 +424,7 @@ class LibraryLayoutAPITests(unittest.TestCase):
         self.views = [{'id': 'view_01', 'source_image': str(self.image), 'width': 1, 'height': 1}]
         self.raw = fixture()
         self.output = self.directory / 'initial_bundle.json'
-        self.catalog = catalog_fixture()
+        self.catalog = response_catalog_fixture()
         self.model = {'provider': 'openai_chat', 'model': 'library-fixture',
                       'base_url': f'http://127.0.0.1:{self.server.server_port}/v1',
                       'api_key_env': '', 'max_retries': 0, 'max_output_tokens': 12288,
@@ -211,6 +454,28 @@ class LibraryLayoutAPITests(unittest.TestCase):
         self.assertIn('LIBRARY CATEGORY HINTS', prompt)
         self.assertNotIn('secret_asset_', prompt)
         self.assertNotIn('/not-sent-to-model', prompt)
+
+    def test_initial_analysis_requests_and_commits_camera_anchors_when_enabled(self):
+        self.raw['camera_anchors'] = [{
+            'view_id': 'view_01', 'object_id': 'table', 'corner': 'top_center',
+            'image_xy': [.5, .5], 'confidence': .9,
+        }]
+        self.queue()
+        self.analyze(camera_anchors=True)
+        prompt = self.output.with_suffix('.prompt.txt').read_text()
+        self.assertIn('CAMERA LANDMARKS', prompt)
+        self.assertTrue(read_json(self.directory / 'analysis_provenance.json')['camera_anchors_requested'])
+
+    def test_photo_geometry_does_not_block_first_api_request_or_repost(self):
+        from photo_geometry import DEFAULTS
+        report = {'status': 'needs_review', 'camera_priors': [], 'registered_views': []}
+        geometry = (report, {'sha256': 'geometry-evidence'}, DEFAULTS)
+        self.queue()
+        first = self.analyze(photo_geometry=geometry)
+        with patch.object(model_api, '_request', side_effect=AssertionError('No second POST')):
+            self.assertEqual(first, self.analyze(photo_geometry=geometry))
+        self.assertEqual(len(self.server.requests), 1)
+        self.assertIn('geometry-evidence', self.output.with_suffix('.prompt.txt').read_text())
 
     def test_semantic_failure_preserves_response_and_resume_never_reposts(self):
         self.raw['objects'][0]['support_id'] = 'missing'
@@ -253,10 +518,81 @@ class LibraryLayoutAPITests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'cannot be safely reused'):
                 self.analyze()
 
-    def test_cross_batch_raw_cache_is_explicitly_unsupported_without_request(self):
-        with self.assertRaisesRegex(ValueError, 'does not support cross-batch'):
-            self.analyze(raw_cache=self.directory)
+    def test_cross_batch_replay_verifies_original_transport_before_using_response(self):
+        root = self.directory / 'cache'
+        path = root / 'room'
+        path.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, 'matching completed API response'):
+            self.analyze(raw_cache=root)
         self.assertEqual(self.server.requests, [])
+        self.queue()
+        original = self.analyze()
+        for suffix in ('.prompt.txt', '.raw.json', '.api.json'):
+            target = self.output.with_suffix(suffix)
+            target.rename(path / target.name)
+        self.output.unlink()
+        with patch.object(model_api, '_request', side_effect=AssertionError('No second POST')):
+            self.assertEqual(self.analyze(raw_cache=root), original)
+            source_raw = path / self.output.with_suffix('.raw.json').name
+            source_raw.write_bytes(source_raw.read_bytes() + b'\n')
+            with self.assertRaisesRegex(ValueError, 'cannot be safely reused'):
+                self.analyze(raw_cache=root)
+        self.assertEqual(len(self.server.requests), 1)
+
+    def test_request_schema_admits_only_library_categories(self):
+        self.queue()
+        self.analyze()
+        sent = self.server.requests[0]['body']['response_format']['json_schema']['schema']
+        rule = sent['properties']['objects']['items']['properties']['category']
+        self.assertEqual(rule['enum'], ['remote_control', 'table'])
+        self.assertEqual(rule['enum'], [row['category'] for row in
+                                        layout.catalog_context(self.catalog)['categories']])
+        self.assertNotIn('enum', layout.SCHEMA['properties']['objects']['items']['properties']['category'])
+
+    def test_response_with_category_outside_the_library_is_rejected(self):
+        diagnostic = {'path': ['objects', 0, 'category'], 'constraint': 'enum'}
+        self.raw['objects'][0]['category'] = 'rare_lab_instrument'
+        self.queue()
+        with self.assertRaises(model_api.ModelAPIError) as caught:
+            self.analyze()
+        self.assertEqual(caught.exception.code, 'schema_mismatch')
+        self.assertEqual(caught.exception.schema_validation, diagnostic)
+        self.assertEqual(read_json(self.output.with_suffix('.api.json'))['schema_validation'], diagnostic)
+        self.assertFalse(self.output.exists())
+        self.assertFalse((self.directory / 'analysis_provenance.json').exists())
+        with patch.object(model_api, '_request', side_effect=AssertionError('No second POST')):
+            with self.assertRaisesRegex(ValueError, 'cannot be safely resumed'):
+                self.analyze()
+        self.assertEqual(len(self.server.requests), 1)
+
+    def test_selection_patch_schema_admits_only_library_categories(self):
+        bundle = vision.normalize_response(layout.expand_response(self.raw), self.views, 'room')[0]
+        report = {'asset_selection_failure': {'errors': [
+            {'code': 'no_verified_support_surface', 'object_id': 'remote', 'support_id': 'table'}]}}
+        catalog = SimpleNamespace(assets={a['asset_id']: a for a in self.catalog['assets']})
+        updated = {**self.raw['objects'][0], 'xy': [.1, 3]}
+        for name, update, accepted in (('kept', updated, True),
+                                       ('relabeled', {**updated, 'category': 'rare_lab_instrument'}, False)):
+            directory = self.directory / name
+            self.server.responses.append((200, {}, chat(json.dumps(
+                {'object_updates': [update], 'structure_updates': [], 'fixture_updates': [], 'reason': 'contact'}))))
+            with self.subTest(update=name):
+                if accepted:
+                    _, revised = library_repair.repair(self.raw, bundle, directory, report, catalog,
+                                                       self.model, phase='selection')
+                    self.assertEqual(revised['objects'][0]['xy'], [.1, 3])
+                else:
+                    with self.assertRaises(model_api.ModelAPIError) as caught:
+                        library_repair.repair(self.raw, bundle, directory, report, catalog,
+                                              self.model, phase='selection')
+                    self.assertEqual(caught.exception.schema_validation,
+                                     {'path': ['object_updates', 0, 'category'], 'constraint': 'enum'})
+                    self.assertEqual(sorted(p.name for p in directory.iterdir()),
+                                     ['library_selection_response.api.json', 'library_selection_response.prompt.txt'])
+                sent = self.server.requests[-1]['body']['response_format']['json_schema']['schema']
+                rule = sent['properties']['object_updates']['items']['properties']
+                self.assertEqual(rule['category']['enum'], ['remote_control', 'table'])
+                self.assertEqual(rule['id']['enum'], ['remote', 'table'])
 
 
 if __name__ == '__main__':

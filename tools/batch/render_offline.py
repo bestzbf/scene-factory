@@ -86,6 +86,14 @@ def main():
         summary[shop] = {'status': 'rendered' if result.returncode == 0 else 'render_failed', 'renders': len(renders),
                          'objects': len(bindings['instances']), 'moved': report['settling']['moved_objects'],
                          'omitted': report['settling']['omitted_objects'], 'seconds': round(time.monotonic() - started, 1)}
+        summary[shop]['replay_provenance'] = {
+            'fresh_photo_analysis': False,
+            'source_layout': str(PILOT / shop / 'initial_layout.json'),
+            'source_bundle': str(PILOT / shop / 'initial_bundle.json'),
+            'refitted_views': [view_id for view_id, decision in report.get('camera_alignment', {}).items()
+                               if decision['status'] == 'applied'],
+            'scope': 'saved semantic layout re-rendered with a selected asset catalog',
+        }
         print(shop, summary[shop], flush=True)
     (out / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1) + '\n')
 

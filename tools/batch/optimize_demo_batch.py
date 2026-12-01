@@ -16,6 +16,13 @@ REPO=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(REPO/'scene_factory'))
 from retail_refinement import read_config
 
+REFINEMENT_FILES = (
+    REPO/'tools/batch/optimize_retail_scene.py',
+    *(REPO/'scene_factory'/name for name in (
+        'retail_refinement.py', 'retail_stock_geometry.py', 'retail_visual_detail.py',
+        'retail_photo_details.py', 'reviewed_retail_fixtures.py')),
+)
+
 
 def sha(path):
     h=hashlib.sha256()
@@ -29,8 +36,7 @@ def write(path,value):
 
 
 def fingerprint(source,layout,config,edge,samples,views,runtime=None):
-    files=[source/'scene.blend',source/'scene_bundle.json',REPO/'tools/batch/optimize_retail_scene.py',
-           REPO/'scene_factory/retail_refinement.py',REPO/'scene_factory/retail_stock_geometry.py',REPO/'scene_factory/retail_visual_detail.py']
+    files=[source/'scene.blend',source/'scene_bundle.json',*REFINEMENT_FILES]
     if layout:files.append(layout)
     if config.get('atlas'):files.append(Path(config['atlas']))
     return hashlib.sha256(json.dumps({'files':{str(p):sha(p) for p in files},'config':config,

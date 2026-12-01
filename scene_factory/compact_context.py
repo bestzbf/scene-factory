@@ -240,10 +240,11 @@ def compact_lighting(metadata):
     tone = metadata.get('tone_calibration', {})
     result = {'lighting': _pick(lighting, ('method', 'fallback_inferred', 'camera_fill',
         'emitters', 'base_lighting', 'limitations', 'exterior_proxy_transmission_hidden',
-        'glazing_transport_approximations', 'visible_fixture_faces', 'applied_after_reference_fit',
+        'glazing_transport_approximations', 'visible_fixture_faces', 'retail_transport',
+        'refrigerated_cases', 'applied_after_reference_fit',
         'warnings', 'errors'))}
     compact_tone = _pick(tone, ('status', 'correction_ev', 'max_correction_ev', 'initial_exposure',
-        'final_exposure', 'view_transform', 'look', 'at_correction_bound', 'shared_across_views',
+        'final_exposure', 'view_transform', 'look', 'display_contrast_fit', 'at_correction_bound', 'shared_across_views',
         'limitations', 'warnings', 'errors'))
     fit = tone.get('lighting_fit') if isinstance(tone, dict) else None
     if isinstance(fit, dict):
@@ -340,6 +341,8 @@ def compact_review_metadata(metadata, *, final_only=False):
     result['render'] = _pick(metadata.get('render'), ('engine', 'device', 'samples', 'max_edge',
         'view_transform', 'look', 'exposure', 'tone_match'))
     result.update(compact_lighting(metadata))
+    if isinstance(metadata.get('stock_visibility'),dict):
+        result['stock_visibility'] = _pick(metadata['stock_visibility'], ('checked_shelves','hidden_shelves'))
     if final_only and 'final_spatial_diagnostics' in result['tone_calibration']:
         result['tone_calibration'].pop('spatial_diagnostics', None)
     geometry = metadata.get('geometry_preflight')

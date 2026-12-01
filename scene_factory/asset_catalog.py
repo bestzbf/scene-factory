@@ -665,6 +665,37 @@ class AssetCatalog:
     def resolve(self, **kwargs: Any) -> Dict[str, Any]:
         return self.resolver(seed=int(kwargs.pop("seed", 0))).resolve(**kwargs)
 
+    def restricted_to_categories(self, categories: Sequence[str]) -> "AssetCatalog":
+        """Return a new catalog holding only ``categories`` and the materials they use.
+
+        The result keeps this catalog's on-disk identity, so a batch still
+        snapshots and fingerprints the file it was loaded from. A requested
+        category without assets is refused: a profile that disagrees with the
+        library must not silently drop categories.
+        """
+        wanted = set(categories)
+        if not wanted:
+            raise CatalogError("a category selection must name at least one category")
+        unknown = sorted(repr(name) for name in wanted - {asset.get("category") for asset in self.assets.values()})
+        if unknown:
+            raise CatalogError("categories are missing from the catalog: " + ", ".join(unknown))
+        assets = [copy.deepcopy(asset) for asset in self.data["assets"] if asset.get("category") in wanted]
+        geometries = {asset["geometry_variant_id"] for asset in assets}
+        materials: Dict[str, Dict[str, Any]] = {}
+        for asset in assets:
+            for material_id in asset.get("material_variant_ids", []):
+                if material_id not in materials:
+                    material = copy.deepcopy(self.data["material_variants"][material_id])
+                    # Compatibility with a removed geometry would fail validation.
+                    material["compatible_geometry_ids"] = [item for item in material["compatible_geometry_ids"] if item in geometries]
+                    materials[material_id] = material
+        catalog = AssetCatalog({**self.data, "assets": assets, "material_variants": materials}, catalog_path=self.catalog_path)
+        # load_catalog attaches these after construction; carry them over unchanged.
+        for name in ("source_sha256", "source_stat_signature"):
+            if hasattr(self, name):
+                setattr(catalog, name, getattr(self, name))
+        return catalog
+
 
 def load_catalog(path: os.PathLike[str] | str) -> AssetCatalog:
     catalog_path = Path(path).expanduser()
